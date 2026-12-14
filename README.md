@@ -8,6 +8,8 @@ Lumeo Sans is a free, open-source **variable and static UI font** based on [Inte
 
 [Static TTF](fonts/static/) · [Variable TTF](fonts/variable/) · [Web fonts](web/) · [Try it locally](#try-it-without-installing) · [DirectWrite tests](#static-and-variable-rendering) · [OFL 1.1](OFL.txt)
 
+**Version 1.002** fixes named weights in variable fonts and TrueType overlap flags. See the [changelog](CHANGELOG.md) and [validation results](tests/validation.md).
+
 ## Choose a family
 
 | Family | Desktop | Web | Weights |

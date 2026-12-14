@@ -1,0 +1,25 @@
+family,pass,check,result,occurrences
+static,final,alt_caron,WARN,18
+static,final,base_has_width,FAIL,18
+static,final,case_mapping,FAIL,18
+static,final,family.win_ascent_and_descent,FAIL,18
+static,final,integer_ppem_if_hinted,FAIL,18
+static,final,math_signs_width,WARN,18
+static,final,opentype.family.underline_thickness,FAIL,1
+static,final,opentype.gdef_mark_chars,WARN,18
+static,final,opentype.gdef_spacing_marks,WARN,18
+static,final,unreachable_glyphs,WARN,18
+static,outline pass,contour_count,WARN,18
+static,outline pass,overlapping_path_segments,WARN,18
+variable,final,alt_caron,WARN,2
+variable,final,base_has_width,FAIL,2
+variable,final,case_mapping,FAIL,2
+variable,final,family.win_ascent_and_descent,FAIL,2
+variable,final,file_size,WARN,2
+variable,final,integer_ppem_if_hinted,FAIL,2
+variable,final,mandatory_avar_table,WARN,2
+variable,final,math_signs_width,WARN,2
+variable,final,opentype.gdef_mark_chars,WARN,2
+variable,final,opentype.gdef_spacing_marks,WARN,2
+variable,final,unreachable_glyphs,WARN,2
+variable,outline pass,overlapping_path_segments,WARN,2
