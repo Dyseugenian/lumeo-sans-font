@@ -8,7 +8,7 @@ Lumeo Sans is a free, open-source **variable and static UI font** based on [Inte
 
 [Static TTF](fonts/static/) · [Variable TTF](fonts/variable/) · [Web fonts](web/) · [Try it locally](#try-it-without-installing) · [DirectWrite tests](#static-and-variable-rendering) · [OFL 1.1](OFL.txt)
 
-**Version 1.002** fixes named weights in variable fonts and TrueType overlap flags. See the [changelog](CHANGELOG.md) and [validation results](tests/validation.md).
+**Version 1.003** adds 12 case counterparts and updates Windows metrics and hinting settings. See the [changelog](CHANGELOG.md) and [validation results](tests/validation.md).
 
 ## Choose a family
 
@@ -80,11 +80,17 @@ Copy the [`web`](web/) directory next to your HTML file. The CSS files use relat
 <span class="page-number" lang="ru">Страница 12 из 48</span>
 ```
 
+## Rendering in 1.003
+
+The upright fonts cover 2,876 Unicode mappings and italics cover 2,840. New letters include **Ǆ ⱥ ⱦ Ɥ Ɦ Ɪ Ɬ Ʝ ͷ ϻ Ԯ ⅎ**. The new release preserves existing letter outlines and TrueType instruction programs.
+
+At the eleven integer pixel sizes tested in DirectWrite, all 1,168,200 shared cases matched 1.002 exactly. Fractional sizes can look slightly heavier or lighter because the TrueType scaler now uses integer PPEM for hinting. See the [comparison](docs/comparison-1.003.png) and [test conditions](tests/validation.md).
+
 ## Static and variable rendering
 
 ![DirectWrite comparison of static and variable Lumeo Sans at 14 px in Regular, Medium, Bold and Italic](docs/directwrite.png)
 
-In a Windows DirectWrite test, all **288 pairs** of static and variable samples produced identical RGB pixels. Each sample included 262 distinct test characters and two lines of text. The comparison used glyph runs with natural measuring and grid fitting enabled.
+In the 1.001 Windows DirectWrite test, all **288 pairs** of static and variable samples produced identical RGB pixels. Each sample included 262 distinct test characters and two lines of text. The comparison used glyph runs with natural measuring and grid fitting enabled.
 
 | Test parameter | Values |
 | --- | --- |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.003
+
+- Added 12 case counterparts from existing LUMEO shapes across all weights and both styles.
+- Classified U+0488 and U+0489 as enclosing marks in GDEF, preserving zero advance.
+- Extended Windows clipping bounds to 2306 above and 706 below the baseline while retaining the typographic and hhea line metrics.
+- Enabled integer PPEM for internal TrueType scaler calculations. Fractional pixel sizes can render differently.
+- Standardized underline thickness at 145 font units, the previous Regular value, across static and variable styles.
+
 ## 1.002
 
 - Restored the names of all nine weights in both variable fonts, including italic style labels.
