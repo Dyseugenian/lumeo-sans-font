@@ -95,9 +95,17 @@ The [results file](tests/directwrite.csv) records each comparison. A value of 1 
 
 These results apply to the tested settings and nine shared weights. Intermediate weights have no static counterpart. Browsers and other applications may render the same files differently.
 
+### Full glyph comparison
+
+Lumeo Sans 1.001 includes 2,864 Unicode mappings in upright styles and 2,828 in italics. We rendered each mapping separately, then checked the remaining glyphs by index, including alternates and components. The test used the settings above plus 10, 20 and 32 px. All **1,168,200 static and variable pairs** matched pixel for pixel in DirectWrite.
+
+The [glyph report](tests/glyphs.csv) also compares the previous Google Fonts build (1.000) with 1.001. Of 1,166,616 shared cases, 3,410 changed. Among the English and Russian alphabets and ASCII digits, only lowercase Cyrillic **э** changed. No previously visible glyph disappeared or lost all its intermediate edge colors. These checks cover isolated glyphs at integer origins. They do not evaluate kerning, shaping, or every possible display configuration.
+
+Each row groups one weight, style, size and background. `total` includes unencoded glyphs. `variable_diff` and `old_variable_diff` count static versus variable mismatches within each version. `changed`, `lost` and `lost_edges` count differences, disappearances and complete loss of edge shading across versions. `diff_pixels` counts changed RGB pixels and `old_ink` counts non-background pixels in the previous version. The `core` columns cover the two alphabets and digits, with maximum channel differences on a 0–255 scale.
+
 ## Credits and license
 
-Lumeo Sans is an independent modification of Inter 4.001. The changes include adjusted letter proportions, alternate glyphs, spacing corrections and TrueType hinting. This repository contains the built fonts, web stylesheets, examples and test results.
+Lumeo Sans is an independent modification of [Inter v4.1](https://github.com/rsms/inter/releases/tag/v4.1) using the official InterVariable.ttf and InterVariable-Italic.ttf files (internal version 4.001, git-9221beed3). The changes include adjusted letter proportions, alternate glyphs, spacing corrections and TrueType hinting. This repository contains the built fonts, web stylesheets, examples and test results.
 
 Copyright (c) 2016 The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)).
 
