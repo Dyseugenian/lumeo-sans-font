@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build import STYLES, hint_m
+from build import STYLES, VERSION, hint_m
 
 desktop = ROOT / "fonts/static"
 web = ROOT / "web/static"
@@ -24,7 +24,7 @@ for style, weight in STYLES.items():
     for font in (ttf, woff):
         names = font["name"]
         assert names.getDebugName(16) == "Lumeo Sans", name
-        assert names.getDebugName(5) == "Version 1.014", name
+        assert names.getDebugName(5) == f"Version {VERSION}", name
         assert names.getDebugName(6) == name, name
         assert font["OS/2"].usWeightClass == weight, name
         assert bool(font["OS/2"].fsSelection & 1) == (style == "Italic"), name

@@ -175,8 +175,8 @@ def verify(samples):
                 px, phase = SIZES[index // 3], index % 3
                 target = expected[style, ch][index]
                 # These invariants also apply if the reference is regenerated.
-                if ch in "мМM":
-                    anchor = {"м": "н", "М": "Н", "M": "H"}[ch]
+                if ch in "вмМM":
+                    anchor = {"в": "н", "м": "н", "М": "Н", "M": "H"}[ch]
                     target = letters[anchor][index][0], 0
                 elif ch == "3":
                     target = letters["1"][index][0], target[1]

@@ -4,7 +4,7 @@ Lumeo Sans is an open-source UI typeface based on [Inter](https://github.com/rsm
 
 ![Lumeo Sans in Latin and Cyrillic with figures and symbols](docs/specimen.png)
 
-**1.014** · [Desktop TTF](fonts/static/) · [Web WOFF2](web/static/) · [Interactive specimen](examples/index.html) · [Changelog](CHANGELOG.md) · [License](OFL.txt)
+**1.015** · [Desktop TTF](fonts/static/) · [Web WOFF2](web/static/) · [Interactive specimen](examples/index.html) · [Changelog](CHANGELOG.md) · [License](OFL.txt)
 
 | Style | Weight | Desktop | Web |
 | --- | ---: | --- | --- |
@@ -18,7 +18,7 @@ Lumeo Sans is an open-source UI typeface based on [Inter](https://github.com/rsm
 
 Download and extract the repository, then open [examples/index.html](examples/index.html). Edit the text, choose a style and switch backgrounds. Try `Применим масштаб 100%` at 14 px or `Зал 3 · Заказ 313` at 16 px.
 
-Version 1.014 aligns the stems of Cyrillic м and М and Latin M with adjacent letters. The DirectWrite samples below show the previous and current rendering at actual size and enlarged.
+Version 1.015 aligns Bold в with н at 10 px. Version 1.014 aligns the stems of Cyrillic м and М and Latin M with adjacent letters. The DirectWrite samples below show the previous and current rendering at actual size and enlarged.
 
 ![DirectWrite comparison at 14 and 16 pixels](docs/hinting.png)
 
@@ -41,7 +41,7 @@ Keep [static.css](web/static/static.css) next to its five WOFF2 files.
 
 ## Build and check
 
-The five current TTFs are the editable masters. The build reapplies the M hint programs in place and regenerates the web package. It works from a ZIP checkout using Python and the pinned dependencies. Earlier design changes are already present in the masters.
+The five current TTFs are the editable masters. The build applies the M and Bold в hint programs in place and regenerates the web package. It works from a ZIP checkout using Python and the pinned dependencies. Earlier design changes are already present in the masters.
 
 ```sh
 python -m pip install -r tools/requirements.txt

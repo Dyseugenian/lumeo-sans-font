@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.015
+
+- Aligned Cyrillic lowercase в in Bold with н at 10 ppem. The grid test checks their alignment across all five styles.
+
 ## 1.014
 
 - Aligned Cyrillic м, М and Latin M with the shared baseline and letter heights.
