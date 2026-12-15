@@ -1,31 +1,31 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni0497" format="2">
-  <advance width="1837"/>
+  <advance width="1845"/>
   <unicode hex="0497"/>
   <outline>
     <contour>
-      <point x="42" y="0" type="line"/>
-      <point x="438" y="563" type="line"/>
-      <point x="45" y="1084" type="line"/>
-      <point x="388" y="1084" type="line"/>
-      <point x="685" y="657" type="line"/>
-      <point x="736" y="657" type="line"/>
-      <point x="736" y="1084" type="line"/>
-      <point x="1035" y="1084" type="line"/>
-      <point x="1035" y="657" type="line"/>
-      <point x="1085" y="657" type="line"/>
-      <point x="1381" y="1084" type="line"/>
+      <point x="50" y="0" type="line"/>
+      <point x="450" y="562" type="line"/>
+      <point x="53" y="1084" type="line"/>
+      <point x="389" y="1084" type="line"/>
+      <point x="691" y="655" type="line"/>
+      <point x="743" y="655" type="line"/>
+      <point x="743" y="1084" type="line"/>
+      <point x="1036" y="1084" type="line"/>
+      <point x="1036" y="655" type="line"/>
+      <point x="1087" y="655" type="line"/>
+      <point x="1388" y="1084" type="line"/>
       <point x="1725" y="1084" type="line"/>
-      <point x="1333" y="563" type="line"/>
+      <point x="1329" y="562" type="line"/>
       <point x="1727" y="0" type="line"/>
-      <point x="1376" y="0" type="line"/>
-      <point x="1083" y="427" type="line"/>
-      <point x="1035" y="427" type="line"/>
-      <point x="1035" y="0" type="line"/>
-      <point x="736" y="0" type="line"/>
-      <point x="736" y="427" type="line"/>
-      <point x="688" y="427" type="line"/>
-      <point x="394" y="0" type="line"/>
+      <point x="1383" y="0" type="line"/>
+      <point x="1085" y="429" type="line"/>
+      <point x="1036" y="429" type="line"/>
+      <point x="1036" y="0" type="line"/>
+      <point x="743" y="0" type="line"/>
+      <point x="743" y="429" type="line"/>
+      <point x="694" y="429" type="line"/>
+      <point x="395" y="0" type="line"/>
     </contour>
     <contour>
       <point x="1518" y="-310" type="line"/>

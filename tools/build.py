@@ -9,7 +9,7 @@ from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLES = {"Regular": 400, "Italic": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-VERSION = "1.016"
+VERSION = "1.017"
 
 
 def hint_bold_ve(font):
@@ -67,35 +67,79 @@ def set_version(font):
     font["head"].fontRevision = float(VERSION)
 
 
+# Glyphs drawn with the 13-point M, keyed by the CVT entry for their height.
+M_SHAPES = {
+    89: ("uni043C", "uni04CE", "m.sc"),
+    86: ("uni041C", "M", "Mu", "uni03FA", "uni04CD", "uni1E3E", "uni1E40", "uni1E42",
+         "uni1E40.ss07", "uni1E42.ss07"),
+}
+
+
 def hint_m(font):
-    for name, cvt in (("uni043C", 89), ("uni041C", 86), ("M", 86)):
-        glyph = font["glyf"][name]
-        points = glyph.coordinates
-        assert len(points) == 13
-        assert all(points[i][1] == 0 for i in (0, 6, 7, 12))
-        assert all(points[i][1] == font["cvt "].values[cvt] for i in (1, 2, 4, 5))
-        # Use the prepared x-height or cap height. Interpolate every remaining
-        # point explicitly so IUP cannot shift the unanchored right foot.
-        glyph.program = Program()
-        glyph.program.fromAssembly(f"""
-            SVTCA[0]
-            RTG[ ]
-            PUSHB[ ] 0
-            MDAP[1]
-            PUSHB[ ] 1 {cvt}
-            MIAP[0]
-            PUSHB[ ] 1 0
-            SRP1[ ]
-            SRP2[ ]
-            PUSHB[ ] 2 3 4 5 6 7 8 9
-            PUSHB[ ] 8
-            SLOOP[ ]
-            IP[ ]
-            PUSHB[ ] 10 11 12
-            PUSHB[ ] 3
-            SLOOP[ ]
-            IP[ ]
-        """)
+    for cvt, names in M_SHAPES.items():
+        for name in names:
+            hint_m_shape(font, name, cvt)
+
+
+def hint_m_shape(font, name, cvt):
+    glyph = font["glyf"][name]
+    points = glyph.coordinates
+    height = font["cvt "].values[cvt]
+    assert glyph.endPtsOfContours[0] == 12
+    assert all(points[i][1] == 0 for i in (0, 6, 7, 12))
+    assert all(points[i][1] == height for i in (1, 2, 4, 5))
+    # Use the prepared x-height or cap height. Interpolate every remaining
+    # point explicitly so IUP cannot shift the unanchored right foot.
+    code = f"""
+        SVTCA[0]
+        RTG[ ]
+        PUSHB[ ] 0
+        MDAP[1]
+        PUSHB[ ] 1 {cvt}
+        MIAP[0]
+        PUSHB[ ] 1 0
+        SRP1[ ]
+        SRP2[ ]
+        PUSHB[ ] 2 3 4 5 6 7 8 9
+        PUSHB[ ] 8
+        SLOOP[ ]
+        IP[ ]
+        PUSHB[ ] 10 11 12
+        PUSHB[ ] 3
+        SLOOP[ ]
+        IP[ ]
+    """
+    # Round an accent or descender from the edge of the letter it belongs to,
+    # then across its own height. IUP places the rest of its contour.
+    for start, end in zip(glyph.endPtsOfContours, glyph.endPtsOfContours[1:]):
+        mark = range(start + 1, end + 1)
+        low = min(mark, key=lambda i: points[i][1])
+        high = max(mark, key=lambda i: points[i][1])
+        if points[low][1] > height:
+            anchor, first, second = 1, low, high
+        else:
+            anchor, first, second = 0, high, low
+        code += f"""
+            PUSHB[ ] {anchor}
+            SRP0[ ]
+            PUSHB[ ] {first}
+            MDRP[11100]
+            PUSHB[ ] {second}
+            MDRP[01100]
+        """
+        # Level the other points that share an edge with the two above.
+        for target in (first, second):
+            level = [i for i in mark if i != target and points[i][1] == points[target][1]]
+            if level:
+                code += f"""
+                    PUSHB[ ] {target}
+                    SRP0[ ]
+                    PUSHB[ ] {" ".join(map(str, level))}
+                """ + "MDRP[00000]\n" * len(level)
+    if len(glyph.endPtsOfContours) > 1:
+        code += "IUP[0]"
+    glyph.program = Program()
+    glyph.program.fromAssembly(code)
 
 
 def build(output=ROOT):

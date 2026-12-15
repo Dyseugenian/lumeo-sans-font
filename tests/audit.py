@@ -5,6 +5,7 @@ import json
 import hashlib
 import ots
 from pathlib import Path
+import unicodedata
 
 import freetype
 import uharfbuzz as hb
@@ -20,6 +21,49 @@ WORDS = ["Применим масштаб 100%", "В четверг мы вые�
          "Зал 3 · Заказ 313", "AVA To Wa office", "Ёжик и Йошкар-Ола",
          "Время вылета 10:45", "№ 12 · 15 000 ₽", "A\u20dd A\u20de", "1/2 3/4"]
 PAIRS = [a + b for chars in (LATIN, CYR, DIGITS) for a in chars for b in chars]
+
+# Letters that repeat a base drawing without a Unicode decomposition.
+SHARED = {"M": "МΜϺӍ", "м": "ӎᴍ", "З": "Ҙ", "ж": "җ"}
+TOLERANCE = 4  # font units
+
+
+def contours(font, name):
+    points, ends, _ = font["glyf"][name].getCoordinates(font["glyf"])
+    starts = [0] + [end + 1 for end in ends]
+    return [list(points[a:b]) for a, b in zip(starts, starts[1:])]
+
+
+def distance(a, b):
+    """Return the largest point difference after a horizontal shift."""
+    if [len(c) for c in a] != [len(c) for c in b]:
+        return float("inf")
+    delta = [(p[0] - q[0], p[1] - q[1]) for c, d in zip(a, b) for p, q in zip(c, d)]
+    shift = sorted(x for x, _ in delta)[len(delta) // 2]
+    return max(max(abs(x - shift), abs(y)) for x, y in delta)
+
+
+def base_checks(font, style, errors):
+    """Keep accented letters and lookalikes in step with their base drawing."""
+    cmap = font.getBestCmap()
+    cases = [(base, ch, "") for base, chars in SHARED.items() for ch in chars]
+    for code in cmap:
+        base, *marks = unicodedata.normalize("NFD", chr(code))
+        # I, i and j lose a dot or serif under an accent. A horn joins the outline.
+        if (marks and ord(base) in cmap and base.isalpha() and base not in "Iijії"
+                and "\u031b" not in marks):
+            cases.append((base, chr(code), "".join(marks)))
+    for base, ch, marks in cases:
+        body = contours(font, cmap[ord(base)])
+        for name in (cmap[ord(ch)], cmap[ord(ch)] + ".ss07"):
+            if name not in font["glyf"].glyphs:
+                continue
+            drawn = contours(font, name)
+            extra = drawn[len(body):]
+            if distance(drawn[:len(body)], body) > TOLERANCE:
+                errors.append(f"{style} {ch} {name} differs from {base}")
+            if marks == "\u0308" and len(extra) == 2 and distance(extra[:1], extra[1:]) > TOLERANCE:
+                errors.append(f"{style} {ch} {name} has uneven dots")
+    return len(cases)
 
 
 def shape(font, text, features=None):
@@ -91,6 +135,7 @@ def audit(folder, baseline):
         face = freetype.Face(str(path))
         with TTFont(path) as font:
             os2 = font["OS/2"]
+            totals["base_shapes"] += base_checks(font, style, errors)
             for cp in (0x323, 0x20DD, 0x20DE):
                 name = font.getBestCmap()[cp]
                 if font["hmtx"][name][0] or font["GDEF"].table.GlyphClassDef.classDefs.get(name) != 3:

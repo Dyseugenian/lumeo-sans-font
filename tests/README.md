@@ -4,7 +4,7 @@ Run `python tests/check.py` on Windows. For the raster test alone use `python te
 
 The test uses DirectWrite Natural Symmetric at one pixel per DIP. It measures raw RGB coverage before gamma correction. A row counts as visible when at least one subpixel reaches 32/255 coverage. All 128 English and Russian letters and ASCII digits are checked across five faces, integer sizes from 9 through 32 px and horizontal origins at 0, 1/3 and 2/3 pixel.
 
-Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The reference comes from 1.015. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
+Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
 
 - Any change in a recorded edge fails the check.
 - The left and right halves of м М M Н н H П п И и must also line up.
@@ -26,6 +26,8 @@ To check another five-face package, use `python tests/grid.py --fonts PATH`. As 
 Install `python -m pip install -r tests/requirements.txt` from the project root. Run `python tests/audit.py` for the five styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
 
 The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tabular figures, upright point topology and Windows clipping bounds, and renders 15,360 FreeType samples. Inspect build/audit.json for potential counter closure, missing intermediate shades, density reversals, uneven stems and horizontal ink offsets. These measurements flag shapes for inspection and cannot certify optical quality.
+
+The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
 - `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 720 pairs of canvas samples across light and dark themes.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.017
+
+- Repaired the distorted bowl and right dot of italic ё and lowered its dots to the height used in the upright styles.
+- Carried the current M, м, З, Э, э, Ы, ы and ж drawings into Ḿ, Ṁ, Ṃ, Ӎ, ӎ, Ӟ, Ҙ, Ӭ, ӭ, Ӹ, ӹ, ӂ, ӝ and җ, the lookalikes Μ, Ϻ and ᴍ, and their square punctuation alternates in all five styles.
+- Added an audit that compares accented letters and lookalikes with their base drawing.
+
 ## 1.016
 
 - Set zero advance for the combining dot below, enclosing circle and enclosing square. Added fallback positioning for combining marks and enabled mark attachment for Cyrillic and Greek.

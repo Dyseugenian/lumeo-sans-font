@@ -17,7 +17,7 @@ On Windows the suite runs [46,080 DirectWrite grid checks](../tests/README.md) a
 
 - Open [LumeoSans.designspace](../sources/LumeoSans.designspace) for the four upright masters, weights 400 to 700. [Italic](../sources/masters/Italic.ufo) is a separate 400 master. The build emits static instances at the source weights.
 - Edit quadratic contours, component transforms and advance widths in the UFOs. Keep point order, start points and explicit on-curve points intact. The compiler derives left bearings from the outline except for explicit overrides.
-- [Hint records](../sources/hinting/) store per-glyph instruction bytes in hexadecimal, contour endpoints, point flags and component flags. Review them when changing topology. The shared prep and function programs are in global.ttx. The build reapplies the M and Bold в programs.
+- [Hint records](../sources/hinting/) store per-glyph instruction bytes in hexadecimal, contour endpoints, point flags and component flags. Review them when changing topology. The shared prep and function programs are in global.ttx. The build reapplies the Bold в program and the programs of every glyph that uses the M drawing.
 - Edit kerning, mark positioning and substitutions in the [layout TTX files](../sources/layout/). These files are authoritative for GPOS, GSUB and GDEF. Generic UFO editor previews may omit that layout and the final hinting.
 - [Table sources](../sources/tables/) provide glyph order, cmap, names, global metrics, CVT and other metadata. Keep Unicode assignments synchronized with the UFOs. Set the output version in tools/build.py.
 
