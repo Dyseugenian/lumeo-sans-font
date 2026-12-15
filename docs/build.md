@@ -23,6 +23,12 @@ On Windows the suite runs [46,080 DirectWrite grid checks](../tests/README.md) a
 
 See the [audit guide](../tests/README.md) for the visual comparison and shaping checks.
 
+## Release packages
+
+Update the version in tools/build.py, rebuild the family and add a matching heading to CHANGELOG.md. Run the full checks. Preview the release assets with `python tools/package.py v1.016`, using the intended tag. Inspect the three ZIP files, SHA256SUMS.txt and notes.md in build/release.
+
+Pushing a new version tag triggers publication after all three jobs pass. Use a new tag for each release. The stable download links in the README depend on the three archive names. The Complete archive includes the local specimen and both formats.
+
 ## Previous versions
 
 The [1.003 package](https://github.com/Dyseugenian/lumeo-sans-font/tree/64f7998d3600951ba671e2a617111300a4e0e993/fonts) includes the earlier variable family and all 18 static styles. For the historical experiments, see [the archived development tree](https://github.com/Dyseugenian/lumeo-sans-font/tree/492bc836b4e213b47e30b75db97d5cce71579bd3/lab). Use Git tags to retrieve individual snapshots without switching branches.

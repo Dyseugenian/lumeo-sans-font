@@ -1,10 +1,14 @@
-![Lumeo Sans — open source typeface for Latin and Cyrillic](docs/cover.png)
+![Lumeo Sans — open source typeface for Latin and Cyrillic](docs/cover.svg)
 
 # Lumeo Sans Font
 
-**Lumeo Sans is a free, open-source UI font for Windows and the web.** Designed for smooth, readable small text, it brings Latin and Cyrillic together in one sans serif family. Its TrueType hinting is tuned for low-DPI monitors, where a single pixel can change the shape of a letter.
+[![Latest release](https://img.shields.io/github/v/release/Dyseugenian/lumeo-sans-font?label=Release&color=323ae1)](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
+[![Font checks](https://github.com/Dyseugenian/lumeo-sans-font/actions/workflows/fonts.yml/badge.svg?branch=main)](https://github.com/Dyseugenian/lumeo-sans-font/actions/workflows/fonts.yml)
+[![License OFL 1.1](https://img.shields.io/badge/License-OFL%201.1-323ae1)](OFL.txt)
 
-[**Download Lumeo Sans (ZIP)**](https://github.com/Dyseugenian/lumeo-sans-font/archive/refs/heads/main.zip)　·　[Desktop fonts](fonts/static/)　·　[Web fonts](web/static/)　·　[Try it locally](#try-it-locally)
+**Lumeo Sans is a free, open-source UI font for Windows and the web.** Smooth curves and balanced spacing bring Latin and Cyrillic together in one sans serif family, from compact menus to large headings. Its TrueType hinting is tuned for low-DPI monitors, where a single pixel can change the shape of a letter.
+
+[**Download Lumeo Sans**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [All releases](https://github.com/Dyseugenian/lumeo-sans-font/releases)
 
 ## Designed for everyday interfaces
 
@@ -40,7 +44,7 @@ We check letter and digit alignment in **Windows DirectWrite** at every whole-pi
 
 ## Try it locally
 
-[Download the repository](https://github.com/Dyseugenian/lumeo-sans-font/archive/refs/heads/main.zip), extract it and open [examples/index.html](examples/index.html) in your browser. Type your own text, change the size and switch between light and dark mode. The specimen uses the bundled web fonts and works offline.
+[Download the Complete package](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip), extract it and open [examples/index.html](examples/index.html) in your browser. Type your own text, change the size and switch between light and dark mode. The specimen uses the bundled web fonts and works offline.
 
 ### Install on Windows
 
@@ -68,4 +72,4 @@ Lumeo Sans is an independent adaptation of [Inter v4.1](https://github.com/rsms/
 
 Copyright (c) 2016 The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)).
 
-[Build guide](docs/build.md) · [Rendering tests](tests/README.md) · [Changelog](CHANGELOG.md)
+[Discussions](https://github.com/Dyseugenian/lumeo-sans-font/discussions) · [Report a problem](https://github.com/Dyseugenian/lumeo-sans-font/issues/new/choose) · [Build guide](docs/build.md) · [Rendering tests](tests/README.md) · [Changelog](CHANGELOG.md)

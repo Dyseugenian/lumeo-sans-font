@@ -1,0 +1,32 @@
+name: Rendering or spacing issue
+description: Report a letter, word or layout that looks wrong.
+title: "[Rendering] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Lumeo Sans version and style
+      placeholder: "1.016 Bold, desktop TTF"
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Exact text and steps to reproduce
+      description: Paste the smallest example that shows the issue. Remove personal information.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: System, application and display
+      placeholder: "Windows 11, Chrome, 14 px, 100% zoom, 125% scaling, ClearType on"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you see and what did you expect?
+      description: Attach a cropped PNG at the original pixel size if possible.
+    validations:
+      required: true

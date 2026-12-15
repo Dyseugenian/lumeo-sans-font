@@ -1,0 +1,24 @@
+name: Installation or web font issue
+description: Report a problem installing, loading or building Lumeo Sans.
+title: "[Package] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Font version, operating system and application
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the archive or file name and a minimal CSS example if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Remove credentials and personal information from logs.
+    validations:
+      required: true
