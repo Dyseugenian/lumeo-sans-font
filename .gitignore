@@ -2,3 +2,12 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 *.log
+
+/build/
+/lab/
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.raw
+*.obj

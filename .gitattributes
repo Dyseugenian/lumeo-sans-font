@@ -3,3 +3,7 @@
 *.woff2 binary
 *.png binary
 OFL.txt -text
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.py text eol=lf

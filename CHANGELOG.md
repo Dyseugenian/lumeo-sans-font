@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.014
+
+- Aligned Cyrillic м, М and Latin M with the shared baseline and letter heights.
+- Incorporated the Cyrillic spacing, В, Э, э, З, digit 1 and 3, percent and per mille refinements from the development builds.
+- Packaged Regular, Medium, SemiBold, Bold and Italic for desktop and web. The earlier full family is preserved at tag `v1.003`.
+- Kept the family name Lumeo Sans across updates.
+
 ## 1.003
 
 - Added 12 case counterparts from existing LUMEO shapes across all weights and both styles.
@@ -14,13 +21,13 @@
 - Added weight and italic style records to the STAT table across the family.
 - Updated project attribution, version strings and links while retaining Inter credits and the OFL notice.
 - Corrected misplaced OVERLAP_SIMPLE flags in TrueType glyphs. Outlines, advance widths, kerning and hint programs are unchanged.
-- Added [validation results and known limitations](tests/validation.md).
+- Added validation results and known limitations.
 
 ## 1.001
 
 - Updated the base to the official Inter v4.1 distribution.
 - Added the som sign and two musical notes.
-- Added the [full glyph comparison](tests/glyphs.csv).
+- Added the full glyph comparison.
 
 ## 1.000
 
