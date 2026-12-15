@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dieresisacutecomb.lc.ss07" format="2">
+  <advance width="1247"/>
+  <unicode hex="E2CD"/>
+  <outline>
+    <contour>
+      <point x="285" y="1282" type="line"/>
+      <point x="285" y="1502" type="line"/>
+      <point x="527" y="1502" type="line"/>
+      <point x="527" y="1282" type="line"/>
+    </contour>
+    <contour>
+      <point x="720" y="1282" type="line"/>
+      <point x="720" y="1502" type="line"/>
+      <point x="962" y="1502" type="line"/>
+      <point x="962" y="1282" type="line"/>
+    </contour>
+    <contour>
+      <point x="536" y="1621" type="line"/>
+      <point x="665" y="1892" type="line"/>
+      <point x="893" y="1892" type="line"/>
+      <point x="706" y="1621" type="line"/>
+    </contour>
+  </outline>
+</glyph>

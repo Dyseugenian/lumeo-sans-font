@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="l.sups" format="2">
+  <advance width="410"/>
+  <unicode hex="02E1"/>
+  <outline>
+    <contour>
+      <point x="294" y="1711" type="line"/>
+      <point x="294" y="897" type="line"/>
+      <point x="117" y="897" type="line"/>
+      <point x="117" y="1711" type="line"/>
+    </contour>
+  </outline>
+</glyph>

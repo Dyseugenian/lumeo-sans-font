@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="rrthook" format="2">
+  <advance width="777"/>
+  <unicode hex="E05D"/>
+  <outline>
+    <contour>
+      <point x="452" y="-428" type="qcurve"/>
+      <point x="306" y="-428"/>
+      <point x="155" y="-293"/>
+      <point x="155" y="-166" type="qcurve"/>
+      <point x="155" y="0" type="line"/>
+      <point x="347" y="0" type="line"/>
+      <point x="347" y="-166" type="line"/>
+      <point x="347" y="-217"/>
+      <point x="418" y="-266"/>
+      <point x="500" y="-266" type="qcurve"/>
+      <point x="514" y="-266"/>
+      <point x="545" y="-263"/>
+      <point x="562" y="-261" type="qcurve"/>
+      <point x="562" y="-418" type="line"/>
+      <point x="546" y="-422"/>
+      <point x="486" y="-428"/>
+    </contour>
+    <contour>
+      <point x="155" y="0" type="line"/>
+      <point x="155" y="1118" type="line"/>
+      <point x="341" y="1118" type="line"/>
+      <point x="341" y="944" type="line"/>
+      <point x="353" y="944" type="line"/>
+      <point x="384" y="1031"/>
+      <point x="541" y="1134"/>
+      <point x="641" y="1134" type="qcurve"/>
+      <point x="661" y="1134"/>
+      <point x="716" y="1132"/>
+      <point x="732" y="1130" type="qcurve"/>
+      <point x="732" y="940" type="line"/>
+      <point x="723" y="943"/>
+      <point x="658" y="951"/>
+      <point x="622" y="951" type="qcurve"/>
+      <point x="543" y="951"/>
+      <point x="418" y="885"/>
+      <point x="347" y="769"/>
+      <point x="347" y="694" type="qcurve"/>
+      <point x="347" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

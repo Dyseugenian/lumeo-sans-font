@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tcaron.1" format="2">
+  <advance width="818"/>
+  <unicode hex="EE1F"/>
+  <outline>
+    <contour>
+      <point x="614" y="1084" type="line"/>
+      <point x="614" y="887" type="line"/>
+      <point x="264" y="887" type="line"/>
+      <point x="264" y="1084" type="line"/>
+    </contour>
+    <contour>
+      <point x="138" y="1342" type="line"/>
+      <point x="398" y="1342" type="line"/>
+      <point x="398" y="306" type="line"/>
+      <point x="398" y="246"/>
+      <point x="450" y="191"/>
+      <point x="510" y="191" type="qcurve"/>
+      <point x="527" y="191"/>
+      <point x="586" y="200"/>
+      <point x="604" y="204" type="qcurve"/>
+      <point x="645" y="9" type="line"/>
+      <point x="602" y="-4"/>
+      <point x="513" y="-15"/>
+      <point x="471" y="-15" type="qcurve"/>
+      <point x="310" y="-15"/>
+      <point x="138" y="141"/>
+      <point x="138" y="284" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="519" y="1216" type="line"/>
+      <point x="519" y="1587" type="line"/>
+      <point x="732" y="1587" type="line"/>
+      <point x="679" y="1216" type="line"/>
+    </contour>
+  </outline>
+</glyph>

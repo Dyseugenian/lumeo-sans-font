@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="linevert" format="2">
+  <advance width="367"/>
+  <unicode hex="02C8"/>
+  <outline>
+    <contour>
+      <point x="429" y="1563" type="line"/>
+      <point x="361" y="1150" type="line"/>
+      <point x="204" y="1150" type="line"/>
+      <point x="271" y="1563" type="line"/>
+    </contour>
+  </outline>
+</glyph>

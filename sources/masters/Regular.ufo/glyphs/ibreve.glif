@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ibreve" format="2">
+  <advance width="502"/>
+  <unicode hex="012D"/>
+  <outline>
+    <contour>
+      <point x="155" y="0" type="line"/>
+      <point x="155" y="1084" type="line"/>
+      <point x="347" y="1084" type="line"/>
+      <point x="347" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="252" y="1235" type="qcurve"/>
+      <point x="169" y="1235"/>
+      <point x="36" y="1309"/>
+      <point x="-44" y="1435"/>
+      <point x="-44" y="1512" type="qcurve"/>
+      <point x="93" y="1512" type="line"/>
+      <point x="93" y="1446"/>
+      <point x="183" y="1363"/>
+      <point x="252" y="1363" type="qcurve"/>
+      <point x="321" y="1363"/>
+      <point x="411" y="1446"/>
+      <point x="411" y="1512" type="qcurve"/>
+      <point x="547" y="1512" type="line"/>
+      <point x="547" y="1435"/>
+      <point x="469" y="1310"/>
+      <point x="336" y="1235"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="macrondieresiscomb.lc.ss07" format="2">
+  <advance width="899"/>
+  <unicode hex="E2D6"/>
+  <outline>
+    <contour>
+      <point x="739" y="1487" type="line"/>
+      <point x="739" y="1297" type="line"/>
+      <point x="160" y="1297" type="line"/>
+      <point x="160" y="1487" type="line"/>
+    </contour>
+    <contour>
+      <point x="98" y="1614" type="line"/>
+      <point x="98" y="1847" type="line"/>
+      <point x="362" y="1847" type="line"/>
+      <point x="362" y="1614" type="line"/>
+    </contour>
+    <contour>
+      <point x="541" y="1614" type="line"/>
+      <point x="541" y="1847" type="line"/>
+      <point x="805" y="1847" type="line"/>
+      <point x="805" y="1614" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="circumflexgravecomb.cn" format="2">
+  <advance width="910"/>
+  <outline>
+    <contour>
+      <point x="312" y="1245" type="line"/>
+      <point x="79" y="1245" type="line"/>
+      <point x="79" y="1253" type="line"/>
+      <point x="350" y="1539" type="line"/>
+      <point x="560" y="1539" type="line"/>
+      <point x="831" y="1253" type="line"/>
+      <point x="831" y="1245" type="line"/>
+      <point x="597" y="1245" type="line"/>
+      <point x="455" y="1417" type="line"/>
+    </contour>
+    <contour>
+      <point x="676" y="1621" type="line"/>
+      <point x="490" y="1892" type="line"/>
+      <point x="718" y="1892" type="line"/>
+      <point x="847" y="1621" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1ECB.ccmp" format="2">
+  <advance width="536"/>
+  <unicode hex="E04D"/>
+  <outline>
+    <contour>
+      <point x="138" y="0" type="line"/>
+      <point x="138" y="1084" type="line"/>
+      <point x="398" y="1084" type="line"/>
+      <point x="398" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="271" y="-430" type="qcurve"/>
+      <point x="209" y="-430"/>
+      <point x="120" y="-348"/>
+      <point x="120" y="-292" type="qcurve"/>
+      <point x="120" y="-234"/>
+      <point x="209" y="-153"/>
+      <point x="271" y="-153" type="qcurve"/>
+      <point x="334" y="-153"/>
+      <point x="423" y="-234"/>
+      <point x="423" y="-291" type="qcurve"/>
+      <point x="423" y="-348"/>
+      <point x="334" y="-430"/>
+    </contour>
+  </outline>
+</glyph>

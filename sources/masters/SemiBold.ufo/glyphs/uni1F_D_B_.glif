@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1FDB" format="2">
+  <advance width="916"/>
+  <unicode hex="1FDB"/>
+  <outline>
+    <contour>
+      <point x="767" y="1386" type="line"/>
+      <point x="767" y="0" type="line"/>
+      <point x="500" y="0" type="line"/>
+      <point x="500" y="1386" type="line"/>
+    </contour>
+    <contour>
+      <point x="83" y="1101" type="line"/>
+      <point x="116" y="1386" type="line"/>
+      <point x="361" y="1386" type="line"/>
+      <point x="243" y="1101" type="line"/>
+    </contour>
+  </outline>
+</glyph>

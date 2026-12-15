@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Fturn" format="2">
+  <advance width="1202"/>
+  <unicode hex="2132"/>
+  <outline>
+    <contour>
+      <point x="1067" y="1386" type="line"/>
+      <point x="1067" y="0" type="line"/>
+      <point x="87" y="0" type="line"/>
+      <point x="87" y="235" type="line"/>
+      <point x="762" y="235" type="line"/>
+      <point x="762" y="622" type="line"/>
+      <point x="153" y="622" type="line"/>
+      <point x="153" y="854" type="line"/>
+      <point x="762" y="854" type="line"/>
+      <point x="762" y="1386" type="line"/>
+    </contour>
+  </outline>
+</glyph>

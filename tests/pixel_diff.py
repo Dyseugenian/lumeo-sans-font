@@ -1,0 +1,59 @@
+"""Compare all glyphs and their actual positions on a DirectWrite pixel grid."""
+from argparse import ArgumentParser
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+from grid import ROOT, SIZES, STYLES, factory, face_for, raster, release
+
+
+def compare(dw, old, new):
+    with TTFont(old) as a, TTFont(new) as b:
+        names = a.getGlyphOrder()
+        if names != b.getGlyphOrder():
+            raise ValueError(f"{old.name}: different glyph order")
+    left, right = face_for(dw, old), face_for(dw, new)
+    changes = []
+    count = 0
+    try:
+        for index, name in enumerate(names):
+            for size in SIZES:
+                for phase in range(3):
+                    args = (index, size, phase)
+                    before = raster(dw, left, *args)
+                    after = raster(dw, right, *args)
+                    count += 1
+                    if before != after:
+                        changes.append(f"{old.stem} {name} {size}px phase {phase}/3")
+    finally:
+        release(left)
+        release(right)
+    return count, changes
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("--current", type=Path, default=ROOT / "fonts/static")
+    args = parser.parse_args()
+    dw = factory()
+    total, changes = 0, []
+    try:
+        for style in STYLES:
+            name = f"LumeoSans-{style}.ttf"
+            count, diff = compare(dw, args.baseline / name, args.current / name)
+            print(name, count, "samples,", len(diff), "changes", flush=True)
+            total += count
+            changes.extend(diff)
+    finally:
+        release(dw)
+    summary = f"{len(changes)} differences in {total} DirectWrite masks"
+    report = ROOT / "build/pixel-diff.txt"
+    report.parent.mkdir(exist_ok=True)
+    report.write_text("\n".join([summary, *changes]) + "\n", encoding="utf8")
+    print(summary)
+    if changes:
+        raise SystemExit(f"Review {report}")
+
+
+if __name__ == "__main__":
+    main()

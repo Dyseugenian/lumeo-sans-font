@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="acutedotcomb.lc" format="2">
+  <advance width="619"/>
+  <unicode hex="EECB"/>
+  <outline>
+    <contour>
+      <point x="51" y="1227" type="line"/>
+      <point x="253" y="1536" type="line"/>
+      <point x="579" y="1536" type="line"/>
+      <point x="295" y="1227" type="line"/>
+    </contour>
+    <contour>
+      <point x="40" y="1769" type="qcurve"/>
+      <point x="40" y="1830"/>
+      <point x="126" y="1908"/>
+      <point x="193" y="1908" type="qcurve"/>
+      <point x="264" y="1908"/>
+      <point x="345" y="1829"/>
+      <point x="345" y="1769" type="qcurve"/>
+      <point x="345" y="1710"/>
+      <point x="263" y="1632"/>
+      <point x="193" y="1632" type="qcurve"/>
+      <point x="125" y="1632"/>
+      <point x="40" y="1710"/>
+    </contour>
+  </outline>
+</glyph>

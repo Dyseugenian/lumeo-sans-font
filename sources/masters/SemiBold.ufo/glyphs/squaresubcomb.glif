@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="squaresubcomb" format="2">
+  <advance width="16"/>
+  <unicode hex="EED8"/>
+  <outline>
+    <contour>
+      <point x="-838" y="-507" type="line"/>
+      <point x="-838" y="-82" type="line"/>
+      <point x="-404" y="-82" type="line"/>
+      <point x="-404" y="-507" type="line"/>
+    </contour>
+    <contour>
+      <point x="-703" y="-216" type="line"/>
+      <point x="-703" y="-372" type="line"/>
+      <point x="-542" y="-372" type="line"/>
+      <point x="-542" y="-216" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="yogonek" format="2">
+  <advance width="1178"/>
+  <unicode hex="EE05"/>
+  <outline>
+    <component base="y"/>
+    <component base="ogonek.y" xOffset="386"/>
+  </outline>
+</glyph>

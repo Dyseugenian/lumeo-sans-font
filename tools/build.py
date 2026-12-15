@@ -1,8 +1,9 @@
-"""Build the current desktop and web package from the tracked TTF masters."""
+"""Build the current desktop and web package from the editable sources."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
+from masters import load_master
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +100,7 @@ def hint_m(font):
 def build():
     desktop = ROOT / "fonts/static"
     web = ROOT / "web/static"
+    desktop.mkdir(parents=True, exist_ok=True)
     web.mkdir(parents=True, exist_ok=True)
     rules = []
     with TemporaryDirectory(dir=ROOT) as tmp:
@@ -106,7 +108,7 @@ def build():
         for style, weight in STYLES.items():
             name = f"LumeoSans-{style}"
             source = desktop / f"{name}.ttf"
-            font = TTFont(source, recalcTimestamp=False)
+            font = load_master(style)
             set_version(font)
             hint_m(font)
             if style == "Bold":

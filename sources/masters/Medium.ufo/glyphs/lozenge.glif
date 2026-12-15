@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lozenge" format="2">
+  <advance width="1161"/>
+  <unicode hex="25CA"/>
+  <outline>
+    <contour>
+      <point x="80" y="744" type="line"/>
+      <point x="483" y="1490" type="line"/>
+      <point x="648" y="1490" type="line"/>
+      <point x="616" y="1314" type="line"/>
+      <point x="332" y="744" type="line"/>
+      <point x="621" y="171" type="line"/>
+      <point x="646" y="0" type="line"/>
+      <point x="485" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="545" y="171" type="line"/>
+      <point x="829" y="744" type="line"/>
+      <point x="539" y="1314" type="line"/>
+      <point x="516" y="1490" type="line"/>
+      <point x="675" y="1490" type="line"/>
+      <point x="1082" y="744" type="line"/>
+      <point x="679" y="0" type="line"/>
+      <point x="517" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

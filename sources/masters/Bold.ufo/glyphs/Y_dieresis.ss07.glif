@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Ydieresis.ss07" format="2">
+  <advance width="1497"/>
+  <unicode hex="E221"/>
+  <outline>
+    <contour>
+      <point x="601" y="0" type="line"/>
+      <point x="601" y="521" type="line"/>
+      <point x="49" y="1386" type="line"/>
+      <point x="406" y="1386" type="line"/>
+      <point x="658" y="954" type="line"/>
+      <point x="697" y="889"/>
+      <point x="757" y="761"/>
+      <point x="789" y="671" type="qcurve"/>
+      <point x="722" y="671" type="line"/>
+      <point x="753" y="762"/>
+      <point x="811" y="890"/>
+      <point x="848" y="954" type="qcurve"/>
+      <point x="1092" y="1386" type="line"/>
+      <point x="1448" y="1386" type="line"/>
+      <point x="905" y="521" type="line"/>
+      <point x="905" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="395" y="1530" type="line"/>
+      <point x="395" y="1780" type="line"/>
+      <point x="659" y="1780" type="line"/>
+      <point x="659" y="1530" type="line"/>
+    </contour>
+    <contour>
+      <point x="838" y="1530" type="line"/>
+      <point x="838" y="1780" type="line"/>
+      <point x="1102" y="1780" type="line"/>
+      <point x="1102" y="1530" type="line"/>
+    </contour>
+  </outline>
+</glyph>

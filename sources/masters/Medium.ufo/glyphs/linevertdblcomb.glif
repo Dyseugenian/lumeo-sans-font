@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="linevertdblcomb" format="2">
+  <advance width="7"/>
+  <unicode hex="EEBD"/>
+  <outline>
+    <component base="linevert" xOffset="-880"/>
+    <component base="linevert" xOffset="-611"/>
+  </outline>
+</glyph>

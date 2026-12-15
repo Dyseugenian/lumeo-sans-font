@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="daggerdbl" format="2">
+  <advance width="1194"/>
+  <unicode hex="2021"/>
+  <outline>
+    <contour>
+      <point x="510" y="0" type="line"/>
+      <point x="460" y="359" type="line"/>
+      <point x="460" y="1386" type="line"/>
+      <point x="732" y="1386" type="line"/>
+      <point x="732" y="359" type="line"/>
+      <point x="683" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="160" y="487" type="line"/>
+      <point x="160" y="683" type="line"/>
+      <point x="1032" y="683" type="line"/>
+      <point x="1032" y="487" type="line"/>
+    </contour>
+    <contour>
+      <point x="160" y="923" type="line"/>
+      <point x="160" y="1119" type="line"/>
+      <point x="1032" y="1119" type="line"/>
+      <point x="1032" y="923" type="line"/>
+    </contour>
+  </outline>
+</glyph>

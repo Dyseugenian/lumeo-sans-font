@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="archdblsubcomb" format="2">
+  <advance width="5"/>
+  <unicode hex="EEAA"/>
+  <outline>
+    <contour>
+      <point x="-1010" y="-113" type="qcurve"/>
+      <point x="-908" y="-113" type="line"/>
+      <point x="-908" y="-167"/>
+      <point x="-838" y="-233"/>
+      <point x="-787" y="-233" type="qcurve"/>
+      <point x="-724" y="-233"/>
+      <point x="-660" y="-167"/>
+      <point x="-660" y="-113" type="qcurve"/>
+      <point x="-557" y="-113" type="line"/>
+      <point x="-556" y="-183"/>
+      <point x="-612" y="-293"/>
+      <point x="-715" y="-356"/>
+      <point x="-787" y="-356" type="qcurve"/>
+      <point x="-851" y="-356"/>
+      <point x="-952" y="-293"/>
+      <point x="-1010" y="-183"/>
+    </contour>
+    <contour>
+      <point x="-660" y="-113" type="qcurve"/>
+      <point x="-557" y="-113" type="line"/>
+      <point x="-556" y="-166"/>
+      <point x="-494" y="-233"/>
+      <point x="-430" y="-233" type="qcurve"/>
+      <point x="-379" y="-233"/>
+      <point x="-309" y="-167"/>
+      <point x="-309" y="-113" type="qcurve"/>
+      <point x="-205" y="-113" type="line"/>
+      <point x="-205" y="-183"/>
+      <point x="-263" y="-293"/>
+      <point x="-365" y="-356"/>
+      <point x="-430" y="-356" type="qcurve"/>
+      <point x="-502" y="-356"/>
+      <point x="-606" y="-293"/>
+      <point x="-659" y="-183"/>
+    </contour>
+  </outline>
+</glyph>

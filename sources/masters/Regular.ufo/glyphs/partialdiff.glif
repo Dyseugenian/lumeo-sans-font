@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="partialdiff" format="2">
+  <advance width="1305"/>
+  <unicode hex="2202"/>
+  <outline>
+    <contour>
+      <point x="625" y="1024" type="qcurve"/>
+      <point x="711" y="1024"/>
+      <point x="869" y="956"/>
+      <point x="925" y="895" type="qcurve"/>
+      <point x="909" y="1030"/>
+      <point x="802" y="1224"/>
+      <point x="645" y="1327"/>
+      <point x="556" y="1327" type="qcurve"/>
+      <point x="481" y="1327"/>
+      <point x="348" y="1298"/>
+      <point x="282" y="1275" type="qcurve"/>
+      <point x="261" y="1444" type="line"/>
+      <point x="323" y="1471"/>
+      <point x="464" y="1510"/>
+      <point x="577" y="1510" type="qcurve"/>
+      <point x="766" y="1510"/>
+      <point x="1014" y="1307"/>
+      <point x="1138" y="940"/>
+      <point x="1138" y="694" type="qcurve"/>
+      <point x="1138" y="636" type="line"/>
+      <point x="1138" y="449"/>
+      <point x="1020" y="152"/>
+      <point x="799" y="-20"/>
+      <point x="645" y="-20" type="qcurve"/>
+      <point x="491" y="-20"/>
+      <point x="272" y="119"/>
+      <point x="155" y="359"/>
+      <point x="155" y="510" type="qcurve"/>
+      <point x="155" y="532" type="line"/>
+      <point x="155" y="674"/>
+      <point x="266" y="897"/>
+      <point x="477" y="1024"/>
+    </contour>
+    <contour>
+      <point x="649" y="851" type="qcurve"/>
+      <point x="553" y="851"/>
+      <point x="429" y="763"/>
+      <point x="370" y="617"/>
+      <point x="370" y="530" type="qcurve"/>
+      <point x="370" y="508" type="line"/>
+      <point x="370" y="411"/>
+      <point x="428" y="250"/>
+      <point x="551" y="153"/>
+      <point x="645" y="153" type="qcurve"/>
+      <point x="741" y="153"/>
+      <point x="862" y="267"/>
+      <point x="920" y="462"/>
+      <point x="920" y="584" type="qcurve"/>
+      <point x="920" y="660" type="line"/>
+      <point x="914" y="692"/>
+      <point x="856" y="782"/>
+      <point x="742" y="851"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="nrthook" format="2">
+  <advance width="1217"/>
+  <unicode hex="0273"/>
+  <outline>
+    <contour>
+      <point x="1003" y="-415" type="qcurve"/>
+      <point x="862" y="-415"/>
+      <point x="728" y="-288"/>
+      <point x="749" y="-161" type="qcurve"/>
+      <point x="777" y="0" type="line"/>
+      <point x="969" y="0" type="line"/>
+      <point x="941" y="-161" type="line"/>
+      <point x="932" y="-211"/>
+      <point x="997" y="-258"/>
+      <point x="1078" y="-258" type="qcurve"/>
+      <point x="1092" y="-258"/>
+      <point x="1124" y="-255"/>
+      <point x="1141" y="-253" type="qcurve"/>
+      <point x="1115" y="-405" type="line"/>
+      <point x="1097" y="-409"/>
+      <point x="1037" y="-415"/>
+    </contour>
+    <contour>
+      <point x="364" y="641" type="qcurve"/>
+      <point x="254" y="0" type="line"/>
+      <point x="62" y="0" type="line"/>
+      <point x="248" y="1084" type="line"/>
+      <point x="432" y="1084" type="line"/>
+      <point x="388" y="821" type="line"/>
+      <point x="363" y="827" type="line"/>
+      <point x="437" y="973"/>
+      <point x="640" y="1098"/>
+      <point x="766" y="1098" type="qcurve"/>
+      <point x="883" y="1098"/>
+      <point x="1043" y="1004"/>
+      <point x="1110" y="820"/>
+      <point x="1086" y="683" type="qcurve"/>
+      <point x="969" y="0" type="line"/>
+      <point x="777" y="0" type="line"/>
+      <point x="894" y="677" type="line"/>
+      <point x="915" y="801"/>
+      <point x="809" y="932"/>
+      <point x="699" y="932" type="qcurve"/>
+      <point x="618" y="932"/>
+      <point x="478" y="862"/>
+      <point x="380" y="732"/>
+    </contour>
+  </outline>
+</glyph>

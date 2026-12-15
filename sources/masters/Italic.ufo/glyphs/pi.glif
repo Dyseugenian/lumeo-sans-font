@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="pi" format="2">
+  <advance width="1248"/>
+  <unicode hex="03C0"/>
+  <outline>
+    <contour>
+      <point x="981" y="-8" type="qcurve"/>
+      <point x="849" y="-8"/>
+      <point x="745" y="123"/>
+      <point x="765" y="244" type="qcurve"/>
+      <point x="900" y="1028" type="line"/>
+      <point x="1090" y="1028" type="line"/>
+      <point x="963" y="287" type="line"/>
+      <point x="950" y="216"/>
+      <point x="977" y="154"/>
+      <point x="1033" y="154" type="qcurve"/>
+      <point x="1061" y="154"/>
+      <point x="1092" y="158"/>
+      <point x="1104" y="162" type="qcurve"/>
+      <point x="1116" y="10" type="line"/>
+      <point x="1093" y="4"/>
+      <point x="1021" y="-8"/>
+    </contour>
+    <contour>
+      <point x="130" y="0" type="line"/>
+      <point x="305" y="1028" type="line"/>
+      <point x="495" y="1028" type="line"/>
+      <point x="320" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="108" y="928" type="line"/>
+      <point x="135" y="1084" type="line"/>
+      <point x="1296" y="1084" type="line"/>
+      <point x="1269" y="928" type="line"/>
+    </contour>
+  </outline>
+</glyph>

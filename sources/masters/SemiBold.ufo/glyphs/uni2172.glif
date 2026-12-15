@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni2172" format="2">
+  <advance width="1607"/>
+  <unicode hex="2172"/>
+  <outline>
+    <component base="dotlessi"/>
+    <component base="uni0307" xOffset="-10"/>
+    <component base="dotlessi" xOffset="536"/>
+    <component base="uni0307" xOffset="525"/>
+    <component base="dotlessi" xOffset="1071"/>
+    <component base="uni0307" xOffset="1061"/>
+  </outline>
+</glyph>

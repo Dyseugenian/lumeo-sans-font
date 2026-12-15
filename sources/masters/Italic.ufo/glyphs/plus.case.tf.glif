@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="plus.case.tf" format="2">
+  <advance width="1328"/>
+  <unicode hex="EE6A"/>
+  <outline>
+    <component base="plus" xOffset="11" yOffset="162"/>
+  </outline>
+</glyph>

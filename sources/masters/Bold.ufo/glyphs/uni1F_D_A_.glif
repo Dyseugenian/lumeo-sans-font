@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1FDA" format="2">
+  <advance width="901"/>
+  <unicode hex="1FDA"/>
+  <outline>
+    <contour>
+      <point x="766" y="1386" type="line"/>
+      <point x="766" y="0" type="line"/>
+      <point x="461" y="0" type="line"/>
+      <point x="461" y="1386" type="line"/>
+    </contour>
+    <contour>
+      <point x="201" y="1162" type="line"/>
+      <point x="23" y="1162" type="line"/>
+      <point x="-102" y="1452" type="line"/>
+      <point x="168" y="1452" type="line"/>
+    </contour>
+  </outline>
+</glyph>

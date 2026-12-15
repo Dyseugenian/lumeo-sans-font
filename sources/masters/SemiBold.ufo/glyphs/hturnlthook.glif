@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hturnlthook" format="2">
+  <advance width="1365"/>
+  <unicode hex="02AE"/>
+  <outline>
+    <contour>
+      <point x="970" y="-405" type="line"/>
+      <point x="970" y="268" type="line"/>
+      <point x="996" y="268" type="line"/>
+      <point x="949" y="126"/>
+      <point x="766" y="-14"/>
+      <point x="632" y="-14" type="qcurve"/>
+      <point x="517" y="-14"/>
+      <point x="344" y="81"/>
+      <point x="249" y="265"/>
+      <point x="249" y="395" type="qcurve"/>
+      <point x="249" y="775" type="line"/>
+      <point x="249" y="846"/>
+      <point x="151" y="896"/>
+      <point x="88" y="896" type="qcurve"/>
+      <point x="77" y="896"/>
+      <point x="53" y="894"/>
+      <point x="30" y="892"/>
+      <point x="20" y="890" type="qcurve"/>
+      <point x="20" y="1087" type="line"/>
+      <point x="45" y="1094"/>
+      <point x="108" y="1098"/>
+      <point x="157" y="1098" type="qcurve"/>
+      <point x="230" y="1098"/>
+      <point x="357" y="1064"/>
+      <point x="454" y="988"/>
+      <point x="508" y="864"/>
+      <point x="508" y="775" type="qcurve"/>
+      <point x="508" y="434" type="line"/>
+      <point x="508" y="325"/>
+      <point x="626" y="201"/>
+      <point x="728" y="201" type="qcurve"/>
+      <point x="797" y="201"/>
+      <point x="904" y="259"/>
+      <point x="966" y="372"/>
+      <point x="966" y="449" type="qcurve"/>
+      <point x="966" y="1084" type="line"/>
+      <point x="1227" y="1084" type="line"/>
+      <point x="1227" y="-405" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0304" format="2">
+  <unicode hex="0304"/>
+  <outline>
+    <contour>
+      <point x="919" y="1493" type="line"/>
+      <point x="894" y="1346" type="line"/>
+      <point x="337" y="1346" type="line"/>
+      <point x="362" y="1493" type="line"/>
+    </contour>
+  </outline>
+</glyph>

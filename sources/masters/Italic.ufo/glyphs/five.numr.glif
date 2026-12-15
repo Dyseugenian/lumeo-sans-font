@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="five.numr" format="2">
+  <advance width="766"/>
+  <unicode hex="E0E1"/>
+  <outline>
+    <component base="five.dnom" xOffset="112" yOffset="676"/>
+  </outline>
+</glyph>

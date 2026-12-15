@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Iota" format="2">
+  <advance width="571"/>
+  <unicode hex="0196"/>
+  <outline>
+    <contour>
+      <point x="414" y="-7" type="qcurve"/>
+      <point x="284" y="-7"/>
+      <point x="155" y="119"/>
+      <point x="155" y="234" type="qcurve"/>
+      <point x="155" y="1386" type="line"/>
+      <point x="347" y="1386" type="line"/>
+      <point x="347" y="276" type="line"/>
+      <point x="347" y="206"/>
+      <point x="384" y="150"/>
+      <point x="439" y="150" type="qcurve"/>
+      <point x="467" y="150"/>
+      <point x="497" y="153"/>
+      <point x="510" y="157" type="qcurve"/>
+      <point x="547" y="9" type="line"/>
+      <point x="523" y="3"/>
+      <point x="452" y="-7"/>
+    </contour>
+  </outline>
+</glyph>

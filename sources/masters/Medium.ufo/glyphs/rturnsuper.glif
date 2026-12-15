@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="rturnsuper" format="2">
+  <advance width="565"/>
+  <unicode hex="02B4"/>
+  <outline>
+    <contour>
+      <point x="66" y="647" type="qcurve"/>
+      <point x="66" y="848" type="line"/>
+      <point x="89" y="840"/>
+      <point x="138" y="827"/>
+      <point x="168" y="827" type="qcurve"/>
+      <point x="248" y="827"/>
+      <point x="326" y="937"/>
+      <point x="326" y="1027" type="qcurve"/>
+      <point x="375" y="1028" type="line"/>
+      <point x="375" y="916"/>
+      <point x="313" y="740"/>
+      <point x="203" y="640"/>
+      <point x="132" y="640" type="qcurve"/>
+      <point x="112" y="640"/>
+      <point x="76" y="644"/>
+    </contour>
+    <contour>
+      <point x="303" y="824" type="line"/>
+      <point x="303" y="1453" type="line"/>
+      <point x="500" y="1453" type="line"/>
+      <point x="500" y="652" type="line"/>
+      <point x="348" y="652" type="line"/>
+    </contour>
+  </outline>
+</glyph>

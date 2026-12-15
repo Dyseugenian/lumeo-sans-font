@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ibar" format="2">
+  <advance width="503"/>
+  <unicode hex="0268"/>
+  <outline>
+    <contour>
+      <point x="63" y="0" type="line"/>
+      <point x="248" y="1084" type="line"/>
+      <point x="440" y="1084" type="line"/>
+      <point x="255" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="374" y="1258" type="qcurve"/>
+      <point x="321" y="1258"/>
+      <point x="257" y="1328"/>
+      <point x="266" y="1377" type="qcurve"/>
+      <point x="274" y="1427"/>
+      <point x="363" y="1496"/>
+      <point x="415" y="1496" type="qcurve"/>
+      <point x="469" y="1496"/>
+      <point x="533" y="1427"/>
+      <point x="525" y="1377" type="qcurve"/>
+      <point x="516" y="1328"/>
+      <point x="428" y="1258"/>
+    </contour>
+    <contour>
+      <point x="-81" y="509" type="line"/>
+      <point x="-57" y="647" type="line"/>
+      <point x="596" y="647" type="line"/>
+      <point x="572" y="509" type="line"/>
+    </contour>
+  </outline>
+</glyph>

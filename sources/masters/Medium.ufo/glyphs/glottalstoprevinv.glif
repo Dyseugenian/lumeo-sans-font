@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="glottalstoprevinv" format="2">
+  <advance width="1131"/>
+  <unicode hex="0295"/>
+  <outline>
+    <contour>
+      <point x="589" y="535" type="qcurve"/>
+      <point x="656" y="535" type="line"/>
+      <point x="656" y="351" type="line"/>
+      <point x="591" y="351" type="line"/>
+      <point x="423" y="351"/>
+      <point x="203" y="495"/>
+      <point x="95" y="734"/>
+      <point x="95" y="878" type="qcurve"/>
+      <point x="95" y="939" type="line"/>
+      <point x="95" y="1083"/>
+      <point x="204" y="1321"/>
+      <point x="424" y="1465"/>
+      <point x="590" y="1465" type="qcurve"/>
+      <point x="723" y="1465"/>
+      <point x="921" y="1365"/>
+      <point x="1034" y="1188"/>
+      <point x="1036" y="1072" type="qcurve"/>
+      <point x="812" y="1072" type="line"/>
+      <point x="807" y="1157"/>
+      <point x="691" y="1280"/>
+      <point x="589" y="1280" type="qcurve"/>
+      <point x="485" y="1280"/>
+      <point x="375" y="1176"/>
+      <point x="334" y="1018"/>
+      <point x="334" y="939" type="qcurve"/>
+      <point x="334" y="878" type="line"/>
+      <point x="334" y="832"/>
+      <point x="350" y="716"/>
+      <point x="400" y="607"/>
+      <point x="503" y="535"/>
+    </contour>
+    <contour>
+      <point x="464" y="0" type="line"/>
+      <point x="464" y="538" type="line"/>
+      <point x="701" y="538" type="line"/>
+      <point x="701" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

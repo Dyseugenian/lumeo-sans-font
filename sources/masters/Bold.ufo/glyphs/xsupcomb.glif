@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="xsupcomb" format="2">
+  <advance width="25"/>
+  <unicode hex="EECA"/>
+  <outline>
+    <contour>
+      <point x="-747" y="1260" type="line"/>
+      <point x="-855" y="1366" type="line"/>
+      <point x="-481" y="1731" type="line"/>
+      <point x="-375" y="1623" type="line"/>
+    </contour>
+    <contour>
+      <point x="-483" y="1258" type="line"/>
+      <point x="-855" y="1625" type="line"/>
+      <point x="-744" y="1732" type="line"/>
+      <point x="-375" y="1365" type="line"/>
+    </contour>
+  </outline>
+</glyph>

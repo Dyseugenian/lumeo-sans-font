@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Psi" format="2">
+  <advance width="1812"/>
+  <unicode hex="03A8"/>
+  <outline>
+    <contour>
+      <point x="1424" y="1386" type="line"/>
+      <point x="1647" y="1386" type="line"/>
+      <point x="1647" y="1016" type="line"/>
+      <point x="1647" y="856"/>
+      <point x="1560" y="619"/>
+      <point x="1390" y="463"/>
+      <point x="1144" y="387"/>
+      <point x="984" y="387" type="qcurve"/>
+      <point x="828" y="387" type="line"/>
+      <point x="669" y="387"/>
+      <point x="422" y="463"/>
+      <point x="253" y="619"/>
+      <point x="165" y="856"/>
+      <point x="165" y="1016" type="qcurve"/>
+      <point x="165" y="1386" type="line"/>
+      <point x="388" y="1386" type="line"/>
+      <point x="388" y="1024" type="line"/>
+      <point x="388" y="855"/>
+      <point x="472" y="654"/>
+      <point x="663" y="565"/>
+      <point x="823" y="565" type="qcurve"/>
+      <point x="989" y="565" type="line"/>
+      <point x="1150" y="565"/>
+      <point x="1340" y="654"/>
+      <point x="1424" y="855"/>
+      <point x="1424" y="1024" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="796" y="1386" type="line"/>
+      <point x="1016" y="1386" type="line"/>
+      <point x="1016" y="0" type="line"/>
+      <point x="796" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

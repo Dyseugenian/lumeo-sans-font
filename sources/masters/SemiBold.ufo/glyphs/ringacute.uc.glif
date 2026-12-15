@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ringacute.uc" format="2">
+  <advance width="700"/>
+  <unicode hex="EECF"/>
+  <outline>
+    <contour>
+      <point x="262" y="2067" type="line"/>
+      <point x="408" y="2265" type="line"/>
+      <point x="635" y="2265" type="line"/>
+      <point x="436" y="2067" type="line"/>
+    </contour>
+    <contour>
+      <point x="351" y="1533" type="qcurve"/>
+      <point x="273" y="1533"/>
+      <point x="150" y="1597"/>
+      <point x="80" y="1708"/>
+      <point x="80" y="1775" type="qcurve"/>
+      <point x="80" y="1844"/>
+      <point x="150" y="1953"/>
+      <point x="273" y="2018"/>
+      <point x="351" y="2018" type="qcurve"/>
+      <point x="429" y="2018"/>
+      <point x="551" y="1953"/>
+      <point x="622" y="1844"/>
+      <point x="622" y="1775" type="qcurve"/>
+      <point x="622" y="1708"/>
+      <point x="551" y="1597"/>
+      <point x="429" y="1533"/>
+    </contour>
+    <contour>
+      <point x="351" y="1660" type="qcurve"/>
+      <point x="403" y="1660"/>
+      <point x="471" y="1726"/>
+      <point x="471" y="1775" type="qcurve"/>
+      <point x="471" y="1825"/>
+      <point x="403" y="1890"/>
+      <point x="351" y="1890" type="qcurve"/>
+      <point x="299" y="1890"/>
+      <point x="230" y="1825"/>
+      <point x="230" y="1775" type="qcurve"/>
+      <point x="230" y="1726"/>
+      <point x="299" y="1660"/>
+    </contour>
+  </outline>
+</glyph>

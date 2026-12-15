@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="u.sups" format="2">
+  <advance width="946"/>
+  <unicode hex="1D58"/>
+  <outline>
+    <contour>
+      <point x="379" y="887" type="qcurve"/>
+      <point x="301" y="887"/>
+      <point x="181" y="948"/>
+      <point x="113" y="1056"/>
+      <point x="113" y="1122" type="qcurve"/>
+      <point x="113" y="1529" type="line"/>
+      <point x="345" y="1529" type="line"/>
+      <point x="345" y="1169" type="line"/>
+      <point x="345" y="1124"/>
+      <point x="413" y="1070"/>
+      <point x="471" y="1070" type="qcurve"/>
+      <point x="529" y="1070"/>
+      <point x="601" y="1122"/>
+      <point x="601" y="1164" type="qcurve"/>
+      <point x="601" y="1529" type="line"/>
+      <point x="833" y="1529" type="line"/>
+      <point x="833" y="892" type="line"/>
+      <point x="620" y="892" type="line"/>
+      <point x="614" y="1050" type="line"/>
+      <point x="611" y="1050" type="line"/>
+      <point x="587" y="982"/>
+      <point x="474" y="887"/>
+    </contour>
+  </outline>
+</glyph>

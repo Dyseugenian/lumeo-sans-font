@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="seven.dnom" format="2">
+  <advance width="709"/>
+  <unicode hex="E0BB"/>
+  <outline>
+    <contour>
+      <point x="113" y="0" type="line"/>
+      <point x="441" y="658" type="line"/>
+      <point x="441" y="667" type="line"/>
+      <point x="57" y="667" type="line"/>
+      <point x="57" y="828" type="line"/>
+      <point x="652" y="828" type="line"/>
+      <point x="652" y="661" type="line"/>
+      <point x="322" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

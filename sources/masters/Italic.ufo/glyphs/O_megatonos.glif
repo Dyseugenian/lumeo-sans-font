@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Omegatonos" format="2">
+  <advance width="1803"/>
+  <unicode hex="038F"/>
+  <outline>
+    <contour>
+      <point x="251" y="0" type="line"/>
+      <point x="279" y="156" type="line"/>
+      <point x="642" y="156" type="line"/>
+      <point x="655" y="225" type="line"/>
+      <point x="541" y="257"/>
+      <point x="404" y="408"/>
+      <point x="359" y="627"/>
+      <point x="382" y="757" type="qcurve"/>
+      <point x="407" y="899"/>
+      <point x="544" y="1136"/>
+      <point x="750" y="1309"/>
+      <point x="1009" y="1404"/>
+      <point x="1156" y="1404" type="qcurve"/>
+      <point x="1303" y="1404"/>
+      <point x="1533" y="1309"/>
+      <point x="1684" y="1136"/>
+      <point x="1742" y="899"/>
+      <point x="1717" y="757" type="qcurve"/>
+      <point x="1693" y="626"/>
+      <point x="1569" y="408"/>
+      <point x="1378" y="257"/>
+      <point x="1254" y="225" type="qcurve"/>
+      <point x="1242" y="156" type="line"/>
+      <point x="1605" y="156" type="line"/>
+      <point x="1578" y="0" type="line"/>
+      <point x="1041" y="0" type="line"/>
+      <point x="1091" y="281" type="line"/>
+      <point x="1265" y="322"/>
+      <point x="1490" y="569"/>
+      <point x="1524" y="755" type="qcurve"/>
+      <point x="1550" y="906"/>
+      <point x="1475" y="1123"/>
+      <point x="1287" y="1239"/>
+      <point x="1143" y="1239" type="qcurve"/>
+      <point x="1000" y="1239"/>
+      <point x="762" y="1123"/>
+      <point x="602" y="906"/>
+      <point x="575" y="755" type="qcurve"/>
+      <point x="542" y="570"/>
+      <point x="678" y="323"/>
+      <point x="837" y="281" type="qcurve"/>
+      <point x="788" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="202" y="1111" type="line"/>
+      <point x="285" y="1386" type="line"/>
+      <point x="486" y="1386" type="line"/>
+      <point x="332" y="1111" type="line"/>
+    </contour>
+  </outline>
+</glyph>

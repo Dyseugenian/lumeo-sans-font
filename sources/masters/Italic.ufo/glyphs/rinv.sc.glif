@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="rinv.sc" format="2">
+  <advance width="1132"/>
+  <unicode hex="0281"/>
+  <outline>
+    <contour>
+      <point x="63" y="0" type="line"/>
+      <point x="248" y="1084" type="line"/>
+      <point x="438" y="1084" type="line"/>
+      <point x="280" y="160" type="line"/>
+      <point x="526" y="160" type="line"/>
+      <point x="666" y="160"/>
+      <point x="806" y="258"/>
+      <point x="821" y="346" type="qcurve"/>
+      <point x="836" y="433"/>
+      <point x="730" y="530"/>
+      <point x="591" y="530" type="qcurve"/>
+      <point x="262" y="530" type="line"/>
+      <point x="288" y="682" type="line"/>
+      <point x="631" y="682" type="line"/>
+      <point x="852" y="682"/>
+      <point x="1039" y="497"/>
+      <point x="1013" y="345" type="qcurve"/>
+      <point x="996" y="243"/>
+      <point x="872" y="87"/>
+      <point x="663" y="0"/>
+      <point x="515" y="0" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="578" y="593" type="line"/>
+      <point x="968" y="1084" type="line"/>
+      <point x="1187" y="1084" type="line"/>
+      <point x="791" y="593" type="line"/>
+    </contour>
+  </outline>
+</glyph>

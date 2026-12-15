@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="pipe" format="2">
+  <advance width="587"/>
+  <unicode hex="01C0"/>
+  <outline>
+    <contour>
+      <point x="381" y="1473" type="line"/>
+      <point x="381" y="0" type="line"/>
+      <point x="206" y="0" type="line"/>
+      <point x="206" y="1473" type="line"/>
+    </contour>
+  </outline>
+</glyph>

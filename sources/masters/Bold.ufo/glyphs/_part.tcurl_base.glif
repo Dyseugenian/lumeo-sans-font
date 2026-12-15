@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="_part.tcurl_base" format="2">
+  <advance width="723"/>
+  <outline>
+    <contour>
+      <point x="174" y="397" type="line"/>
+      <point x="174" y="1384" type="line"/>
+      <point x="473" y="1384" type="line"/>
+      <point x="473" y="397" type="line"/>
+    </contour>
+    <contour>
+      <point x="20" y="889" type="line"/>
+      <point x="20" y="1118" type="line"/>
+      <point x="687" y="1118" type="line"/>
+      <point x="687" y="889" type="line"/>
+    </contour>
+  </outline>
+</glyph>

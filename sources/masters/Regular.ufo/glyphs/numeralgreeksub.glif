@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="numeralgreeksub" format="2">
+  <advance width="556"/>
+  <unicode hex="0375"/>
+  <outline>
+    <contour>
+      <point x="439" y="-69" type="line"/>
+      <point x="318" y="-420" type="line"/>
+      <point x="120" y="-420" type="line"/>
+      <point x="312" y="-69" type="line"/>
+    </contour>
+  </outline>
+</glyph>

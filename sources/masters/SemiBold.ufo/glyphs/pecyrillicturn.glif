@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="pecyrillicturn" format="2">
+  <advance width="1239"/>
+  <unicode hex="EED3"/>
+  <outline>
+    <contour>
+      <point x="138" y="0" type="line"/>
+      <point x="138" y="1118" type="line"/>
+      <point x="398" y="1118" type="line"/>
+      <point x="398" y="214" type="line"/>
+      <point x="840" y="214" type="line"/>
+      <point x="840" y="1118" type="line"/>
+      <point x="1101" y="1118" type="line"/>
+      <point x="1101" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

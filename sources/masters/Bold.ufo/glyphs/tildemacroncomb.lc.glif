@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tildemacroncomb.lc" format="2">
+  <advance width="1024"/>
+  <unicode hex="EED2"/>
+  <outline>
+    <contour>
+      <point x="654" y="1257" type="qcurve"/>
+      <point x="607" y="1257"/>
+      <point x="531" y="1288"/>
+      <point x="472" y="1329"/>
+      <point x="421" y="1360"/>
+      <point x="397" y="1360" type="qcurve"/>
+      <point x="366" y="1360"/>
+      <point x="333" y="1306"/>
+      <point x="331" y="1263" type="qcurve"/>
+      <point x="167" y="1263" type="line"/>
+      <point x="170" y="1390"/>
+      <point x="283" y="1527"/>
+      <point x="375" y="1527" type="qcurve"/>
+      <point x="423" y="1527"/>
+      <point x="497" y="1496"/>
+      <point x="555" y="1456"/>
+      <point x="606" y="1425"/>
+      <point x="632" y="1425" type="qcurve"/>
+      <point x="666" y="1425"/>
+      <point x="697" y="1474"/>
+      <point x="700" y="1522" type="qcurve"/>
+      <point x="862" y="1522" type="line"/>
+      <point x="860" y="1396"/>
+      <point x="744" y="1257"/>
+    </contour>
+    <contour>
+      <point x="803" y="1823" type="line"/>
+      <point x="803" y="1663" type="line"/>
+      <point x="224" y="1663" type="line"/>
+      <point x="224" y="1823" type="line"/>
+    </contour>
+  </outline>
+</glyph>

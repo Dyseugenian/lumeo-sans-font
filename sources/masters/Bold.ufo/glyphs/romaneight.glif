@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="romaneight" format="2">
+  <advance width="3254"/>
+  <unicode hex="2167"/>
+  <outline>
+    <component base="V"/>
+    <component base="I" xOffset="1529"/>
+    <component base="I" xOffset="2104"/>
+    <component base="I" xOffset="2679"/>
+  </outline>
+</glyph>

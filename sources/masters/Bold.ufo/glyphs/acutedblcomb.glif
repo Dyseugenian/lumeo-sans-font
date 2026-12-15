@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="acutedblcomb" format="2">
+  <advance width="1133"/>
+  <unicode hex="EEA7"/>
+  <outline>
+    <contour>
+      <point x="380" y="1260" type="line"/>
+      <point x="170" y="1260" type="line"/>
+      <point x="277" y="1571" type="line"/>
+      <point x="545" y="1571" type="line"/>
+    </contour>
+    <contour>
+      <point x="731" y="1260" type="line"/>
+      <point x="516" y="1260" type="line"/>
+      <point x="685" y="1571" type="line"/>
+      <point x="972" y="1571" type="line"/>
+    </contour>
+  </outline>
+</glyph>

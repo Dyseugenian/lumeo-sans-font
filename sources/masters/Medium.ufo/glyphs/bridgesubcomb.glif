@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bridgesubcomb" format="2">
+  <unicode hex="EEAF"/>
+  <outline>
+    <contour>
+      <point x="-965" y="-469" type="line"/>
+      <point x="-965" y="-104" type="line"/>
+      <point x="-798" y="-104" type="line"/>
+      <point x="-798" y="-469" type="line"/>
+    </contour>
+    <contour>
+      <point x="-824" y="-245" type="line"/>
+      <point x="-824" y="-104" type="line"/>
+      <point x="-411" y="-104" type="line"/>
+      <point x="-411" y="-245" type="line"/>
+    </contour>
+    <contour>
+      <point x="-432" y="-469" type="line"/>
+      <point x="-432" y="-104" type="line"/>
+      <point x="-264" y="-104" type="line"/>
+      <point x="-264" y="-469" type="line"/>
+    </contour>
+  </outline>
+</glyph>

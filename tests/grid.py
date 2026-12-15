@@ -55,7 +55,7 @@ def face_for(dw, path):
     return face
 
 
-def measure(dw, face, glyph, px, phase, split=False):
+def raster(dw, face, glyph, px, phase):
     run = Run(face, px, 1, C.pointer(C.c_uint16(glyph)))
     analysis, rect = PTR(), W.RECT()
     # NATURAL_SYMMETRIC, NATURAL measuring, RGB coverage before monitor gamma.
@@ -65,15 +65,21 @@ def measure(dw, face, glyph, px, phase, split=False):
     try:
         method(analysis, 3, C.c_int, PTR)(analysis, 1, C.byref(rect))
         stride = 3 * (rect.right - rect.left)
+        if not stride or not rect.bottom - rect.top:
+            return 0, 0, 0, b''
         data = C.create_string_buffer(stride * (rect.bottom - rect.top))
         method(analysis, 4, C.c_int, PTR, PTR, W.UINT)(
             analysis, 1, C.byref(rect), data, len(data))
     finally:
         release(analysis)
+    return rect.left, rect.top, stride, data.raw
+
+
+def measure(dw, face, glyph, px, phase, split=False):
+    _, top, stride, mask = raster(dw, face, glyph, px, phase)
     if not stride:
         raise ValueError(f"Blank glyph {glyph} at {px}px")
-    mask = data.raw
-    rows = [rect.top + y // stride for y in range(0, len(mask), stride)
+    rows = [top + y // stride for y in range(0, len(mask), stride)
             if max(mask[y:y + stride]) >= 32]
     if not rows:
         raise ValueError(f"Empty mask for glyph {glyph} at {px}px")
@@ -83,7 +89,7 @@ def measure(dw, face, glyph, px, phase, split=False):
     # A single shorter stem can be hidden by the opposite stem in the full box.
     halves = []
     for start, stop in ((0, stride // 2), (stride // 2, stride)):
-        side = [rect.top + y // stride for y in range(0, len(mask), stride)
+        side = [top + y // stride for y in range(0, len(mask), stride)
                 if max(mask[y + start:y + stop]) >= 32]
         halves.append((-side[0], side[-1] + 1) if side else (0, 0))
     return bounds, halves

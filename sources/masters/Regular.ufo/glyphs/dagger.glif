@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dagger" format="2">
+  <advance width="1025"/>
+  <unicode hex="2020"/>
+  <outline>
+    <contour>
+      <point x="453" y="363" type="line"/>
+      <point x="419" y="752" type="line"/>
+      <point x="419" y="1386" type="line"/>
+      <point x="606" y="1386" type="line"/>
+      <point x="606" y="752" type="line"/>
+      <point x="571" y="363" type="line"/>
+    </contour>
+    <contour>
+      <point x="119" y="951" type="line"/>
+      <point x="119" y="1098" type="line"/>
+      <point x="906" y="1098" type="line"/>
+      <point x="906" y="951" type="line"/>
+    </contour>
+  </outline>
+</glyph>

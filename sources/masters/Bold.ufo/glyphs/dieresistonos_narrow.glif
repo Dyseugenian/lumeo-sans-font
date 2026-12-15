@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dieresistonos_narrow" format="2">
+  <advance width="1175"/>
+  <unicode hex="EE91"/>
+  <outline>
+    <contour>
+      <point x="775" y="1247" type="qcurve"/>
+      <point x="714" y="1247"/>
+      <point x="627" y="1332"/>
+      <point x="627" y="1392" type="qcurve"/>
+      <point x="627" y="1452"/>
+      <point x="714" y="1537"/>
+      <point x="775" y="1537" type="qcurve"/>
+      <point x="837" y="1537"/>
+      <point x="924" y="1452"/>
+      <point x="924" y="1392" type="qcurve"/>
+      <point x="924" y="1332"/>
+      <point x="837" y="1247"/>
+    </contour>
+    <contour>
+      <point x="367" y="1247" type="qcurve"/>
+      <point x="306" y="1247"/>
+      <point x="219" y="1332"/>
+      <point x="219" y="1392" type="qcurve"/>
+      <point x="219" y="1452"/>
+      <point x="306" y="1537"/>
+      <point x="367" y="1537" type="qcurve"/>
+      <point x="429" y="1537"/>
+      <point x="515" y="1452"/>
+      <point x="515" y="1392" type="qcurve"/>
+      <point x="515" y="1332"/>
+      <point x="428" y="1247"/>
+    </contour>
+    <contour>
+      <point x="490" y="1615" type="line"/>
+      <point x="519" y="1891" type="line"/>
+      <point x="753" y="1891" type="line"/>
+      <point x="644" y="1615" type="line"/>
+    </contour>
+  </outline>
+</glyph>

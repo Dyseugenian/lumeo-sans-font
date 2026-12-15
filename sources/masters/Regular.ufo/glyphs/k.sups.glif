@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="k.sups" format="2">
+  <advance width="818"/>
+  <unicode hex="1D4F"/>
+  <outline>
+    <contour>
+      <point x="276" y="1070" type="line"/>
+      <point x="276" y="1284" type="line"/>
+      <point x="307" y="1284" type="line"/>
+      <point x="565" y="1518" type="line"/>
+      <point x="770" y="1518" type="line"/>
+      <point x="451" y="1204" type="line"/>
+      <point x="407" y="1203" type="line"/>
+    </contour>
+    <contour>
+      <point x="117" y="897" type="line"/>
+      <point x="117" y="1711" type="line"/>
+      <point x="294" y="1711" type="line"/>
+      <point x="294" y="897" type="line"/>
+    </contour>
+    <contour>
+      <point x="574" y="897" type="line"/>
+      <point x="341" y="1165" type="line"/>
+      <point x="460" y="1291" type="line"/>
+      <point x="781" y="897" type="line"/>
+    </contour>
+  </outline>
+</glyph>

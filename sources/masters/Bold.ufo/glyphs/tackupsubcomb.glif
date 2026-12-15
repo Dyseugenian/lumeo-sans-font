@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tackupsubcomb" format="2">
+  <advance width="21"/>
+  <unicode hex="EEDC"/>
+  <outline>
+    <component base="uni02D4" xOffset="-968" yOffset="-631"/>
+  </outline>
+</glyph>

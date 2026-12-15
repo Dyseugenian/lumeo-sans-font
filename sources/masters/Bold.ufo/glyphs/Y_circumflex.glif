@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Ycircumflex" format="2">
+  <advance width="1497"/>
+  <unicode hex="0176"/>
+  <outline>
+    <contour>
+      <point x="601" y="0" type="line"/>
+      <point x="601" y="521" type="line"/>
+      <point x="49" y="1386" type="line"/>
+      <point x="406" y="1386" type="line"/>
+      <point x="658" y="954" type="line"/>
+      <point x="697" y="889"/>
+      <point x="757" y="761"/>
+      <point x="789" y="671" type="qcurve"/>
+      <point x="722" y="671" type="line"/>
+      <point x="753" y="762"/>
+      <point x="811" y="890"/>
+      <point x="848" y="954" type="qcurve"/>
+      <point x="1092" y="1386" type="line"/>
+      <point x="1448" y="1386" type="line"/>
+      <point x="905" y="521" type="line"/>
+      <point x="905" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="605" y="1525" type="line"/>
+      <point x="344" y="1525" type="line"/>
+      <point x="344" y="1532" type="line"/>
+      <point x="633" y="1807" type="line"/>
+      <point x="863" y="1807" type="line"/>
+      <point x="1152" y="1532" type="line"/>
+      <point x="1152" y="1525" type="line"/>
+      <point x="890" y="1525" type="line"/>
+      <point x="748" y="1683" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Iogonek.1" format="2">
+  <advance width="910"/>
+  <unicode hex="E017"/>
+  <outline>
+    <contour>
+      <point x="90" y="0" type="line"/>
+      <point x="90" y="165" type="line"/>
+      <point x="355" y="165" type="line"/>
+      <point x="355" y="1221" type="line"/>
+      <point x="90" y="1221" type="line"/>
+      <point x="90" y="1386" type="line"/>
+      <point x="820" y="1386" type="line"/>
+      <point x="820" y="1221" type="line"/>
+      <point x="556" y="1221" type="line"/>
+      <point x="556" y="165" type="line"/>
+      <point x="820" y="165" type="line"/>
+      <point x="820" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="701" y="-405" type="qcurve"/>
+      <point x="602" y="-405"/>
+      <point x="463" y="-311"/>
+      <point x="463" y="-223" type="qcurve"/>
+      <point x="463" y="-157"/>
+      <point x="551" y="-34"/>
+      <point x="631" y="16" type="qcurve"/>
+      <point x="820" y="0" type="line"/>
+      <point x="752" y="-42"/>
+      <point x="652" y="-131"/>
+      <point x="652" y="-189" type="qcurve"/>
+      <point x="652" y="-222"/>
+      <point x="693" y="-261"/>
+      <point x="734" y="-261" type="qcurve"/>
+      <point x="761" y="-261"/>
+      <point x="807" y="-246"/>
+      <point x="825" y="-236" type="qcurve"/>
+      <point x="885" y="-358" type="line"/>
+      <point x="854" y="-375"/>
+      <point x="763" y="-405"/>
+    </contour>
+  </outline>
+</glyph>

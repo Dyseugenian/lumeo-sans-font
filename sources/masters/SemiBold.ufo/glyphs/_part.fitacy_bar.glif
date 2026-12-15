@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="_part.fitacy_bar" format="2">
+  <advance width="1238"/>
+  <outline>
+    <contour>
+      <point x="308" y="417" type="qcurve"/>
+      <point x="223" y="483" type="line"/>
+      <point x="290" y="569"/>
+      <point x="415" y="669"/>
+      <point x="487" y="669" type="qcurve"/>
+      <point x="546" y="669"/>
+      <point x="643" y="630"/>
+      <point x="724" y="590"/>
+      <point x="757" y="590" type="qcurve"/>
+      <point x="805" y="590"/>
+      <point x="887" y="636"/>
+      <point x="931" y="701" type="qcurve"/>
+      <point x="1018" y="642" type="line"/>
+      <point x="954" y="547"/>
+      <point x="830" y="452"/>
+      <point x="750" y="452" type="qcurve"/>
+      <point x="691" y="452"/>
+      <point x="596" y="491"/>
+      <point x="518" y="530"/>
+      <point x="484" y="530" type="qcurve"/>
+      <point x="440" y="530"/>
+      <point x="354" y="475"/>
+    </contour>
+  </outline>
+</glyph>
