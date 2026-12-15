@@ -41,3 +41,9 @@ for style, weight in STYLES.items():
     for glyph in ("M", "uni041C", "uni043C"):
         assert ttf["glyf"][glyph].program.getBytecode() == woff["glyf"][glyph].program.getBytecode()
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
+
+if sys.platform == "win32":
+    import subprocess
+    subprocess.run([sys.executable, str(ROOT / "tests/grid.py")], check=True)
+else:
+    print("SKIP: DirectWrite grid tests require Windows")
