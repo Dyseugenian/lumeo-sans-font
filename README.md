@@ -1,71 +1,71 @@
+![Lumeo Sans — open source typeface for Latin and Cyrillic](docs/cover.png)
+
 # Lumeo Sans Font
 
-Lumeo Sans is an open-source UI typeface based on [Inter](https://github.com/rsms/inter). It pairs Latin and Cyrillic with TrueType hinting tuned for small text on Windows.
+**Lumeo Sans is a free, open-source UI font for Windows and the web.** Designed for smooth, readable small text, it brings Latin and Cyrillic together in one sans serif family. Its TrueType hinting is tuned for low-DPI monitors, where a single pixel can change the shape of a letter.
 
-![Lumeo Sans in Latin and Cyrillic with figures and symbols](docs/specimen.png)
+[**Download Lumeo Sans (ZIP)**](https://github.com/Dyseugenian/lumeo-sans-font/archive/refs/heads/main.zip)　·　[Desktop fonts](fonts/static/)　·　[Web fonts](web/static/)　·　[Try it locally](#try-it-locally)
 
-**1.015** · [Desktop TTF](fonts/static/) · [Web WOFF2](web/static/) · [Interactive specimen](examples/index.html) · [Changelog](CHANGELOG.md) · [License](OFL.txt)
+## Designed for everyday interfaces
 
-| Style | Weight | Desktop | Web |
-| --- | ---: | --- | --- |
-| Regular | 400 | [TTF](fonts/static/LumeoSans-Regular.ttf) | [WOFF2](web/static/LumeoSans-Regular.woff2) |
-| Italic | 400 | [TTF](fonts/static/LumeoSans-Italic.ttf) | [WOFF2](web/static/LumeoSans-Italic.woff2) |
-| Medium | 500 | [TTF](fonts/static/LumeoSans-Medium.ttf) | [WOFF2](web/static/LumeoSans-Medium.woff2) |
-| SemiBold | 600 | [TTF](fonts/static/LumeoSans-SemiBold.ttf) | [WOFF2](web/static/LumeoSans-SemiBold.woff2) |
-| Bold | 700 | [TTF](fonts/static/LumeoSans-Bold.ttf) | [WOFF2](web/static/LumeoSans-Bold.woff2) |
+![Lumeo Sans in a light calendar and a dark storage dashboard with English and Russian labels](docs/usage.png)
+
+**Small labels that hold their shape.** A timestamp, a menu item and a line of chat all need to stay legible in a tight space. Lumeo Sans uses a shared pixel grid to keep stems level and letter heights consistent across a line.
+
+**Latin and Cyrillic that sit well together.** Lumeo Sans builds on [Inter](https://github.com/rsms/inter) with adjusted proportions, spacing and redrawn Cyrillic forms. Look at the open shapes in `Этаж` and the different silhouettes of the letter З and the digit 3 in `Зал 3`.
+
+**Numbers that stay in place.** OpenType tabular figures give every digit the same width, so a timer can tick from 11:59 to 12:00 without shifting the text beside it. Proportional figures, a slashed zero and fractions are also available.
+
+## Small text on low-DPI screens
+
+At 100% Windows scaling, the lowercase н in a 12 px label is only seven pixels tall in our DirectWrite tests. TrueType hinting helps its neighbors line up at that size. Try Regular for running text or Medium for small controls on both standard and high-DPI displays.
+
+[![Lumeo Sans Regular at 12, 13, 14 and 16 pixels on light and dark backgrounds](docs/actual.png)](docs/actual.png)
+
+[View the original at 100%](docs/actual.png) to see the browser sample without resizing. Font smoothing depends on the app, display scaling and rendering settings.
+
+We check letter and digit alignment in **Windows DirectWrite** at every whole-pixel size from **9 to 32 px**, across all five styles. [See how the grid test works](tests/README.md).
+
+## Five styles for one interface
+
+![Regular, Italic, Medium, SemiBold and Bold in English and Russian](docs/weights.png)
+
+| Style | Where to start | Desktop | Web |
+| --- | --- | --- | --- |
+| Regular 400 | Messages and body text at 14–18 px | [TTF](fonts/static/LumeoSans-Regular.ttf) | [WOFF2](web/static/LumeoSans-Regular.woff2) |
+| Italic 400 | Captions, quotations and emphasis | [TTF](fonts/static/LumeoSans-Italic.ttf) | [WOFF2](web/static/LumeoSans-Italic.woff2) |
+| Medium 500 | Toolbars and navigation at 12–14 px | [TTF](fonts/static/LumeoSans-Medium.ttf) | [WOFF2](web/static/LumeoSans-Medium.woff2) |
+| SemiBold 600 | Buttons, tabs and table headers | [TTF](fonts/static/LumeoSans-SemiBold.ttf) | [WOFF2](web/static/LumeoSans-SemiBold.woff2) |
+| Bold 700 | Titles, totals and key figures | [TTF](fonts/static/LumeoSans-Bold.ttf) | [WOFF2](web/static/LumeoSans-Bold.woff2) |
 
 ## Try it locally
 
-Download and extract the repository, then open [examples/index.html](examples/index.html). Edit the text, choose a style and switch backgrounds. Try `Применим масштаб 100%` at 14 px or `Зал 3 · Заказ 313` at 16 px.
+[Download the repository](https://github.com/Dyseugenian/lumeo-sans-font/archive/refs/heads/main.zip), extract it and open [examples/index.html](examples/index.html) in your browser. Type your own text, change the size and switch between light and dark mode. The specimen uses the bundled web fonts and works offline.
 
-Version 1.015 aligns Bold в with н at 10 px. Version 1.014 aligns the stems of Cyrillic м and М and Latin M with adjacent letters. The DirectWrite samples below show the previous and current rendering at actual size and enlarged.
+### Install on Windows
 
-![DirectWrite comparison at 14 and 16 pixels](docs/hinting.png)
+Open [fonts/static](fonts/static/), select the TTF files, right-click and choose **Install**. Reopen your app and select **Lumeo Sans** in its font picker.
 
-## Install on Windows
+### Self-host the web font
 
-Select the TTF files in [fonts/static](fonts/static/), right-click and choose **Install**. Reopen your application and choose **Lumeo Sans**. Installing these files leaves the Windows interface settings unchanged.
-
-## Use on the web
-
-Keep [static.css](web/static/static.css) next to its five WOFF2 files.
+Copy [web/static](web/static/) into your project. Keep the WOFF2 files beside the stylesheet. The following example uses Regular for text, SemiBold for actions and tabular figures for times and prices.
 
 ```html
 <link rel="stylesheet" href="./web/static/static.css">
 <style>
-  body { font: 400 16px/1.5 "Lumeo Sans", sans-serif; }
-  button { font: 600 14px/1.4 "Lumeo Sans", sans-serif; }
+  body { font: 400 16px/1.5 "Lumeo Sans", system-ui, sans-serif; }
+  button { font: 600 14px/1.4 "Lumeo Sans", system-ui, sans-serif; }
+  time, .price { font-variant-numeric: tabular-nums; }
 </style>
-<p>Daylight · <span lang="ru">Дневной свет</span></p>
+
+<p><time>09:30</time> · Design review · <span lang="ru">Студия 3</span></p>
+<button>Join meeting</button>
 ```
 
-## Build and check
+## License and credits
 
-The five current TTFs are the editable masters. The build applies the M and Bold в hint programs in place and regenerates the web package. It works from a ZIP checkout using Python and the pinned dependencies. Earlier design changes are already present in the masters.
-
-```sh
-python -m pip install -r tools/requirements.txt
-python tools/build.py
-python tests/check.py
-```
-
-The checks compare desktop and web coverage, outlines, advances, hint programs and layout data. They also verify the five style records and the M instructions. Rendering varies with the application and display settings.
-
-On Windows the suite runs [46,080 DirectWrite grid checks](tests/README.md) against the recorded letter and digit bounds. The Windows workflow runs on pushes and pull requests.
-
-## Previous versions
-
-The [1.003 package](https://github.com/Dyseugenian/lumeo-sans-font/tree/64f7998d3600951ba671e2a617111300a4e0e993/fonts) includes the earlier variable family and all 18 static styles. For the historical experiments, see [the archived development tree](https://github.com/Dyseugenian/lumeo-sans-font/tree/492bc836b4e213b47e30b75db97d5cce71579bd3/lab). Use Git tags to retrieve individual snapshots without switching branches.
-
-```sh
-git archive --format=zip --output=../lumeo-1.003.zip v1.003 fonts web OFL.txt
-git archive --format=zip --output=../lumeo-1.013.zip v1.013 lab/1.013
-```
-
-## Credits and license
-
-Lumeo Sans is an independent modification of [Inter v4.1](https://github.com/rsms/inter/releases/tag/v4.1), based on InterVariable.ttf and InterVariable-Italic.ttf (internal version 4.001, git-9221beed3). Changes include letter proportions, spacing, alternate glyphs and TrueType hinting.
+Lumeo Sans is an independent adaptation of [Inter v4.1](https://github.com/rsms/inter/releases/tag/v4.1). Lumeo Sans is distributed under the [SIL Open Font License 1.1](OFL.txt). Include the copyright notice and license when redistributing the fonts.
 
 Copyright (c) 2016 The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)).
 
-Distributed under the [SIL Open Font License 1.1](OFL.txt). Keep the copyright notice and license with redistributed copies.
+[Build guide](docs/build.md) · [Rendering tests](tests/README.md) · [Changelog](CHANGELOG.md)
