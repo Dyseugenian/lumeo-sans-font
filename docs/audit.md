@@ -1,0 +1,38 @@
+# Lumeo Sans quality report
+
+The migration baseline is the static package at tag `v1.015`. Commit `8a25410` introduces the sources. The subsequent 1.016 correction changes how combining marks attach to letters. A build into an empty output folder reproduced all five desktop fonts, five web fonts and the stylesheet byte for byte on Windows.
+
+## Rendering and layout
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| DirectWrite before and after migration | 14,769 glyphs across five faces × 24 integer sizes × three horizontal phases | 1,063,368 identical masks and origins |
+| DirectWrite after the mark changes | Same matrix against 1.015 | 1,063,368 identical masks and origins |
+| DirectWrite alignment | English, Russian and digits, 9–32 px | 46,080 samples passed |
+| FreeType | Normal grayscale rendering of the same 128 characters and 24 sizes | 15,360 nonblank samples, no review flags |
+| HarfBuzz | 35,845 word and pair runs, including kerning, glyph selection and offsets | No differences in the regression corpus |
+| Diffenator2 | 29 Russian and English words × six sizes × five styles | 870 matching renders |
+| Mark attachment | 128 bases × three marks × five styles | All 1,920 combinations passed |
+| OpenType Sanitizer | TTF and WOFF2 | All ten files passed |
+| Chrome and Firefox on Windows | Local web and desktop faces at 9–32 px on two backgrounds | 720 matching canvas pairs in each browser |
+| Upright structure | Contour endpoints, on-curve flags and component order across four weights | 2,961 compatible glyph records per master |
+
+The raster comparison uses isolated glyphs. It cannot detect changes in how multiple glyphs are positioned together. The separate shaping test caught 30 previously unpositioned combinations in the initial probe with Ж and н. The correction sets zero advances and mark classes for U+0323, U+20DD and U+20DE, and adds attachment anchors. Existing enclosed Latin ligatures remain available. Check surrounding spacing before using combining enclosures in running text.
+
+For the migration, outlines, hint programs and horizontal metrics matched the baseline byte for byte. The OpenType compiler repacked GPOS and GSUB, so the full TTF checksums differ from the earlier distribution.
+
+## FontBakery Universal
+
+FontBakery 1.1.0 ran 587 checks. The final report contained 380 passes, 16 informational results, 166 skips, 25 warnings and no failures or errors. The initial report contained 35 warnings. The two mark-related categories were resolved across all five faces.
+
+Five categories still need design judgment. Each occurs in all five faces.
+
+| Warning | Review |
+| --- | --- |
+| Alternate caron | The decomposed Lcaron outline prevents component-based identification. |
+| Contour count | Several drawings use different contour constructions from the reference collection. |
+| Math symbol widths | Membership and subset signs have wider advances than the common operator width. |
+| Overlapping path segments | Some extended Latin shapes have coincident segments. Removing them can invalidate point-indexed instructions. |
+| Unreachable glyphs | Unencoded component records remain in the original glyph order. Pruning would change glyph IDs. |
+
+These items remain visible in the audit. No automatic outline simplification or glyph deletion was applied. The [test guide](../tests/README.md) describes coverage and limits. Native CoreText runs in the macOS workflow and was not verified on this Windows host.

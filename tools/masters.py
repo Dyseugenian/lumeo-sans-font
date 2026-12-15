@@ -34,6 +34,10 @@ def load_master(style):
         reader.readInfo(info)
         if info.unitsPerEm != font["head"].unitsPerEm or info.styleName != style:
             raise ValueError(f"{style}: unexpected master metrics or name")
+        if style != "Italic":
+            loc = next(s.location["Weight"] for s in doc.sources if s.name == style)
+            if loc != font["OS/2"].usWeightClass or loc != info.openTypeOS2WeightClass:
+                raise ValueError(f"{style}: inconsistent weight coordinates")
         if set(gs.keys()) != set(order) or set(metadata) != set(order):
             raise ValueError(f"{style}: reconcile glyph order, UFO and hint records")
         for name in order:
@@ -42,6 +46,8 @@ def load_master(style):
             pen = TTGlyphPointPen(gs)
             gs.readGlyph(name, item, pen)
             glyph = pen.glyph()
+            if not glyph.numberOfContours and ("ends" in record or "components" in record):
+                raise ValueError(f"{style} {name}: unexpectedly empty outline")
             if glyph.isComposite():
                 if [c.glyphName for c in glyph.components] != [c[0] for c in record["components"]]:
                     raise ValueError(f"{style} {name}: component order changed")
@@ -58,6 +64,8 @@ def load_master(style):
             glyf.glyphs[name] = glyph
             metrics.metrics[name] = (int(item.width), 0)
             for code in item.unicodes:
+                if code in mapping:
+                    raise ValueError(f"{style}: duplicate U+{code:04X}")
                 mapping[code] = name
     if mapping != font.getBestCmap():
         raise ValueError(f"{style}: UFO Unicode assignments differ from cmap")

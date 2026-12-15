@@ -65,7 +65,7 @@ def raster(dw, face, glyph, px, phase):
     try:
         method(analysis, 3, C.c_int, PTR)(analysis, 1, C.byref(rect))
         stride = 3 * (rect.right - rect.left)
-        if not stride or not rect.bottom - rect.top:
+        if not stride or rect.bottom == rect.top:
             return 0, 0, 0, b''
         data = C.create_string_buffer(stride * (rect.bottom - rect.top))
         method(analysis, 4, C.c_int, PTR, PTR, W.UINT)(

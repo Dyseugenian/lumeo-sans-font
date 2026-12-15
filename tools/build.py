@@ -1,4 +1,5 @@
 """Build the current desktop and web package from the editable sources."""
+from argparse import ArgumentParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,7 +9,7 @@ from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLES = {"Regular": 400, "Italic": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-VERSION = "1.015"
+VERSION = "1.016"
 
 
 def hint_bold_ve(font):
@@ -97,9 +98,9 @@ def hint_m(font):
         """)
 
 
-def build():
-    desktop = ROOT / "fonts/static"
-    web = ROOT / "web/static"
+def build(output=ROOT):
+    desktop = output / "fonts/static"
+    web = output / "web/static"
     desktop.mkdir(parents=True, exist_ok=True)
     web.mkdir(parents=True, exist_ok=True)
     rules = []
@@ -134,4 +135,6 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT)
+    build(parser.parse_args().output)

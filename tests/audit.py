@@ -1,0 +1,161 @@
+"""Audit real text, spacing, stroke density, counters and smoothing."""
+import argparse
+from collections import Counter
+import json
+import hashlib
+import ots
+from pathlib import Path
+
+import freetype
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parents[1]
+STYLES = ("Regular", "Medium", "SemiBold", "Bold", "Italic")
+LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+CYR = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+DIGITS = "0123456789"
+CORE = LATIN + CYR + DIGITS
+WORDS = ["Применим масштаб 100%", "В четверг мы выезжаем в восемь утра.",
+         "Зал 3 · Заказ 313", "AVA To Wa office", "Ёжик и Йошкар-Ола",
+         "Время вылета 10:45", "№ 12 · 15 000 ₽", "A\u20dd A\u20de", "1/2 3/4"]
+PAIRS = [a + b for chars in (LATIN, CYR, DIGITS) for a in chars for b in chars]
+
+
+def shape(font, text, features=None):
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(font, buf, features)
+    return [(i.codepoint, p.x_advance, p.y_advance, p.x_offset, p.y_offset)
+            for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+
+
+def text_checks(path, baseline, errors):
+    font = hb.Font(hb.Face(path.read_bytes()))
+    old = hb.Font(hb.Face(baseline.read_bytes())) if baseline else None
+    digest = hashlib.sha256()
+    for text in WORDS + PAIRS:
+        run = shape(font, text)
+        digest.update(repr(run).encode("ascii"))
+        if any(not glyph[0] for glyph in run) or sum(p[1] for p in run) <= 0:
+            errors.append(f"{path.stem} invalid shaping {text}")
+        if old and run != shape(old, text):
+            errors.append(f"{path.stem} changed shaping {text}")
+    if len({p[1] for p in shape(font, DIGITS, {"tnum": True})}) != 1:
+        errors.append(f"{path.stem} tabular widths")
+    for base in CORE:
+        for mark in "\u0323\u20dd\u20de":
+            run = shape(font, base + mark)
+            if (len(run) not in (1, 2) or any(p[0] == 0 for p in run)
+                    or (len(run) == 2 and (run[1][1] or not run[1][3]))):
+                errors.append(f"{path.stem} unpositioned {base} U+{ord(mark):04X}")
+    for mark in "\u20dd\u20de":
+        if len(shape(font, "A" + mark)) != 1:
+            errors.append(f"{path.stem} missing enclosure ligature")
+
+    return digest.hexdigest()
+
+
+def holes(rows, cutoff):
+    # Count enclosed white regions using four-connected neighbours.
+    w, h = len(rows[0]), len(rows)
+    white = {(x, y) for y, row in enumerate(rows) for x, v in enumerate(row) if v < cutoff}
+    count = 0
+    while white:
+        stack = [white.pop()]
+        enclosed = True
+        while stack:
+            x, y = stack.pop()
+            if x == 0 or x == w-1 or y == 0 or y == h-1:
+                enclosed = False
+            for p in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+                if p in white:
+                    white.remove(p)
+                    stack.append(p)
+        count += enclosed
+    return count
+
+
+def audit(folder, baseline):
+    errors, review = [], []
+    totals = Counter()
+    weights = {}
+    signatures = {}
+    outlines = {}
+    for style in STYLES:
+        path = folder / f"LumeoSans-{style}.ttf"
+        for file in (path, ROOT / "web/static" / (path.stem + ".woff2")):
+            ots.sanitize(str(file), check=True, capture_output=True)
+        signatures[style] = text_checks(path, baseline / path.name if baseline else None, errors)
+        face = freetype.Face(str(path))
+        with TTFont(path) as font:
+            os2 = font["OS/2"]
+            for cp in (0x323, 0x20DD, 0x20DE):
+                name = font.getBestCmap()[cp]
+                if font["hmtx"][name][0] or font["GDEF"].table.GlyphClassDef.classDefs.get(name) != 3:
+                    errors.append(f"{style} invalid combining mark {name}")
+            for name in font.getGlyphOrder():
+                g = font["glyf"][name]
+                if getattr(g, "yMax", 0) > os2.usWinAscent or getattr(g, "yMin", 0) < -os2.usWinDescent:
+                    errors.append(f"{style} {name} outside Windows bounds")
+                if style != "Italic":
+                    topology = (g.numberOfContours, tuple(getattr(g, "endPtsOfContours", ())),
+                                bytes(v & 1 for v in getattr(g, "flags", ())),
+                                tuple(c.glyphName for c in getattr(g, "components", ())))
+                    if outlines.setdefault(name, topology) != topology:
+                        errors.append(f"{style} incompatible topology {name}")
+                totals["glyphs"] += 1
+        for size in range(9, 33):
+            face.set_pixel_sizes(0, size)
+            for c in CORE:
+                face.load_char(c, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_NORMAL)
+                bm = face.glyph.bitmap
+                raw = bytes(bm.buffer)
+                ink = sum(raw)
+                totals["rasters"] += 1
+                if not ink:
+                    errors.append(f"{style} {c} {size}px empty")
+                    continue
+                if not any(0 < v < 255 for v in raw):
+                    review.append(f"no gray edge {style} {c} {size}")
+                if style != "Italic":
+                    key = size, c
+                    if weights.get(key, 0) > ink * 1.05:
+                        review.append(f"density decrease {style} {c} {size}")
+                    weights[key] = ink
+                rows = [raw[i:i+bm.width] for i in range(0, len(raw), bm.pitch)]
+                if c in "ВвB8ыОоO0":
+                    target = 2 if c in "ВвB8" else 1
+                    counts = [holes(rows, threshold) for threshold in (90, 128, 166)]
+                    if target not in counts:
+                        review.append(f"counter {style} {c} {size} {counts}")
+                if c in "НHнПп" and style != "Italic":
+                    # Compare opposite stems on a horizontal scanline away from the bar.
+                    scan = max(rows[:max(1, len(rows)//3)], key=sum) if c in "НHн" else rows[-2]
+                    mid = len(scan)//2
+                    if abs(sum(scan[:mid])-sum(scan[-mid:])) > 255:
+                        review.append(f"stem imbalance {style} {c} {size}")
+                if c in "НHОO08" and style != "Italic":
+                    cx = sum((x+.5)*v for row in rows for x, v in enumerate(row)) / ink
+                    shift = cx + face.glyph.bitmap_left - face.glyph.advance.x / 128
+                    if abs(shift) > 1:
+                        review.append(f"horizontal center {style} {c} {size} {shift:.2f}")
+    totals["shaped_runs"] = len(STYLES) * (len(PAIRS) + len(WORDS))
+    reference = Path(__file__).with_name("shaping.json")
+    if json.loads(reference.read_text()) != signatures:
+        errors.append("Shaping changed. Compare the pair and word runs with --baseline.")
+    report = {"shaping": signatures, "totals": totals, "errors": errors, "review": review}
+    out = ROOT / "build/audit.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
+    print(totals, len(errors), "errors", len(review), "review items")
+    if errors:
+        raise SystemExit(f"See {out}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", type=Path)
+    args = parser.parse_args()
+    audit(ROOT / "fonts/static", args.baseline)

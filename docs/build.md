@@ -1,16 +1,27 @@
 # Building Lumeo Sans
 
-Run these commands from the repository root. The five current TTFs are the editable masters. The build applies the M and Bold в hint programs in place and regenerates the web package. It works from a ZIP checkout using Python and the pinned dependencies. Earlier design changes are already present in the masters.
+Run these commands from the repository root. Use Python 3.12. The build reads only the [source files](../sources/) and generates the desktop and web packages. To stage them in an empty directory use `python tools/build.py --output build/clean`.
 
 ```sh
-python -m pip install -r tools/requirements.txt
+python -m pip install -r tests/requirements.txt
 python tools/build.py
 python tests/check.py
+python tests/audit.py
 ```
 
 The checks compare desktop and web coverage, outlines, advances, hint programs and layout data. They also verify the five style records and the M instructions. Rendering varies with the application and display settings.
 
 On Windows the suite runs [46,080 DirectWrite grid checks](../tests/README.md) against the recorded letter and digit bounds. The Windows workflow runs on pushes and pull requests.
+
+## Editing a master
+
+- Open [LumeoSans.designspace](../sources/LumeoSans.designspace) for the four upright masters, weights 400 to 700. [Italic](../sources/masters/Italic.ufo) is a separate 400 master. The build emits static instances at the source weights.
+- Edit quadratic contours, component transforms and advance widths in the UFOs. Keep point order, start points and explicit on-curve points intact. The compiler derives left bearings from the outline except for explicit overrides.
+- [Hint records](../sources/hinting/) store per-glyph instruction bytes in hexadecimal, contour endpoints, point flags and component flags. Review them when changing topology. The shared prep and function programs are in global.ttx. The build reapplies the M and Bold в programs.
+- Edit kerning, mark positioning and substitutions in the [layout TTX files](../sources/layout/). These files are authoritative for GPOS, GSUB and GDEF. Generic UFO editor previews may omit that layout and the final hinting.
+- [Table sources](../sources/tables/) provide glyph order, cmap, names, global metrics, CVT and other metadata. Keep Unicode assignments synchronized with the UFOs. Set the output version in tools/build.py.
+
+See the [audit guide](../tests/README.md) for the visual comparison and shaping checks.
 
 ## Previous versions
 

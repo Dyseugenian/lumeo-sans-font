@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.016
+
+- Set zero advance for the combining dot below, enclosing circle and enclosing square. Added fallback positioning for combining marks and enabled mark attachment for Cyrillic and Greek.
+- Added five editable quadratic UFO masters, a weight designspace and OpenType table sources. The desktop and web files now build independently of prior binaries.
+- Added shaping, raster, browser and source checks.
+
 ## 1.015
 
 - Aligned Cyrillic lowercase в in Bold with н at 10 ppem. The grid test checks their alignment across all five styles.

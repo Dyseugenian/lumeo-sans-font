@@ -20,3 +20,18 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 3. Accept only reviewed differences in `tests/grid.txt`, then run the full suite again. The font build never rewrites the reference.
 
 To check another five-face package, use `python tests/grid.py --fonts PATH`. As a negative control, 1.013 Regular м at 14 px should return 7/1 instead of 8/0.
+
+## Quality checks
+
+Install `python -m pip install -r tests/requirements.txt` from the project root. Run `python tests/audit.py` for the five styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
+
+The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tabular figures, upright point topology and Windows clipping bounds, and renders 15,360 FreeType samples. Inspect build/audit.json for potential counter closure, missing intermediate shades, density reversals, uneven stems and horizontal ink offsets. These measurements flag shapes for inspection and cannot certify optical quality.
+
+- `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 720 pairs of canvas samples across light and dark themes.
+- `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
+- Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
+
+See the [audit results](../docs/audit.md) for the source migration.
+
+For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in all five styles.
