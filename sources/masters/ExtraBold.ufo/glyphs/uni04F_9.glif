@@ -4,34 +4,34 @@
   <unicode hex="04F9"/>
   <outline>
     <contour>
-      <point x="307" y="763" type="line"/>
-      <point x="626" y="763" type="line"/>
-      <point x="779" y="763"/>
-      <point x="999" y="667"/>
-      <point x="1117" y="496"/>
-      <point x="1117" y="378" type="qcurve"/>
-      <point x="1117" y="266"/>
-      <point x="998" y="95"/>
-      <point x="779" y="0"/>
-      <point x="626" y="0" type="qcurve"/>
-      <point x="98" y="0" type="line"/>
-      <point x="98" y="1084" type="line"/>
-      <point x="439" y="1084" type="line"/>
-      <point x="439" y="242" type="line"/>
-      <point x="632" y="242" type="line"/>
-      <point x="707" y="242"/>
-      <point x="792" y="320"/>
-      <point x="792" y="378" type="qcurve"/>
-      <point x="792" y="439"/>
-      <point x="707" y="521"/>
-      <point x="632" y="521" type="qcurve"/>
-      <point x="307" y="521" type="line"/>
+      <point x="338" y="763" type="line"/>
+      <point x="657" y="763" type="line"/>
+      <point x="810" y="763"/>
+      <point x="1030" y="667"/>
+      <point x="1148" y="496"/>
+      <point x="1148" y="378" type="qcurve"/>
+      <point x="1148" y="266"/>
+      <point x="1029" y="95"/>
+      <point x="810" y="0"/>
+      <point x="657" y="0" type="qcurve"/>
+      <point x="129" y="0" type="line"/>
+      <point x="129" y="1084" type="line"/>
+      <point x="470" y="1084" type="line"/>
+      <point x="470" y="242" type="line"/>
+      <point x="663" y="242" type="line"/>
+      <point x="738" y="242"/>
+      <point x="823" y="320"/>
+      <point x="823" y="378" type="qcurve"/>
+      <point x="823" y="439"/>
+      <point x="738" y="521"/>
+      <point x="663" y="521" type="qcurve"/>
+      <point x="338" y="521" type="line"/>
     </contour>
     <contour>
-      <point x="1280" y="0" type="line"/>
-      <point x="1280" y="1084" type="line"/>
-      <point x="1621" y="1084" type="line"/>
-      <point x="1621" y="0" type="line"/>
+      <point x="1249" y="0" type="line"/>
+      <point x="1249" y="1084" type="line"/>
+      <point x="1590" y="1084" type="line"/>
+      <point x="1590" y="0" type="line"/>
     </contour>
     <contour>
       <point x="1085" y="1222" type="qcurve"/>
