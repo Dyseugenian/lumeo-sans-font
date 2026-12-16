@@ -36,7 +36,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 10,368 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ and Ӹ. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 12,960 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 
@@ -44,4 +44,4 @@ See the [audit results](../docs/audit.md) for the source migration.
 
 For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in every static style.
 
-The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic and ExtraLight Italic. At least one of the three relative coverage thresholds must preserve that counter.
+The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic and ExtraLight Italic. Thin and Thin Italic also require two enclosed counters in В, в, B and 8 at each size. At least one of the three relative coverage thresholds must preserve the expected count.

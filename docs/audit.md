@@ -7,16 +7,16 @@ Version 1.018 adds 13 static styles and two variable fonts. A build from a folde
 | Check | Scope | Result |
 | --- | --- | --- |
 | Static against variable, DirectWrite | 128 characters × 18 styles × 24 integer sizes × three horizontal phases | 165,888 identical masks and origins |
-| Static against variable, all glyphs | Every glyph in 18 styles at 9–32 px, phase 0 | Identical |
+| Static against variable, all glyphs | Every glyph in 18 styles at 9–32 px, phase 0 | 1,271,376 identical pairs |
 | DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
 | In-between weights | 22 weights per slope from 101 to 899, phase 0 | Letter heights and baselines aligned, no blank glyphs |
 | HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
-| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 27 review flags |
+| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, zero review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 10,368 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 12,960 matching canvas pairs in each browser |
 
-The 27 review flags concern В, в, B and 8 in Thin and Thin Italic. Hairline strokes there are lighter than a full pixel. Use Thin for large text.
+The Thin and Thin Italic masters include horizontal adjustments of up to 12 font units to preserve both counters of В, в, B and 8. All 27 previously flagged samples passed at the original thresholds. The audit now fails if any of these characters loses a counter at 9–32 px in either style. Hairline strokes can still be lighter than a full pixel. Use Thin for large text.
 
 The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. The initial adjustment restored the 1.003 gap. In Bold Italic, ExtraBold Italic and Black Italic, the two parts of ы and ӹ then moved closer by another 52, 60 and 68 font units respectively. For upright weights 400 through 900, the two parts of ы and ӹ moved equally toward the center. The resulting gaps are 177, 160, 141, 121, 101 and 81 units on a 2,048-unit em. The audit checks that the gap inside ы is positive and smaller than the gap to х in all nine adjusted styles, compensating for the italic angle where needed. Letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The in-between weight check predates this spacing change.
 

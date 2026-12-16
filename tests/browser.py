@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from masters import STYLES, slope
 
 FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
-SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ"]
+SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ", "Вв B8 88 Восемь"]
 CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
