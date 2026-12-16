@@ -2,7 +2,7 @@
 
 ## 1.018: full family
 
-Version 1.018 adds 13 static styles and two variable fonts. A build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records and checksums.
+Version 1.018 adds 13 static styles and two variable fonts. A build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records, checksums and the gap inside ы, Ы, ӹ and Ӹ.
 
 | Check | Scope | Result |
 | --- | --- | --- |
@@ -11,12 +11,14 @@ Version 1.018 adds 13 static styles and two variable fonts. A build from a folde
 | DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
 | In-between weights | 22 weights per slope from 101 to 899, phase 0 | Letter heights and baselines aligned, no blank glyphs |
 | HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
-| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 30 review flags |
+| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 32 review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
 | Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 7,776 matching canvas pairs in each browser |
 
-All 30 review flags concern counters of Thin and Thin Italic, where hairline strokes are lighter than a full pixel. Use these two weights for large text.
+All 32 review flags concern counters of Thin and Thin Italic, plus ы in ExtraLight Italic at 12 px. Hairline strokes there are lighter than a full pixel. Use Thin for large text.
+
+The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. It is back to the 1.003 width, and letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The Chrome and Firefox comparison and the in-between weight check ran before this spacing change. All other checks ran after it.
 
 The variable fonts store every point delta. With inferred deltas, DirectWrite placed straight stems slightly differently from the static fonts. The new weights use automatic hinting, with the reviewed programs for М, 1, 3, % and ‰. The per-size tuning of Regular, Medium, SemiBold, Bold and Italic has no counterpart in them.
 

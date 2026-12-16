@@ -4,62 +4,62 @@
   <unicode hex="04F9"/>
   <outline>
     <contour>
-      <point x="303" y="786" type="line"/>
-      <point x="627" y="786" type="line"/>
-      <point x="787" y="786"/>
-      <point x="1002" y="688"/>
-      <point x="1099" y="510"/>
-      <point x="1078" y="388" type="qcurve"/>
-      <point x="1058" y="270"/>
-      <point x="901" y="95"/>
-      <point x="652" y="0"/>
-      <point x="493" y="0" type="qcurve"/>
-      <point x="-59" y="0" type="line"/>
-      <point x="126" y="1084" type="line"/>
-      <point x="520" y="1084" type="line"/>
-      <point x="382" y="272" type="line"/>
-      <point x="546" y="272" type="line"/>
-      <point x="613" y="272"/>
-      <point x="696" y="339"/>
-      <point x="704" y="390" type="qcurve"/>
-      <point x="713" y="443"/>
-      <point x="653" y="514"/>
-      <point x="586" y="514" type="qcurve"/>
-      <point x="256" y="514" type="line"/>
+      <point x="354" y="786" type="line"/>
+      <point x="678" y="786" type="line"/>
+      <point x="838" y="786"/>
+      <point x="1053" y="688"/>
+      <point x="1150" y="510"/>
+      <point x="1129" y="388" type="qcurve"/>
+      <point x="1109" y="270"/>
+      <point x="952" y="95"/>
+      <point x="703" y="0"/>
+      <point x="544" y="0" type="qcurve"/>
+      <point x="-8" y="0" type="line"/>
+      <point x="177" y="1084" type="line"/>
+      <point x="571" y="1084" type="line"/>
+      <point x="433" y="272" type="line"/>
+      <point x="597" y="272" type="line"/>
+      <point x="664" y="272"/>
+      <point x="747" y="339"/>
+      <point x="755" y="390" type="qcurve"/>
+      <point x="764" y="443"/>
+      <point x="704" y="514"/>
+      <point x="637" y="514" type="qcurve"/>
+      <point x="307" y="514" type="line"/>
     </contour>
     <contour>
-      <point x="1270" y="0" type="line"/>
-      <point x="1455" y="1084" type="line"/>
-      <point x="1849" y="1084" type="line"/>
-      <point x="1664" y="0" type="line"/>
+      <point x="1211" y="0" type="line"/>
+      <point x="1396" y="1084" type="line"/>
+      <point x="1790" y="1084" type="line"/>
+      <point x="1605" y="0" type="line"/>
     </contour>
     <contour>
-      <point x="1239" y="1210" type="qcurve"/>
-      <point x="1166" y="1210"/>
-      <point x="1080" y="1306"/>
-      <point x="1092" y="1374" type="qcurve"/>
-      <point x="1103" y="1441"/>
-      <point x="1222" y="1537"/>
-      <point x="1295" y="1537" type="qcurve"/>
-      <point x="1368" y="1537"/>
-      <point x="1455" y="1441"/>
-      <point x="1444" y="1374" type="qcurve"/>
-      <point x="1432" y="1306"/>
-      <point x="1312" y="1210"/>
+      <point x="1235" y="1210" type="qcurve"/>
+      <point x="1162" y="1210"/>
+      <point x="1076" y="1306"/>
+      <point x="1088" y="1374" type="qcurve"/>
+      <point x="1099" y="1441"/>
+      <point x="1218" y="1537"/>
+      <point x="1291" y="1537" type="qcurve"/>
+      <point x="1364" y="1537"/>
+      <point x="1451" y="1441"/>
+      <point x="1440" y="1374" type="qcurve"/>
+      <point x="1428" y="1306"/>
+      <point x="1308" y="1210"/>
     </contour>
     <contour>
-      <point x="777" y="1210" type="qcurve"/>
-      <point x="704" y="1210"/>
-      <point x="618" y="1306"/>
-      <point x="630" y="1374" type="qcurve"/>
-      <point x="641" y="1441"/>
-      <point x="760" y="1537"/>
-      <point x="833" y="1537" type="qcurve"/>
-      <point x="906" y="1537"/>
-      <point x="993" y="1441"/>
-      <point x="982" y="1374" type="qcurve"/>
-      <point x="970" y="1306"/>
-      <point x="850" y="1210"/>
+      <point x="773" y="1210" type="qcurve"/>
+      <point x="700" y="1210"/>
+      <point x="614" y="1306"/>
+      <point x="626" y="1374" type="qcurve"/>
+      <point x="637" y="1441"/>
+      <point x="756" y="1537"/>
+      <point x="829" y="1537" type="qcurve"/>
+      <point x="902" y="1537"/>
+      <point x="989" y="1441"/>
+      <point x="978" y="1374" type="qcurve"/>
+      <point x="966" y="1306"/>
+      <point x="846" y="1210"/>
     </contour>
   </outline>
 </glyph>

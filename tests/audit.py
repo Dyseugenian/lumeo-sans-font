@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 import hashlib
+import math
 import ots
 from pathlib import Path
 import sys
@@ -66,6 +67,24 @@ def base_checks(font, style, errors):
             if marks == "\u0308" and len(extra) == 2 and distance(extra[:1], extra[1:]) > TOLERANCE:
                 errors.append(f"{style} {ch} {name} has uneven dots")
     return len(cases)
+
+
+def yeru_checks(font, style, errors):
+    """Keep the two parts of ы and Ы closer to each other than to the next letter."""
+    cmap = font.getBestCmap()
+    slant = math.tan(math.radians(-font["post"].italicAngle))
+    for ch, neighbour in ("ын", "ЫН"):
+        def extents(char):
+            name = cmap[ord(char)]
+            sides = [[x - y * slant for x, y in c] for c in contours(font, name)]
+            return [(min(c), max(c)) for c in sides], font["hmtx"][name][0]
+        (bowl, stem), width = extents(ch)
+        other, other_width = extents(neighbour)
+        inside = stem[0] - bowl[1]
+        before = other_width - max(b for _, b in other) + bowl[0]
+        after = width - stem[1] + min(a for a, _ in other)
+        if inside >= min(before, after):
+            errors.append(f"{style} {ch} gap inside {inside:.0f}, next to {neighbour} {before:.0f} and {after:.0f}")
 
 
 def shape(font, text, features=None):
@@ -149,6 +168,7 @@ def audit(folder, baseline):
         with TTFont(path) as font:
             os2 = font["OS/2"]
             totals["base_shapes"] += base_checks(font, style, errors)
+            yeru_checks(font, style, errors)
             for cp in (0x323, 0x20DD, 0x20DE):
                 name = font.getBestCmap()[cp]
                 if font["hmtx"][name][0] or font["GDEF"].table.GlyphClassDef.classDefs.get(name) != 3:
