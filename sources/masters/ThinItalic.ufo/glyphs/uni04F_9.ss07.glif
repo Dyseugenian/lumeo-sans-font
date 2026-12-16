@@ -4,7 +4,7 @@
   <unicode hex="E29F"/>
   <outline>
     <contour>
-      <point x="237" y="609" type="line"/>
+      <point x="222" y="609" type="line"/>
       <point x="556" y="609" type="line"/>
       <point x="674" y="609"/>
       <point x="833" y="534"/>
@@ -14,10 +14,10 @@
       <point x="755" y="75"/>
       <point x="569" y="0"/>
       <point x="452" y="0" type="qcurve"/>
-      <point x="111" y="0" type="line"/>
-      <point x="296" y="1084" type="line"/>
-      <point x="334" y="1084" type="line"/>
-      <point x="156" y="38" type="line"/>
+      <point x="96" y="0" type="line"/>
+      <point x="281" y="1084" type="line"/>
+      <point x="319" y="1084" type="line"/>
+      <point x="141" y="38" type="line"/>
       <point x="460" y="38" type="line"/>
       <point x="621" y="38"/>
       <point x="831" y="181"/>
@@ -25,7 +25,7 @@
       <point x="872" y="428"/>
       <point x="711" y="571"/>
       <point x="550" y="571" type="qcurve"/>
-      <point x="230" y="571" type="line"/>
+      <point x="215" y="571" type="line"/>
     </contour>
     <contour>
       <point x="953" y="0" type="line"/>

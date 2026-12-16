@@ -16,13 +16,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 from masters import STYLES, slope
 
 FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
-CHECKS = len(FACES) * 24 * 3 * 2 * 3  # sizes, strings, themes and pairs
+SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ"]
+CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
   canvas.width = 850; canvas.height = 60;
   const ctx = canvas.getContext("2d", {willReadFrequently:true});
-  const strings = ["\\u041f\\u0440\\u0438\\u043c\\u0435\\u043d\\u0438\\u043c 100%  13:45", "AV To office 1234567890", "X\\u0323 A\\u20dd \\u0416\\u20de"];
+  const strings = SAMPLES;
   let checks=0;
   const pixels = (family, weight, px, text, dark, x=6) => {
     ctx.fillStyle=dark?"#172238":"white";ctx.fillRect(0,0,850,60);
@@ -93,7 +94,8 @@ def main():
 
         def do_GET(self):
             if self.path == key:
-                content, mime = PAGE.replace(b"FACES", json.dumps(FACES).encode()), "text/html"
+                page = PAGE.replace(b"FACES", json.dumps(FACES).encode())
+                content, mime = page.replace(b"SAMPLES", json.dumps(SAMPLES).encode()), "text/html"
             elif self.path[1:] in files:
                 path = files[self.path[1:]]
                 content, mime = path.read_bytes(), "font/" + path.suffix[1:]

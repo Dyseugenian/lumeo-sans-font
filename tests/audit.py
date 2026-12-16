@@ -206,7 +206,9 @@ def audit(folder, baseline):
                     # Thin strokes never reach full black, so scale to the darkest pixel.
                     counts = [holes(rows, threshold * max(raw) / 255) for threshold in (90, 128, 166)]
                     if target not in counts:
-                        review.append(f"counter {style} {c} {size} {counts}")
+                        # A broken yeru counter can make ы read as two letters.
+                        issues = errors if c == "ы" and style in ("ThinItalic", "ExtraLightItalic") else review
+                        issues.append(f"counter {style} {c} {size} {counts}")
                 if c in "НHнПп" and slope(style) == "Regular":
                     # Compare opposite stems on a horizontal scanline away from the bar.
                     scan = max(rows[:max(1, len(rows)//3)], key=sum) if c in "НHн" else rows[-2]

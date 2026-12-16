@@ -5,7 +5,8 @@
 - Added Thin, ExtraLight, Light, ExtraBold and Black, and italics for every weight. The family now has 18 static styles.
 - Added two variable fonts, Variable Regular and Variable Italic, with weights from 100 to 900. At the nine named weights they render exactly like the static fonts in DirectWrite at 9–32 px.
 - Carried the Cyrillic, М, 1, 3, % and ‰ drawings and the mark positioning of the current family into the new weights.
-- Closed the wide gap inside ы, Ы, ӹ and Ӹ in all styles. The right stem no longer looks like part of the next letter. Letter widths are unchanged.
+- Closed the wide gap inside ы, Ы, ӹ and Ӹ in all styles. Letter widths are unchanged.
+- Adjusted the left stem of ы and ӹ in Thin Italic and ExtraLight Italic to keep the counter visible at small sizes.
 - Made no other changes to the drawings and spacing of Regular, Italic, Medium, SemiBold and Bold.
 - Release packages now contain 20 desktop fonts, 20 web fonts or all 40. Packaging stops if a style, version or axis range is wrong.
 - Extended the grid, shaping, browser and macOS checks to the whole family and added a comparison between static and variable fonts.

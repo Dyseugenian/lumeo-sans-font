@@ -11,14 +11,16 @@ Version 1.018 adds 13 static styles and two variable fonts. A build from a folde
 | DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
 | In-between weights | 22 weights per slope from 101 to 899, phase 0 | Letter heights and baselines aligned, no blank glyphs |
 | HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
-| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 32 review flags |
+| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 27 review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 7,776 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 10,368 matching canvas pairs in each browser |
 
-All 32 review flags concern counters of Thin and Thin Italic, plus ы in ExtraLight Italic at 12 px. Hairline strokes there are lighter than a full pixel. Use Thin for large text.
+The 27 review flags concern В, в, B and 8 in Thin and Thin Italic. Hairline strokes there are lighter than a full pixel. Use Thin for large text.
 
-The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. It is back to the 1.003 width, and letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The Chrome and Firefox comparison and the in-between weight check ran before this spacing change. All other checks ran after it.
+The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. It is back to the 1.003 width, and letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The in-between weight check predates this spacing change.
+
+In Thin Italic and ExtraLight Italic, the left stem of ы and ӹ moved by −15 and +3 font units respectively. The right stem, interior gap between the two parts and advance width stayed fixed. FreeType preserved the counter in ы at every integer size from 9 to 32 px in the static files and their named variable instances. DirectWrite matched all 140,400 glyph pairs for these two styles at phase zero. The browser tests now include Выход, нын, ЫНЫ, ӹ and Ӹ.
 
 The variable fonts store every point delta. With inferred deltas, DirectWrite placed straight stems slightly differently from the static fonts. The new weights use automatic hinting, with the reviewed programs for М, 1, 3, % and ‰. The per-size tuning of Regular, Medium, SemiBold, Bold and Italic has no counterpart in them.
 
