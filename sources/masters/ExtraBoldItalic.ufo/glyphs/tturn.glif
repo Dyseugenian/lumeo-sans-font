@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tturn" format="2">
+  <advance width="784"/>
+  <unicode hex="0287"/>
+  <outline>
+    <contour>
+      <point x="-27" y="0" type="line"/>
+      <point x="16" y="251" type="line"/>
+      <point x="714" y="251" type="line"/>
+      <point x="671" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="478" y="-258" type="line"/>
+      <point x="130" y="-258" type="line"/>
+      <point x="302" y="753" type="line"/>
+      <point x="309" y="796"/>
+      <point x="274" y="837"/>
+      <point x="227" y="837" type="qcurve"/>
+      <point x="209" y="837"/>
+      <point x="143" y="829"/>
+      <point x="128" y="825" type="qcurve"/>
+      <point x="126" y="1072" type="line"/>
+      <point x="187" y="1088"/>
+      <point x="298" y="1100"/>
+      <point x="348" y="1100" type="qcurve"/>
+      <point x="526" y="1100"/>
+      <point x="683" y="938"/>
+      <point x="656" y="783" type="qcurve"/>
+    </contour>
+  </outline>
+</glyph>

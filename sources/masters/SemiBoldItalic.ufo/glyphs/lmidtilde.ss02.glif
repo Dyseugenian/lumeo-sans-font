@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lmidtilde.ss02" format="2">
+  <advance width="774"/>
+  <unicode hex="E053"/>
+  <outline>
+    <contour>
+      <point x="466" y="-7" type="qcurve"/>
+      <point x="310" y="-7"/>
+      <point x="184" y="132"/>
+      <point x="207" y="268" type="qcurve"/>
+      <point x="408" y="1445" type="line"/>
+      <point x="668" y="1445" type="line"/>
+      <point x="474" y="309" type="line"/>
+      <point x="464" y="249"/>
+      <point x="492" y="198"/>
+      <point x="541" y="198" type="qcurve"/>
+      <point x="567" y="198"/>
+      <point x="596" y="201"/>
+      <point x="607" y="205" type="qcurve"/>
+      <point x="618" y="14" type="line"/>
+      <point x="593" y="7"/>
+      <point x="512" y="-7"/>
+    </contour>
+    <contour>
+      <point x="555" y="652" type="qcurve"/>
+      <point x="505" y="652"/>
+      <point x="430" y="680"/>
+      <point x="370" y="718"/>
+      <point x="320" y="746"/>
+      <point x="296" y="746" type="qcurve"/>
+      <point x="262" y="746"/>
+      <point x="219" y="695"/>
+      <point x="210" y="658" type="qcurve"/>
+      <point x="40" y="658" type="line"/>
+      <point x="66" y="770"/>
+      <point x="204" y="895"/>
+      <point x="301" y="895" type="qcurve"/>
+      <point x="352" y="895"/>
+      <point x="425" y="867"/>
+      <point x="481" y="830"/>
+      <point x="532" y="802"/>
+      <point x="560" y="802" type="qcurve"/>
+      <point x="595" y="802"/>
+      <point x="635" y="847"/>
+      <point x="647" y="891" type="qcurve"/>
+      <point x="814" y="891" type="line"/>
+      <point x="789" y="777"/>
+      <point x="647" y="652"/>
+    </contour>
+  </outline>
+</glyph>

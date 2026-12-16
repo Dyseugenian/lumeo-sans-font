@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Gdotaccent.ss07" format="2">
+  <advance width="1541"/>
+  <unicode hex="E1F2"/>
+  <outline>
+    <contour>
+      <point x="721" y="-19" type="qcurve"/>
+      <point x="531" y="-19"/>
+      <point x="253" y="119"/>
+      <point x="103" y="374"/>
+      <point x="103" y="551" type="qcurve"/>
+      <point x="103" y="723"/>
+      <point x="221" y="1030"/>
+      <point x="441" y="1269"/>
+      <point x="747" y="1404"/>
+      <point x="933" y="1404" type="qcurve"/>
+      <point x="1058" y="1404"/>
+      <point x="1273" y="1339"/>
+      <point x="1432" y="1216"/>
+      <point x="1517" y="1042"/>
+      <point x="1512" y="934" type="qcurve"/>
+      <point x="1154" y="934" type="line"/>
+      <point x="1150" y="976"/>
+      <point x="1115" y="1044"/>
+      <point x="1057" y="1092"/>
+      <point x="977" y="1116"/>
+      <point x="925" y="1116" type="qcurve"/>
+      <point x="811" y="1116"/>
+      <point x="638" y="1018"/>
+      <point x="520" y="855"/>
+      <point x="460" y="657"/>
+      <point x="460" y="555" type="qcurve"/>
+      <point x="460" y="417"/>
+      <point x="603" y="270"/>
+      <point x="738" y="270" type="qcurve"/>
+      <point x="843" y="270"/>
+      <point x="1003" y="337"/>
+      <point x="1102" y="456"/>
+      <point x="1115" y="533" type="qcurve"/>
+      <point x="1178" y="514" type="line"/>
+      <point x="814" y="514" type="line"/>
+      <point x="857" y="755" type="line"/>
+      <point x="1496" y="755" type="line"/>
+      <point x="1462" y="563" type="line"/>
+      <point x="1437" y="424"/>
+      <point x="1305" y="207"/>
+      <point x="1108" y="59"/>
+      <point x="860" y="-19"/>
+    </contour>
+    <contour>
+      <point x="787" y="1522" type="line"/>
+      <point x="836" y="1800" type="line"/>
+      <point x="1189" y="1800" type="line"/>
+      <point x="1139" y="1522" type="line"/>
+    </contour>
+  </outline>
+</glyph>

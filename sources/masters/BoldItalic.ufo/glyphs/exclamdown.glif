@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="exclamdown" format="2">
+  <advance width="692"/>
+  <unicode hex="00A1"/>
+  <outline>
+    <contour>
+      <point x="32" y="-367" type="line"/>
+      <point x="223" y="651" type="line"/>
+      <point x="502" y="651" type="line"/>
+      <point x="355" y="-367" type="line"/>
+    </contour>
+    <contour>
+      <point x="387" y="803" type="qcurve"/>
+      <point x="309" y="803"/>
+      <point x="225" y="897"/>
+      <point x="238" y="973" type="qcurve"/>
+      <point x="250" y="1048"/>
+      <point x="365" y="1142"/>
+      <point x="443" y="1142" type="qcurve"/>
+      <point x="522" y="1142"/>
+      <point x="605" y="1048"/>
+      <point x="593" y="973" type="qcurve"/>
+      <point x="580" y="897"/>
+      <point x="466" y="803"/>
+    </contour>
+  </outline>
+</glyph>

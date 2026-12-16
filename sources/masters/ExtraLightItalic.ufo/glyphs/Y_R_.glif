@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="YR" format="2">
+  <advance width="1397"/>
+  <unicode hex="01A6"/>
+  <outline>
+    <contour>
+      <point x="252" y="1289" type="line"/>
+      <point x="286" y="1478" type="line"/>
+      <point x="389" y="1478" type="line"/>
+      <point x="357" y="1289" type="line"/>
+    </contour>
+    <contour>
+      <point x="270" y="1386" type="line"/>
+      <point x="725" y="1386" type="line"/>
+      <point x="865" y="1386"/>
+      <point x="1053" y="1287"/>
+      <point x="1133" y="1108"/>
+      <point x="1111" y="985" type="qcurve"/>
+      <point x="1093" y="887"/>
+      <point x="986" y="730"/>
+      <point x="823" y="623"/>
+      <point x="721" y="600" type="qcurve"/>
+      <point x="691" y="590" type="line"/>
+      <point x="200" y="590" type="line"/>
+      <point x="213" y="672" type="line"/>
+      <point x="633" y="672" type="line"/>
+      <point x="724" y="672"/>
+      <point x="883" y="751"/>
+      <point x="993" y="893"/>
+      <point x="1008" y="985" type="qcurve"/>
+      <point x="1033" y="1128"/>
+      <point x="876" y="1302"/>
+      <point x="710" y="1302" type="qcurve"/>
+      <point x="359" y="1302" type="line"/>
+      <point x="127" y="0" type="line"/>
+      <point x="23" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="1018" y="-342" type="line"/>
+      <point x="635" y="618" type="line"/>
+      <point x="745" y="618" type="line"/>
+      <point x="1129" y="-335" type="line"/>
+      <point x="1128" y="-342" type="line"/>
+    </contour>
+  </outline>
+</glyph>

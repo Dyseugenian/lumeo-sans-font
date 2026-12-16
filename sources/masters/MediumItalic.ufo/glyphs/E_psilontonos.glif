@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Epsilontonos" format="2">
+  <advance width="1557"/>
+  <unicode hex="0388"/>
+  <outline>
+    <contour>
+      <point x="389" y="0" type="line"/>
+      <point x="636" y="1386" type="line"/>
+      <point x="1574" y="1386" type="line"/>
+      <point x="1541" y="1203" type="line"/>
+      <point x="832" y="1203" type="line"/>
+      <point x="759" y="790" type="line"/>
+      <point x="1418" y="790" type="line"/>
+      <point x="1385" y="610" type="line"/>
+      <point x="725" y="610" type="line"/>
+      <point x="649" y="182" type="line"/>
+      <point x="1365" y="182" type="line"/>
+      <point x="1333" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="197" y="1108" type="line"/>
+      <point x="280" y="1386" type="line"/>
+      <point x="499" y="1386" type="line"/>
+      <point x="339" y="1108" type="line"/>
+    </contour>
+  </outline>
+</glyph>

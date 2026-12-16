@@ -28,19 +28,30 @@ At 100% Windows scaling, the lowercase н in a 12 px label is only seven pixels 
 
 [View the original at 100%](docs/actual.png) to see the browser sample without resizing. Font smoothing depends on the app, display scaling and rendering settings.
 
-We check letter and digit alignment in **Windows DirectWrite** at every whole-pixel size from **9 to 32 px**, across all five styles. [See how the grid test works](tests/README.md).
+We check letter and digit alignment in **Windows DirectWrite** at every whole-pixel size from **9 to 32 px**, across all 18 static styles. Each variable font renders its nine named weights exactly like the static files. [See how the grid test works](tests/README.md).
 
-## Five styles for one interface
+## Nine weights, upright and italic
 
-![Regular, Italic, Medium, SemiBold and Bold in English and Russian](docs/weights.png)
+![All nine weights of Lumeo Sans in English and Russian, upright and italic](docs/weights.png)
 
-| Style | Where to start | Desktop | Web |
+| Weight | Where to start | Upright | Italic |
 | --- | --- | --- | --- |
-| Regular 400 | Messages and body text at 14–18 px | [TTF](fonts/static/LumeoSans-Regular.ttf) | [WOFF2](web/static/LumeoSans-Regular.woff2) |
-| Italic 400 | Captions, quotations and emphasis | [TTF](fonts/static/LumeoSans-Italic.ttf) | [WOFF2](web/static/LumeoSans-Italic.woff2) |
-| Medium 500 | Toolbars and navigation at 12–14 px | [TTF](fonts/static/LumeoSans-Medium.ttf) | [WOFF2](web/static/LumeoSans-Medium.woff2) |
-| SemiBold 600 | Buttons, tabs and table headers | [TTF](fonts/static/LumeoSans-SemiBold.ttf) | [WOFF2](web/static/LumeoSans-SemiBold.woff2) |
-| Bold 700 | Titles, totals and key figures | [TTF](fonts/static/LumeoSans-Bold.ttf) | [WOFF2](web/static/LumeoSans-Bold.woff2) |
+| Thin 100 | Large display text | [TTF](fonts/static/LumeoSans-Thin.ttf) · [WOFF2](web/static/LumeoSans-Thin.woff2) | [TTF](fonts/static/LumeoSans-ThinItalic.ttf) · [WOFF2](web/static/LumeoSans-ThinItalic.woff2) |
+| ExtraLight 200 | Large headings | [TTF](fonts/static/LumeoSans-ExtraLight.ttf) · [WOFF2](web/static/LumeoSans-ExtraLight.woff2) | [TTF](fonts/static/LumeoSans-ExtraLightItalic.ttf) · [WOFF2](web/static/LumeoSans-ExtraLightItalic.woff2) |
+| Light 300 | Headings and large figures | [TTF](fonts/static/LumeoSans-Light.ttf) · [WOFF2](web/static/LumeoSans-Light.woff2) | [TTF](fonts/static/LumeoSans-LightItalic.ttf) · [WOFF2](web/static/LumeoSans-LightItalic.woff2) |
+| Regular 400 | Messages and body text at 14–18 px | [TTF](fonts/static/LumeoSans-Regular.ttf) · [WOFF2](web/static/LumeoSans-Regular.woff2) | [TTF](fonts/static/LumeoSans-Italic.ttf) · [WOFF2](web/static/LumeoSans-Italic.woff2) |
+| Medium 500 | Toolbars and navigation at 12–14 px | [TTF](fonts/static/LumeoSans-Medium.ttf) · [WOFF2](web/static/LumeoSans-Medium.woff2) | [TTF](fonts/static/LumeoSans-MediumItalic.ttf) · [WOFF2](web/static/LumeoSans-MediumItalic.woff2) |
+| SemiBold 600 | Buttons, tabs and table headers | [TTF](fonts/static/LumeoSans-SemiBold.ttf) · [WOFF2](web/static/LumeoSans-SemiBold.woff2) | [TTF](fonts/static/LumeoSans-SemiBoldItalic.ttf) · [WOFF2](web/static/LumeoSans-SemiBoldItalic.woff2) |
+| Bold 700 | Titles, totals and key figures | [TTF](fonts/static/LumeoSans-Bold.ttf) · [WOFF2](web/static/LumeoSans-Bold.woff2) | [TTF](fonts/static/LumeoSans-BoldItalic.ttf) · [WOFF2](web/static/LumeoSans-BoldItalic.woff2) |
+| ExtraBold 800 | Short headlines | [TTF](fonts/static/LumeoSans-ExtraBold.ttf) · [WOFF2](web/static/LumeoSans-ExtraBold.woff2) | [TTF](fonts/static/LumeoSans-ExtraBoldItalic.ttf) · [WOFF2](web/static/LumeoSans-ExtraBoldItalic.woff2) |
+| Black 900 | Posters and single words | [TTF](fonts/static/LumeoSans-Black.ttf) · [WOFF2](web/static/LumeoSans-Black.woff2) | [TTF](fonts/static/LumeoSans-BlackItalic.ttf) · [WOFF2](web/static/LumeoSans-BlackItalic.woff2) |
+
+Two variable fonts cover every weight from 100 to 900 in one file each. They install as **Lumeo Sans Variable**, next to the static family.
+
+| Variable font | Axis | Desktop | Web |
+| --- | --- | --- | --- |
+| Variable Regular | `wght` 100–900 | [TTF](fonts/variable/LumeoSansVariable-Regular.ttf) | [WOFF2](web/variable/LumeoSansVariable-Regular.woff2) |
+| Variable Italic | `wght` 100–900 | [TTF](fonts/variable/LumeoSansVariable-Italic.ttf) | [WOFF2](web/variable/LumeoSansVariable-Italic.woff2) |
 
 ## Try it locally
 
@@ -64,6 +75,16 @@ Copy [web/static](web/static/) into your project. Keep the WOFF2 files beside th
 
 <p><time>09:30</time> · Design review · <span lang="ru">Студия 3</span></p>
 <button>Join meeting</button>
+```
+
+One static WOFF2 file is about 200 KB and one variable file about 900 KB. Use static files for up to four styles. For more styles or in-between weights, copy [web/variable](web/variable/) and link `variable.css`:
+
+```html
+<link rel="stylesheet" href="./web/variable/variable.css">
+<style>
+  body { font: 400 16px/1.5 "Lumeo Sans Variable", system-ui, sans-serif; }
+  h1 { font-weight: 650; }
+</style>
 ```
 
 ## License and credits

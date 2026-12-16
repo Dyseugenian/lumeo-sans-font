@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="musicalnotedbl" format="2">
+  <advance width="2006"/>
+  <unicode hex="266B"/>
+  <outline>
+    <contour>
+      <point x="1889" y="435" type="line"/>
+      <point x="1638" y="420" type="line"/>
+      <point x="1638" y="1177" type="line"/>
+      <point x="865" y="1023" type="line"/>
+      <point x="865" y="221" type="line"/>
+      <point x="614" y="206" type="line"/>
+      <point x="614" y="1382" type="line"/>
+      <point x="1889" y="1635" type="line"/>
+    </contour>
+    <contour>
+      <point x="1438" y="57" type="qcurve"/>
+      <point x="1347" y="57"/>
+      <point x="1197" y="116"/>
+      <point x="1107" y="228"/>
+      <point x="1107" y="308" type="qcurve"/>
+      <point x="1107" y="374"/>
+      <point x="1171" y="497"/>
+      <point x="1287" y="576"/>
+      <point x="1365" y="576" type="qcurve"/>
+      <point x="1421" y="576"/>
+      <point x="1517" y="532"/>
+      <point x="1587" y="462"/>
+      <point x="1602" y="422" type="qcurve"/>
+      <point x="1889" y="435" type="line"/>
+      <point x="1889" y="335"/>
+      <point x="1769" y="162"/>
+      <point x="1564" y="57"/>
+    </contour>
+    <contour>
+      <point x="413" y="-157" type="qcurve"/>
+      <point x="323" y="-157"/>
+      <point x="172" y="-98"/>
+      <point x="82" y="14"/>
+      <point x="82" y="94" type="qcurve"/>
+      <point x="82" y="160"/>
+      <point x="146" y="282"/>
+      <point x="263" y="361"/>
+      <point x="340" y="361" type="qcurve"/>
+      <point x="397" y="361"/>
+      <point x="493" y="318"/>
+      <point x="562" y="248"/>
+      <point x="578" y="208" type="qcurve"/>
+      <point x="865" y="221" type="line"/>
+      <point x="865" y="121"/>
+      <point x="744" y="-52"/>
+      <point x="540" y="-157"/>
+    </contour>
+  </outline>
+</glyph>

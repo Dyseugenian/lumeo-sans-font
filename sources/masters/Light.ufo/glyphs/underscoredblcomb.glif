@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="underscoredblcomb" format="2">
+  <unicode hex="EEC9"/>
+  <outline>
+    <contour>
+      <point x="-108" y="-98" type="line"/>
+      <point x="-108" y="-222" type="line"/>
+      <point x="-1023" y="-222" type="line"/>
+      <point x="-1023" y="-98" type="line"/>
+    </contour>
+    <contour>
+      <point x="-108" y="-349" type="line"/>
+      <point x="-108" y="-473" type="line"/>
+      <point x="-1023" y="-473" type="line"/>
+      <point x="-1023" y="-349" type="line"/>
+    </contour>
+  </outline>
+</glyph>

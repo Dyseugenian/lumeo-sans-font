@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="umacron.1" format="2">
+  <advance width="1206"/>
+  <unicode hex="EE3F"/>
+  <outline>
+    <contour>
+      <point x="603" y="-18" type="qcurve"/>
+      <point x="469" y="-18"/>
+      <point x="276" y="80"/>
+      <point x="171" y="262"/>
+      <point x="171" y="389" type="qcurve"/>
+      <point x="171" y="1084" type="line"/>
+      <point x="307" y="1084" type="line"/>
+      <point x="307" y="395" type="line"/>
+      <point x="307" y="302"/>
+      <point x="377" y="171"/>
+      <point x="510" y="103"/>
+      <point x="603" y="103" type="qcurve"/>
+      <point x="696" y="103"/>
+      <point x="829" y="171"/>
+      <point x="899" y="302"/>
+      <point x="899" y="395" type="qcurve"/>
+      <point x="899" y="1084" type="line"/>
+      <point x="1035" y="1084" type="line"/>
+      <point x="1035" y="389" type="line"/>
+      <point x="1035" y="262"/>
+      <point x="930" y="80"/>
+      <point x="737" y="-18"/>
+    </contour>
+    <contour>
+      <point x="865" y="1431" type="line"/>
+      <point x="865" y="1324" type="line"/>
+      <point x="340" y="1324" type="line"/>
+      <point x="340" y="1431" type="line"/>
+    </contour>
+  </outline>
+</glyph>

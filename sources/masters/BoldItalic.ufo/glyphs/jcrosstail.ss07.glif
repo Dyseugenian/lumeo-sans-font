@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="jcrosstail.ss07" format="2">
+  <advance width="941"/>
+  <unicode hex="E2D9"/>
+  <outline>
+    <contour>
+      <point x="220" y="-418" type="qcurve"/>
+      <point x="101" y="-418"/>
+      <point x="-46" y="-349"/>
+      <point x="-103" y="-227"/>
+      <point x="-91" y="-148" type="qcurve"/>
+      <point x="-78" y="-67"/>
+      <point x="23" y="54"/>
+      <point x="187" y="122"/>
+      <point x="294" y="122" type="qcurve"/>
+      <point x="961" y="122" type="line"/>
+      <point x="927" y="-79" type="line"/>
+      <point x="285" y="-79" type="line"/>
+      <point x="243" y="-80"/>
+      <point x="172" y="-116"/>
+      <point x="165" y="-157" type="qcurve"/>
+      <point x="158" y="-196"/>
+      <point x="209" y="-233"/>
+      <point x="248" y="-233" type="qcurve"/>
+      <point x="305" y="-233"/>
+      <point x="352" y="-162"/>
+      <point x="360" y="-117" type="qcurve"/>
+      <point x="379" y="0" type="line"/>
+      <point x="675" y="0" type="line"/>
+      <point x="666" y="-53" type="line"/>
+      <point x="655" y="-122"/>
+      <point x="595" y="-252"/>
+      <point x="489" y="-357"/>
+      <point x="330" y="-418"/>
+    </contour>
+    <contour>
+      <point x="380" y="0" type="line"/>
+      <point x="565" y="1084" type="line"/>
+      <point x="865" y="1084" type="line"/>
+      <point x="680" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="587" y="1235" type="line"/>
+      <point x="631" y="1496" type="line"/>
+      <point x="939" y="1496" type="line"/>
+      <point x="894" y="1235" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Aring" format="2">
+  <advance width="1628"/>
+  <unicode hex="00C5"/>
+  <outline>
+    <contour>
+      <point x="46" y="0" type="line"/>
+      <point x="529" y="1386" type="line"/>
+      <point x="1081" y="1386" type="line"/>
+      <point x="1582" y="0" type="line"/>
+      <point x="1124" y="0" type="line"/>
+      <point x="951" y="538" type="line"/>
+      <point x="895" y="712"/>
+      <point x="797" y="1089"/>
+      <point x="753" y="1275" type="qcurve"/>
+      <point x="845" y="1275" type="line"/>
+      <point x="803" y="1089"/>
+      <point x="717" y="712"/>
+      <point x="663" y="538" type="qcurve"/>
+      <point x="498" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="404" y="266" type="line"/>
+      <point x="404" y="547" type="line"/>
+      <point x="1224" y="547" type="line"/>
+      <point x="1224" y="266" type="line"/>
+    </contour>
+    <contour>
+      <point x="810" y="1440" type="qcurve"/>
+      <point x="723" y="1440"/>
+      <point x="595" y="1498"/>
+      <point x="525" y="1600"/>
+      <point x="525" y="1663" type="qcurve"/>
+      <point x="525" y="1727"/>
+      <point x="595" y="1827"/>
+      <point x="723" y="1886"/>
+      <point x="810" y="1886" type="qcurve"/>
+      <point x="898" y="1886"/>
+      <point x="1025" y="1827"/>
+      <point x="1095" y="1727"/>
+      <point x="1095" y="1663" type="qcurve"/>
+      <point x="1095" y="1600"/>
+      <point x="1025" y="1498"/>
+      <point x="898" y="1440"/>
+    </contour>
+    <contour>
+      <point x="810" y="1567" type="qcurve"/>
+      <point x="862" y="1567"/>
+      <point x="922" y="1619"/>
+      <point x="922" y="1663" type="qcurve"/>
+      <point x="922" y="1707"/>
+      <point x="862" y="1759"/>
+      <point x="810" y="1759" type="qcurve"/>
+      <point x="758" y="1759"/>
+      <point x="698" y="1707"/>
+      <point x="698" y="1663" type="qcurve"/>
+      <point x="698" y="1619"/>
+      <point x="758" y="1567"/>
+    </contour>
+  </outline>
+</glyph>

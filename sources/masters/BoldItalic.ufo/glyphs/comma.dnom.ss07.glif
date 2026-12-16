@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="comma.dnom.ss07" format="2">
+  <advance width="547"/>
+  <outline>
+    <contour>
+      <point x="8" y="-253" type="line"/>
+      <point x="28" y="-135" type="line"/>
+      <point x="61" y="-135" type="line"/>
+      <point x="112" y="-135"/>
+      <point x="171" y="-75"/>
+      <point x="180" y="-19" type="qcurve"/>
+      <point x="188" y="32" type="line"/>
+      <point x="210" y="0" type="line"/>
+      <point x="50" y="0" type="line"/>
+      <point x="91" y="251" type="line"/>
+      <point x="353" y="251" type="line"/>
+      <point x="311" y="-8" type="line"/>
+      <point x="291" y="-128"/>
+      <point x="152" y="-253"/>
+      <point x="38" y="-253" type="qcurve"/>
+    </contour>
+  </outline>
+</glyph>

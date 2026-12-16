@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="brevetildecomb.cn" format="2">
+  <advance width="747"/>
+  <outline>
+    <contour>
+      <point x="373" y="1255" type="qcurve"/>
+      <point x="296" y="1255"/>
+      <point x="170" y="1329"/>
+      <point x="96" y="1453"/>
+      <point x="96" y="1529" type="qcurve"/>
+      <point x="197" y="1529" type="line"/>
+      <point x="197" y="1453"/>
+      <point x="298" y="1352"/>
+      <point x="373" y="1352" type="qcurve"/>
+      <point x="449" y="1352"/>
+      <point x="550" y="1453"/>
+      <point x="550" y="1529" type="qcurve"/>
+      <point x="651" y="1529" type="line"/>
+      <point x="651" y="1453"/>
+      <point x="577" y="1329"/>
+      <point x="451" y="1255"/>
+    </contour>
+    <contour>
+      <point x="515" y="1652" type="qcurve"/>
+      <point x="476" y="1652"/>
+      <point x="408" y="1681"/>
+      <point x="349" y="1718"/>
+      <point x="296" y="1747"/>
+      <point x="271" y="1747" type="qcurve"/>
+      <point x="238" y="1747"/>
+      <point x="200" y="1694"/>
+      <point x="197" y="1657" type="qcurve"/>
+      <point x="98" y="1657" type="line"/>
+      <point x="102" y="1740"/>
+      <point x="183" y="1848"/>
+      <point x="257" y="1848" type="qcurve"/>
+      <point x="299" y="1848"/>
+      <point x="365" y="1819"/>
+      <point x="421" y="1782"/>
+      <point x="473" y="1752"/>
+      <point x="500" y="1752" type="qcurve"/>
+      <point x="531" y="1752"/>
+      <point x="566" y="1794"/>
+      <point x="574" y="1842" type="qcurve"/>
+      <point x="671" y="1842" type="line"/>
+      <point x="665" y="1756"/>
+      <point x="583" y="1652"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="one.tf" format="2">
+  <advance width="1325"/>
+  <unicode hex="E072"/>
+  <outline>
+    <contour>
+      <point x="141" y="0" type="line"/>
+      <point x="161" y="113" type="line"/>
+      <point x="1048" y="113" type="line"/>
+      <point x="1028" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="931" y="1386" type="line"/>
+      <point x="684" y="0" type="line"/>
+      <point x="545" y="0" type="line"/>
+      <point x="769" y="1261" type="line"/>
+      <point x="760" y="1261" type="line"/>
+      <point x="370" y="1022" type="line"/>
+      <point x="396" y="1165" type="line"/>
+      <point x="755" y="1386" type="line"/>
+    </contour>
+  </outline>
+</glyph>

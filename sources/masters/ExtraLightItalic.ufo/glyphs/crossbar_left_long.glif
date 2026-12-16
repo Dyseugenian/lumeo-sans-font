@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="crossbar_left_long" format="2">
+  <advance width="1168"/>
+  <unicode hex="EED7"/>
+  <outline>
+    <contour>
+      <point x="171" y="707" type="line"/>
+      <point x="183" y="783" type="line"/>
+      <point x="1059" y="783" type="line"/>
+      <point x="1047" y="707" type="line"/>
+    </contour>
+  </outline>
+</glyph>

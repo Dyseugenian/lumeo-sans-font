@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Lcaron" format="2">
+  <advance width="1152"/>
+  <unicode hex="013D"/>
+  <outline>
+    <contour>
+      <point x="232" y="0" type="line"/>
+      <point x="232" y="1386" type="line"/>
+      <point x="280" y="1386" type="line"/>
+      <point x="280" y="43" type="line"/>
+      <point x="1024" y="43" type="line"/>
+      <point x="1024" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="626" y="1099" type="line"/>
+      <point x="626" y="1451" type="line"/>
+      <point x="678" y="1451" type="line"/>
+      <point x="664" y="1099" type="line"/>
+    </contour>
+  </outline>
+</glyph>

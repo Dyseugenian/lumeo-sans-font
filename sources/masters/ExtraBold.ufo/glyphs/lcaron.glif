@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lcaron" format="2">
+  <advance width="856"/>
+  <unicode hex="013E"/>
+  <outline>
+    <contour>
+      <point x="464" y="1445" type="line"/>
+      <point x="464" y="0" type="line"/>
+      <point x="115" y="0" type="line"/>
+      <point x="115" y="1445" type="line"/>
+    </contour>
+    <contour>
+      <point x="586" y="1147" type="line"/>
+      <point x="586" y="1521" type="line"/>
+      <point x="836" y="1521" type="line"/>
+      <point x="783" y="1147" type="line"/>
+    </contour>
+  </outline>
+</glyph>

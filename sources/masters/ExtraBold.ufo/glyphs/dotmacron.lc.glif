@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dotmacron.lc" format="2">
+  <advance width="628"/>
+  <unicode hex="E10C"/>
+  <outline>
+    <contour>
+      <point x="313" y="1224" type="qcurve"/>
+      <point x="239" y="1224"/>
+      <point x="133" y="1323"/>
+      <point x="133" y="1392" type="qcurve"/>
+      <point x="133" y="1463"/>
+      <point x="239" y="1560"/>
+      <point x="313" y="1560" type="qcurve"/>
+      <point x="388" y="1560"/>
+      <point x="494" y="1463"/>
+      <point x="494" y="1392" type="qcurve"/>
+      <point x="494" y="1322"/>
+      <point x="388" y="1224"/>
+    </contour>
+    <contour>
+      <point x="608" y="1840" type="line"/>
+      <point x="608" y="1667" type="line"/>
+      <point x="19" y="1667" type="line"/>
+      <point x="19" y="1840" type="line"/>
+    </contour>
+  </outline>
+</glyph>

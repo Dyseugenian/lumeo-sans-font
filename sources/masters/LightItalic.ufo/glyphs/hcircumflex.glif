@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hcircumflex" format="2">
+  <advance width="1206"/>
+  <unicode hex="0125"/>
+  <outline>
+    <contour>
+      <point x="329" y="676" type="qcurve"/>
+      <point x="214" y="0" type="line"/>
+      <point x="78" y="0" type="line"/>
+      <point x="325" y="1445" type="line"/>
+      <point x="461" y="1445" type="line"/>
+      <point x="355" y="831" type="line"/>
+      <point x="331" y="831" type="line"/>
+      <point x="378" y="927"/>
+      <point x="504" y="1045"/>
+      <point x="655" y="1099"/>
+      <point x="738" y="1099" type="qcurve"/>
+      <point x="852" y="1099"/>
+      <point x="1013" y="1007"/>
+      <point x="1084" y="830"/>
+      <point x="1062" y="701" type="qcurve"/>
+      <point x="942" y="0" type="line"/>
+      <point x="806" y="0" type="line"/>
+      <point x="924" y="692" type="line"/>
+      <point x="948" y="825"/>
+      <point x="818" y="979"/>
+      <point x="690" y="979" type="qcurve"/>
+      <point x="602" y="979"/>
+      <point x="450" y="906"/>
+      <point x="345" y="770"/>
+    </contour>
+    <contour>
+      <point x="251" y="1604" type="line"/>
+      <point x="115" y="1604" type="line"/>
+      <point x="117" y="1612" type="line"/>
+      <point x="407" y="1874" type="line"/>
+      <point x="525" y="1874" type="line"/>
+      <point x="727" y="1612" type="line"/>
+      <point x="725" y="1604" type="line"/>
+      <point x="587" y="1604" type="line"/>
+      <point x="452" y="1791" type="line"/>
+    </contour>
+  </outline>
+</glyph>

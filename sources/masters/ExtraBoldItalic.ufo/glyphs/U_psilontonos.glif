@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Upsilontonos" format="2">
+  <advance width="2036"/>
+  <unicode hex="038E"/>
+  <outline>
+    <contour>
+      <point x="1003" y="0" type="line"/>
+      <point x="1092" y="502" type="line"/>
+      <point x="696" y="1386" type="line"/>
+      <point x="1095" y="1386" type="line"/>
+      <point x="1253" y="961" type="line"/>
+      <point x="1277" y="899"/>
+      <point x="1308" y="775"/>
+      <point x="1321" y="692" type="qcurve"/>
+      <point x="1258" y="692" type="line"/>
+      <point x="1299" y="776"/>
+      <point x="1372" y="900"/>
+      <point x="1415" y="961" type="qcurve"/>
+      <point x="1714" y="1386" type="line"/>
+      <point x="2142" y="1386" type="line"/>
+      <point x="1443" y="502" type="line"/>
+      <point x="1354" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="168" y="1090" type="line"/>
+      <point x="253" y="1386" type="line"/>
+      <point x="555" y="1386" type="line"/>
+      <point x="368" y="1090" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="macrondieresiscomb.lc" format="2">
+  <advance width="867"/>
+  <unicode hex="E111"/>
+  <outline>
+    <contour>
+      <point x="728" y="1497" type="line"/>
+      <point x="728" y="1287" type="line"/>
+      <point x="139" y="1287" type="line"/>
+      <point x="139" y="1497" type="line"/>
+    </contour>
+    <contour>
+      <point x="661" y="1596" type="qcurve"/>
+      <point x="593" y="1596"/>
+      <point x="498" y="1689"/>
+      <point x="498" y="1753" type="qcurve"/>
+      <point x="498" y="1819"/>
+      <point x="593" y="1910"/>
+      <point x="661" y="1910" type="qcurve"/>
+      <point x="728" y="1910"/>
+      <point x="823" y="1819"/>
+      <point x="823" y="1754" type="qcurve"/>
+      <point x="823" y="1689"/>
+      <point x="728" y="1596"/>
+    </contour>
+    <contour>
+      <point x="209" y="1596" type="qcurve"/>
+      <point x="141" y="1596"/>
+      <point x="46" y="1689"/>
+      <point x="46" y="1753" type="qcurve"/>
+      <point x="46" y="1819"/>
+      <point x="141" y="1910"/>
+      <point x="209" y="1910" type="qcurve"/>
+      <point x="276" y="1910"/>
+      <point x="371" y="1819"/>
+      <point x="371" y="1754" type="qcurve"/>
+      <point x="371" y="1689"/>
+      <point x="276" y="1596"/>
+    </contour>
+  </outline>
+</glyph>

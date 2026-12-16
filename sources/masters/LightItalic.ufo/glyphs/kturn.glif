@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="kturn" format="2">
+  <advance width="1083"/>
+  <unicode hex="029E"/>
+  <outline>
+    <contour>
+      <point x="811" y="679" type="line"/>
+      <point x="782" y="508" type="line"/>
+      <point x="754" y="508" type="line"/>
+      <point x="151" y="0" type="line"/>
+      <point x="-20" y="0" type="line"/>
+      <point x="580" y="505" type="line"/>
+      <point x="596" y="507" type="line"/>
+    </contour>
+    <contour>
+      <point x="1004" y="1084" type="line"/>
+      <point x="757" y="-361" type="line"/>
+      <point x="622" y="-361" type="line"/>
+      <point x="869" y="1084" type="line"/>
+    </contour>
+    <contour>
+      <point x="309" y="1084" type="line"/>
+      <point x="664" y="532" type="line"/>
+      <point x="551" y="440" type="line"/>
+      <point x="136" y="1084" type="line"/>
+    </contour>
+  </outline>
+</glyph>

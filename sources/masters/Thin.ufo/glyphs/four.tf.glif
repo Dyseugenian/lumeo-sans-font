@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="four.tf" format="2">
+  <advance width="1320"/>
+  <unicode hex="E075"/>
+  <outline>
+    <contour>
+      <point x="202" y="326" type="line"/>
+      <point x="202" y="357" type="line"/>
+      <point x="884" y="1386" type="line"/>
+      <point x="914" y="1386" type="line"/>
+      <point x="914" y="1296" type="line"/>
+      <point x="880" y="1296" type="line"/>
+      <point x="268" y="374" type="line"/>
+      <point x="268" y="368" type="line"/>
+      <point x="1118" y="368" type="line"/>
+      <point x="1118" y="326" type="line"/>
+    </contour>
+    <contour>
+      <point x="884" y="0" type="line"/>
+      <point x="884" y="339" type="line"/>
+      <point x="884" y="352" type="line"/>
+      <point x="884" y="1386" type="line"/>
+      <point x="932" y="1386" type="line"/>
+      <point x="932" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni04BD" format="2">
+  <advance width="1556"/>
+  <unicode hex="04BD"/>
+  <outline>
+    <contour>
+      <point x="404" y="437" type="line"/>
+      <point x="184" y="437"/>
+      <point x="-7" y="670"/>
+      <point x="30" y="883" type="qcurve"/>
+      <point x="298" y="883" type="line"/>
+      <point x="276" y="759"/>
+      <point x="342" y="654"/>
+      <point x="441" y="654" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="890" y="-23" type="qcurve"/>
+      <point x="732" y="-23"/>
+      <point x="500" y="83"/>
+      <point x="375" y="283"/>
+      <point x="375" y="423" type="qcurve"/>
+      <point x="375" y="556"/>
+      <point x="468" y="798"/>
+      <point x="643" y="987"/>
+      <point x="891" y="1098"/>
+      <point x="1046" y="1098" type="qcurve"/>
+      <point x="1173" y="1098"/>
+      <point x="1383" y="1019"/>
+      <point x="1508" y="871"/>
+      <point x="1508" y="765" type="qcurve"/>
+      <point x="1508" y="656"/>
+      <point x="1365" y="524"/>
+      <point x="1098" y="458"/>
+      <point x="725" y="436"/>
+      <point x="494" y="436" type="qcurve"/>
+      <point x="531" y="650" type="line"/>
+      <point x="730" y="650"/>
+      <point x="973" y="656"/>
+      <point x="1100" y="674"/>
+      <point x="1145" y="708"/>
+      <point x="1145" y="735" type="qcurve"/>
+      <point x="1145" y="778"/>
+      <point x="1072" y="824"/>
+      <point x="1004" y="824" type="qcurve"/>
+      <point x="919" y="824"/>
+      <point x="821" y="732"/>
+      <point x="776" y="597"/>
+      <point x="763" y="459"/>
+      <point x="763" y="413" type="qcurve"/>
+      <point x="763" y="367"/>
+      <point x="790" y="293"/>
+      <point x="859" y="251"/>
+      <point x="921" y="251" type="qcurve"/>
+      <point x="989" y="251"/>
+      <point x="1089" y="302"/>
+      <point x="1105" y="349" type="qcurve"/>
+      <point x="1462" y="324" type="line"/>
+      <point x="1413" y="170"/>
+      <point x="1113" y="-23"/>
+    </contour>
+  </outline>
+</glyph>

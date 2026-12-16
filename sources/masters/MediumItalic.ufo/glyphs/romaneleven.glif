@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="romaneleven" format="2">
+  <advance width="1994"/>
+  <unicode hex="216A"/>
+  <outline>
+    <component base="X"/>
+    <component base="I" xOffset="1435"/>
+  </outline>
+</glyph>

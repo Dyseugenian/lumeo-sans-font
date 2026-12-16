@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0307.ss07" format="2">
+  <unicode hex="E2C0"/>
+  <outline>
+    <contour>
+      <point x="268" y="1287" type="line"/>
+      <point x="305" y="1507" type="line"/>
+      <point x="538" y="1507" type="line"/>
+      <point x="501" y="1287" type="line"/>
+    </contour>
+  </outline>
+</glyph>

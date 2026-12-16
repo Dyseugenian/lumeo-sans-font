@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Upsilon" format="2">
+  <advance width="1540"/>
+  <unicode hex="03A5"/>
+  <outline>
+    <contour>
+      <point x="601" y="0" type="line"/>
+      <point x="601" y="502" type="line"/>
+      <point x="47" y="1386" type="line"/>
+      <point x="461" y="1386" type="line"/>
+      <point x="695" y="961" type="line"/>
+      <point x="729" y="899"/>
+      <point x="783" y="775"/>
+      <point x="811" y="692" type="qcurve"/>
+      <point x="748" y="692" type="line"/>
+      <point x="774" y="776"/>
+      <point x="825" y="900"/>
+      <point x="858" y="961" type="qcurve"/>
+      <point x="1081" y="1386" type="line"/>
+      <point x="1493" y="1386" type="line"/>
+      <point x="952" y="502" type="line"/>
+      <point x="952" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

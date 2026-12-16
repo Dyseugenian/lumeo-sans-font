@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Gamma" format="2">
+  <advance width="1181"/>
+  <unicode hex="0393"/>
+  <outline>
+    <contour>
+      <point x="1073" y="1386" type="line"/>
+      <point x="1073" y="1268" type="line"/>
+      <point x="339" y="1268" type="line"/>
+      <point x="339" y="0" type="line"/>
+      <point x="197" y="0" type="line"/>
+      <point x="197" y="1386" type="line"/>
+    </contour>
+  </outline>
+</glyph>

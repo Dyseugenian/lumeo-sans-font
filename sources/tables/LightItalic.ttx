@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
+
+  <head>
+    <!-- Most of this table will be recalculated by the compiler -->
+    <tableVersion value="1.0"/>
+    <fontRevision value="1.018"/>
+    <checkSumAdjustment value="0x758875e8"/>
+    <magicNumber value="0x5f0f3cf5"/>
+    <flags value="00000000 00001101"/>
+    <unitsPerEm value="2048"/>
+    <created value="Sat Nov 16 00:13:38 2024"/>
+    <modified value="Mon Dec 14 21:33:31 2026"/>
+    <xMin value="-1482"/>
+    <yMin value="-654"/>
+    <xMax value="5322"/>
+    <yMax value="2263"/>
+    <macStyle value="00000000 00000010"/>
+    <lowestRecPPEM value="3"/>
+    <fontDirectionHint value="2"/>
+    <indexToLocFormat value="1"/>
+    <glyphDataFormat value="0"/>
+  </head>
+
+  <hhea>
+    <tableVersion value="0x00010000"/>
+    <ascent value="1984"/>
+    <descent value="-494"/>
+    <lineGap value="0"/>
+    <advanceWidthMax value="5493"/>
+    <minLeftSideBearing value="-1482"/>
+    <minRightSideBearing value="-2278"/>
+    <xMaxExtent value="5322"/>
+    <caretSlopeRise value="2048"/>
+    <caretSlopeRun value="339"/>
+    <caretOffset value="0"/>
+    <reserved0 value="0"/>
+    <reserved1 value="0"/>
+    <reserved2 value="0"/>
+    <reserved3 value="0"/>
+    <metricDataFormat value="0"/>
+    <numberOfHMetrics value="2925"/>
+  </hhea>
+
+  <maxp>
+    <!-- Most of this table will be recalculated by the compiler -->
+    <tableVersion value="0x10000"/>
+    <numGlyphs value="2925"/>
+    <maxPoints value="200"/>
+    <maxContours value="12"/>
+    <maxCompositePoints value="113"/>
+    <maxCompositeContours value="7"/>
+    <maxZones value="2"/>
+    <maxTwilightPoints value="82"/>
+    <maxStorage value="147"/>
+    <maxFunctionDefs value="141"/>
+    <maxInstructionDefs value="0"/>
+    <maxStackElements value="255"/>
+    <maxSizeOfInstructions value="3596"/>
+    <maxComponentElements value="7"/>
+    <maxComponentDepth value="1"/>
+  </maxp>
+
+  <OS_2>
+    <!-- The fields 'usFirstCharIndex' and 'usLastCharIndex'
+         will be recalculated by the compiler -->
+    <version value="4"/>
+    <xAvgCharWidth value="1293"/>
+    <usWeightClass value="300"/>
+    <usWidthClass value="5"/>
+    <fsType value="00000000 00000000"/>
+    <ySubscriptXSize value="1331"/>
+    <ySubscriptYSize value="1229"/>
+    <ySubscriptXOffset value="-25"/>
+    <ySubscriptYOffset value="154"/>
+    <ySuperscriptXSize value="1331"/>
+    <ySuperscriptYSize value="1229"/>
+    <ySuperscriptXOffset value="119"/>
+    <ySuperscriptYOffset value="717"/>
+    <yStrikeoutSize value="109"/>
+    <yStrikeoutPosition value="671"/>
+    <sFamilyClass value="0"/>
+    <panose>
+      <bFamilyType value="2"/>
+      <bSerifStyle value="0"/>
+      <bWeight value="5"/>
+      <bProportion value="3"/>
+      <bContrast value="0"/>
+      <bStrokeVariation value="0"/>
+      <bArmStyle value="0"/>
+      <bLetterForm value="2"/>
+      <bMidline value="0"/>
+      <bXHeight value="4"/>
+    </panose>
+    <ulUnicodeRange1 value="11100000 00000000 00001010 11111111"/>
+    <ulUnicodeRange2 value="01010010 00000000 10100001 11111111"/>
+    <ulUnicodeRange3 value="00000000 00000000 00000000 00100001"/>
+    <ulUnicodeRange4 value="00000000 00000000 00000000 00000000"/>
+    <achVendID value="LUMO"/>
+    <fsSelection value="00000000 10000001"/>
+    <usFirstCharIndex value="0"/>
+    <usLastCharIndex value="65535"/>
+    <sTypoAscender value="1984"/>
+    <sTypoDescender value="-494"/>
+    <sTypoLineGap value="0"/>
+    <usWinAscent value="2306"/>
+    <usWinDescent value="706"/>
+    <ulCodePageRange1 value="00000000 00000000 00000001 10011111"/>
+    <ulCodePageRange2 value="00000000 00000000 00000000 00000000"/>
+    <sxHeight value="1084"/>
+    <sCapHeight value="1386"/>
+    <usDefaultChar value="0"/>
+    <usBreakChar value="32"/>
+    <usMaxContext value="12"/>
+  </OS_2>
+
+  <cvt>
+    <cv index="0" value="0"/>
+    <cv index="1" value="0"/>
+    <cv index="2" value="0"/>
+    <cv index="3" value="0"/>
+    <cv index="4" value="0"/>
+    <cv index="5" value="0"/>
+    <cv index="6" value="0"/>
+    <cv index="7" value="0"/>
+    <cv index="8" value="0"/>
+    <cv index="9" value="0"/>
+    <cv index="10" value="0"/>
+    <cv index="11" value="0"/>
+    <cv index="12" value="0"/>
+    <cv index="13" value="0"/>
+    <cv index="14" value="0"/>
+    <cv index="15" value="0"/>
+    <cv index="16" value="0"/>
+    <cv index="17" value="0"/>
+    <cv index="18" value="0"/>
+    <cv index="19" value="0"/>
+    <cv index="20" value="0"/>
+    <cv index="21" value="0"/>
+    <cv index="22" value="0"/>
+    <cv index="23" value="0"/>
+    <cv index="24" value="0"/>
+    <cv index="25" value="0"/>
+    <cv index="26" value="0"/>
+    <cv index="27" value="0"/>
+    <cv index="28" value="136"/>
+    <cv index="29" value="136"/>
+    <cv index="30" value="119"/>
+    <cv index="31" value="119"/>
+    <cv index="32" value="1386"/>
+    <cv index="33" value="0"/>
+    <cv index="34" value="1084"/>
+    <cv index="35" value="0"/>
+    <cv index="36" value="-405"/>
+    <cv index="37" value="1404"/>
+    <cv index="38" value="-19"/>
+    <cv index="39" value="1099"/>
+    <cv index="40" value="-20"/>
+    <cv index="41" value="-413"/>
+    <cv index="42" value="136"/>
+    <cv index="43" value="136"/>
+    <cv index="44" value="119"/>
+    <cv index="45" value="119"/>
+    <cv index="46" value="1386"/>
+    <cv index="47" value="-19"/>
+    <cv index="48" value="1445"/>
+    <cv index="49" value="1084"/>
+    <cv index="50" value="-19"/>
+    <cv index="51" value="-405"/>
+    <cv index="52" value="1404"/>
+    <cv index="53" value="-19"/>
+    <cv index="54" value="1466"/>
+    <cv index="55" value="1098"/>
+    <cv index="56" value="-19"/>
+    <cv index="57" value="-405"/>
+    <cv index="58" value="130"/>
+    <cv index="59" value="130"/>
+    <cv index="60" value="100"/>
+    <cv index="61" value="100"/>
+    <cv index="62" value="501"/>
+    <cv index="63" value="311"/>
+    <cv index="64" value="-296"/>
+    <cv index="65" value="-520"/>
+    <cv index="66" value="538"/>
+    <cv index="67" value="318"/>
+    <cv index="68" value="-307"/>
+    <cv index="69" value="-525"/>
+    <cv index="70" value="130"/>
+    <cv index="71" value="130"/>
+    <cv index="72" value="100"/>
+    <cv index="73" value="100"/>
+    <cv index="74" value="1701"/>
+    <cv index="75" value="1511"/>
+    <cv index="76" value="904"/>
+    <cv index="77" value="680"/>
+    <cv index="78" value="1738"/>
+    <cv index="79" value="1518"/>
+    <cv index="80" value="893"/>
+    <cv index="81" value="675"/>
+    <cv index="82" value="136"/>
+    <cv index="83" value="136"/>
+    <cv index="84" value="119"/>
+    <cv index="85" value="119"/>
+    <cv index="86" value="1386"/>
+    <cv index="87" value="0"/>
+    <cv index="88" value="1445"/>
+    <cv index="89" value="1084"/>
+    <cv index="90" value="0"/>
+    <cv index="91" value="-405"/>
+    <cv index="92" value="1404"/>
+    <cv index="93" value="-19"/>
+    <cv index="94" value="1510"/>
+    <cv index="95" value="1099"/>
+    <cv index="96" value="-20"/>
+    <cv index="97" value="-413"/>
+    <cv index="98" value="130"/>
+    <cv index="99" value="130"/>
+    <cv index="100" value="100"/>
+    <cv index="101" value="100"/>
+    <cv index="102" value="501"/>
+    <cv index="103" value="-296"/>
+    <cv index="104" value="501"/>
+    <cv index="105" value="311"/>
+    <cv index="106" value="-296"/>
+    <cv index="107" value="-520"/>
+    <cv index="108" value="511"/>
+    <cv index="109" value="-306"/>
+    <cv index="110" value="538"/>
+    <cv index="111" value="318"/>
+    <cv index="112" value="-307"/>
+    <cv index="113" value="-520"/>
+    <cv index="114" value="130"/>
+    <cv index="115" value="130"/>
+    <cv index="116" value="100"/>
+    <cv index="117" value="100"/>
+    <cv index="118" value="1701"/>
+    <cv index="119" value="904"/>
+    <cv index="120" value="1701"/>
+    <cv index="121" value="1511"/>
+    <cv index="122" value="904"/>
+    <cv index="123" value="680"/>
+    <cv index="124" value="1711"/>
+    <cv index="125" value="894"/>
+    <cv index="126" value="1738"/>
+    <cv index="127" value="1518"/>
+    <cv index="128" value="893"/>
+    <cv index="129" value="675"/>
+  </cvt>
+
+  <name>
+    <namerecord nameID="0" platformID="3" platEncID="1" langID="0x409">
+      Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+    </namerecord>
+    <namerecord nameID="1" platformID="3" platEncID="1" langID="0x409">
+      Lumeo Sans Light
+    </namerecord>
+    <namerecord nameID="2" platformID="3" platEncID="1" langID="0x409">
+      Italic
+    </namerecord>
+    <namerecord nameID="3" platformID="3" platEncID="1" langID="0x409">
+      1.018;LUMO;LumeoSans-LightItalic
+    </namerecord>
+    <namerecord nameID="4" platformID="3" platEncID="1" langID="0x409">
+      Lumeo Sans Light Italic
+    </namerecord>
+    <namerecord nameID="5" platformID="3" platEncID="1" langID="0x409">
+      Version 1.018
+    </namerecord>
+    <namerecord nameID="6" platformID="3" platEncID="1" langID="0x409">
+      LumeoSans-LightItalic
+    </namerecord>
+    <namerecord nameID="7" platformID="3" platEncID="1" langID="0x409">
+      Inter UI and Inter is a trademark of rsms.
+    </namerecord>
+    <namerecord nameID="8" platformID="3" platEncID="1" langID="0x409">
+      LUMEO Sans Project
+    </namerecord>
+    <namerecord nameID="9" platformID="3" platEncID="1" langID="0x409">
+      Rasmus Andersson (Inter), Dyseugenian (LUMEO Sans modifications)
+    </namerecord>
+    <namerecord nameID="10" platformID="3" platEncID="1" langID="0x409">
+      An independent modification of Inter v4.1 for screen text, with adjusted proportions, spacing and TrueType hinting.
+    </namerecord>
+    <namerecord nameID="11" platformID="3" platEncID="1" langID="0x409">
+      https://github.com/Dyseugenian/lumeo-sans-font
+    </namerecord>
+    <namerecord nameID="12" platformID="3" platEncID="1" langID="0x409">
+      https://rsms.me/
+    </namerecord>
+    <namerecord nameID="13" platformID="3" platEncID="1" langID="0x409">
+      This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+    </namerecord>
+    <namerecord nameID="14" platformID="3" platEncID="1" langID="0x409">
+      https://openfontlicense.org
+    </namerecord>
+    <namerecord nameID="16" platformID="3" platEncID="1" langID="0x409">
+      Lumeo Sans
+    </namerecord>
+    <namerecord nameID="17" platformID="3" platEncID="1" langID="0x409">
+      Light Italic
+    </namerecord>
+    <namerecord nameID="257" platformID="3" platEncID="1" langID="0x409">
+      Weight
+    </namerecord>
+    <namerecord nameID="276" platformID="3" platEncID="1" langID="0x409">
+      Open digits
+    </namerecord>
+    <namerecord nameID="277" platformID="3" platEncID="1" langID="0x409">
+      Disambiguation
+    </namerecord>
+    <namerecord nameID="278" platformID="3" platEncID="1" langID="0x409">
+      Round quotes &amp; commas
+    </namerecord>
+    <namerecord nameID="279" platformID="3" platEncID="1" langID="0x409">
+      Disambiguation (no slashed zero)
+    </namerecord>
+    <namerecord nameID="280" platformID="3" platEncID="1" langID="0x409">
+      Circled characters
+    </namerecord>
+    <namerecord nameID="281" platformID="3" platEncID="1" langID="0x409">
+      Squared characters
+    </namerecord>
+    <namerecord nameID="282" platformID="3" platEncID="1" langID="0x409">
+      Square punctuation
+    </namerecord>
+    <namerecord nameID="283" platformID="3" platEncID="1" langID="0x409">
+      Square quotes
+    </namerecord>
+    <namerecord nameID="284" platformID="3" platEncID="1" langID="0x409">
+      Alternate one
+    </namerecord>
+    <namerecord nameID="285" platformID="3" platEncID="1" langID="0x409">
+      Open four
+    </namerecord>
+    <namerecord nameID="286" platformID="3" platEncID="1" langID="0x409">
+      Open six
+    </namerecord>
+    <namerecord nameID="287" platformID="3" platEncID="1" langID="0x409">
+      Open nine
+    </namerecord>
+    <namerecord nameID="288" platformID="3" platEncID="1" langID="0x409">
+      Lower-case L with tail
+    </namerecord>
+    <namerecord nameID="289" platformID="3" platEncID="1" langID="0x409">
+      Simplified u
+    </namerecord>
+    <namerecord nameID="290" platformID="3" platEncID="1" langID="0x409">
+      Alternate sharp s
+    </namerecord>
+    <namerecord nameID="291" platformID="3" platEncID="1" langID="0x409">
+      Upper-case i with serif
+    </namerecord>
+    <namerecord nameID="292" platformID="3" platEncID="1" langID="0x409">
+      Flat-top three
+    </namerecord>
+    <namerecord nameID="293" platformID="3" platEncID="1" langID="0x409">
+      Capital G with spur
+    </namerecord>
+    <namerecord nameID="294" platformID="3" platEncID="1" langID="0x409">
+      Compact f
+    </namerecord>
+    <namerecord nameID="295" platformID="3" platEncID="1" langID="0x409">
+      Compact t
+    </namerecord>
+    <namerecord nameID="296" platformID="3" platEncID="1" langID="0x409">
+      Alternate capital sharp S
+    </namerecord>
+    <namerecord nameID="312" platformID="3" platEncID="1" langID="0x409">
+      Italic
+    </namerecord>
+    <namerecord nameID="328" platformID="3" platEncID="1" langID="0x409">
+      Light
+    </namerecord>
+  </name>
+
+  <post>
+    <formatType value="2.0"/>
+    <italicAngle value="-9.399993896484375"/>
+    <underlinePosition value="-364"/>
+    <underlineThickness value="145"/>
+    <isFixedPitch value="0"/>
+    <minMemType42 value="0"/>
+    <maxMemType42 value="0"/>
+    <minMemType1 value="0"/>
+    <maxMemType1 value="0"/>
+  </post>
+
+  <STAT>
+    <Version value="0x00010001"/>
+    <DesignAxisRecordSize value="8"/>
+    <!-- DesignAxisCount=2 -->
+    <DesignAxisRecord>
+      <Axis index="0">
+        <AxisTag value="wght"/>
+        <AxisNameID value="257"/>  <!-- Weight -->
+        <AxisOrdering value="0"/>
+      </Axis>
+      <Axis index="1">
+        <AxisTag value="ital"/>
+        <AxisNameID value="312"/>  <!-- Italic -->
+        <AxisOrdering value="1"/>
+      </Axis>
+    </DesignAxisRecord>
+    <!-- AxisValueCount=2 -->
+    <AxisValueArray>
+      <AxisValue index="0" Format="1">
+        <AxisIndex value="0"/>  <!-- Weight -->
+        <Flags value="0"/>
+        <ValueNameID value="328"/>  <!-- Light -->
+        <Value value="300.0"/>
+      </AxisValue>
+      <AxisValue index="1" Format="1">
+        <AxisIndex value="1"/>  <!-- Italic -->
+        <Flags value="0"/>
+        <ValueNameID value="2"/>  <!-- Italic -->
+        <Value value="1.0"/>
+      </AxisValue>
+    </AxisValueArray>
+    <ElidedFallbackNameID value="2"/>  <!-- Italic -->
+  </STAT>
+
+</ttFont>

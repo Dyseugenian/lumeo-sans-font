@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Lumeo Sans version and style
-      placeholder: "1.016 Bold, desktop TTF"
+      placeholder: "1.018 Bold, desktop TTF"
     validations:
       required: true
   - type: textarea

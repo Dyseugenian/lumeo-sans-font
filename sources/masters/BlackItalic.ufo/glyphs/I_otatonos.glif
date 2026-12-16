@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Iotatonos" format="2">
+  <advance width="1068"/>
+  <unicode hex="038A"/>
+  <outline>
+    <contour>
+      <point x="1126" y="1386" type="line"/>
+      <point x="879" y="0" type="line"/>
+      <point x="475" y="0" type="line"/>
+      <point x="722" y="1386" type="line"/>
+    </contour>
+    <contour>
+      <point x="156" y="1083" type="line"/>
+      <point x="242" y="1386" type="line"/>
+      <point x="578" y="1386" type="line"/>
+      <point x="380" y="1083" type="line"/>
+    </contour>
+  </outline>
+</glyph>

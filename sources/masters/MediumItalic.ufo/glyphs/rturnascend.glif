@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="rturnascend" format="2">
+  <advance width="758"/>
+  <unicode hex="027A"/>
+  <outline>
+    <contour>
+      <point x="365" y="192" type="line"/>
+      <point x="588" y="1490" type="line"/>
+      <point x="826" y="1490" type="line"/>
+      <point x="570" y="0" type="line"/>
+      <point x="342" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="1" y="-6" type="qcurve"/>
+      <point x="39" y="210" type="line"/>
+      <point x="63" y="207"/>
+      <point x="112" y="202"/>
+      <point x="136" y="201" type="qcurve"/>
+      <point x="219" y="202"/>
+      <point x="339" y="259"/>
+      <point x="416" y="364"/>
+      <point x="435" y="435" type="qcurve"/>
+      <point x="492" y="445" type="line"/>
+      <point x="470" y="316"/>
+      <point x="363" y="106"/>
+      <point x="197" y="-19"/>
+      <point x="86" y="-19" type="qcurve"/>
+      <point x="65" y="-19"/>
+      <point x="13" y="-11"/>
+    </contour>
+  </outline>
+</glyph>

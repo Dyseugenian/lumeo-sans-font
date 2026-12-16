@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Ocircumflex" format="2">
+  <advance width="1583"/>
+  <unicode hex="00D4"/>
+  <outline>
+    <contour>
+      <point x="792" y="-19" type="qcurve"/>
+      <point x="591" y="-19"/>
+      <point x="270" y="147"/>
+      <point x="82" y="465"/>
+      <point x="82" y="692" type="qcurve"/>
+      <point x="82" y="921"/>
+      <point x="270" y="1239"/>
+      <point x="591" y="1404"/>
+      <point x="792" y="1404" type="qcurve"/>
+      <point x="992" y="1404"/>
+      <point x="1313" y="1239"/>
+      <point x="1500" y="921"/>
+      <point x="1500" y="692" type="qcurve"/>
+      <point x="1500" y="464"/>
+      <point x="1313" y="146"/>
+      <point x="992" y="-19"/>
+    </contour>
+    <contour>
+      <point x="792" y="270" type="qcurve"/>
+      <point x="900" y="270"/>
+      <point x="1056" y="366"/>
+      <point x="1140" y="555"/>
+      <point x="1140" y="692" type="qcurve"/>
+      <point x="1140" y="830"/>
+      <point x="1056" y="1019"/>
+      <point x="900" y="1116"/>
+      <point x="792" y="1116" type="qcurve"/>
+      <point x="683" y="1116"/>
+      <point x="527" y="1018"/>
+      <point x="443" y="830"/>
+      <point x="443" y="692" type="qcurve"/>
+      <point x="443" y="555"/>
+      <point x="527" y="367"/>
+      <point x="683" y="270"/>
+    </contour>
+    <contour>
+      <point x="649" y="1520" type="line"/>
+      <point x="354" y="1520" type="line"/>
+      <point x="354" y="1526" type="line"/>
+      <point x="665" y="1812" type="line"/>
+      <point x="918" y="1812" type="line"/>
+      <point x="1229" y="1526" type="line"/>
+      <point x="1229" y="1520" type="line"/>
+      <point x="934" y="1520" type="line"/>
+      <point x="792" y="1676" type="line"/>
+    </contour>
+  </outline>
+</glyph>

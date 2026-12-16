@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="hooksubpalatcomb" format="2">
+  <advance width="4"/>
+  <unicode hex="EEB9"/>
+  <outline>
+    <contour>
+      <point x="-413" y="236" type="line"/>
+      <point x="-191" y="236" type="line"/>
+      <point x="-240" y="-64" type="line"/>
+      <point x="-269" y="-235"/>
+      <point x="-475" y="-420"/>
+      <point x="-634" y="-420" type="qcurve"/>
+      <point x="-666" y="-420"/>
+      <point x="-730" y="-415"/>
+      <point x="-762" y="-405" type="qcurve"/>
+      <point x="-729" y="-202" type="line"/>
+      <point x="-708" y="-206"/>
+      <point x="-670" y="-208"/>
+      <point x="-651" y="-208" type="qcurve"/>
+      <point x="-609" y="-208"/>
+      <point x="-529" y="-182"/>
+      <point x="-471" y="-118"/>
+      <point x="-462" y="-64" type="qcurve"/>
+    </contour>
+  </outline>
+</glyph>

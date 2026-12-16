@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="parenright.dnom" format="2">
+  <advance width="465"/>
+  <unicode hex="E0CC"/>
+  <outline>
+    <contour>
+      <point x="-35" y="-74" type="line"/>
+      <point x="30" y="29"/>
+      <point x="118" y="195"/>
+      <point x="169" y="338"/>
+      <point x="180" y="406" type="qcurve"/>
+      <point x="200" y="524"/>
+      <point x="173" y="801"/>
+      <point x="131" y="931" type="qcurve"/>
+      <point x="245" y="931" type="line"/>
+      <point x="277" y="863"/>
+      <point x="312" y="683"/>
+      <point x="317" y="492"/>
+      <point x="302" y="406" type="qcurve"/>
+      <point x="283" y="289"/>
+      <point x="170" y="45"/>
+      <point x="79" y="-74" type="qcurve"/>
+    </contour>
+  </outline>
+</glyph>

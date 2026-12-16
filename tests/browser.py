@@ -1,9 +1,10 @@
-"""Compare TTF and WOFF2 on a canvas in a local browser with a temporary profile."""
+"""Compare static and variable fonts in both formats on a local browser canvas."""
 import argparse
 import json
 import secrets
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from contextlib import contextmanager
@@ -11,6 +12,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from masters import STYLES, slope
+
+FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
+CHECKS = len(FACES) * 24 * 3 * 2 * 3  # sizes, strings, themes and pairs
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -18,22 +24,34 @@ async function run(){
   const ctx = canvas.getContext("2d", {willReadFrequently:true});
   const strings = ["\\u041f\\u0440\\u0438\\u043c\\u0435\\u043d\\u0438\\u043c 100%  13:45", "AV To office 1234567890", "X\\u0323 A\\u20dd \\u0416\\u20de"];
   let checks=0;
-  for (const style of ["Regular","Medium","SemiBold","Bold","Italic"]){
-    for (const ext of ["ttf","woff2"]){
-      const face = new FontFace(style+ext, "url(LumeoSans-"+style+"."+ext+")");
-      document.fonts.add(await face.load());
+  const pixels = (family, weight, px, text, dark, x=6) => {
+    ctx.fillStyle=dark?"#172238":"white";ctx.fillRect(0,0,850,60);
+    ctx.font=weight+" "+px+"px "+family;
+    ctx.fillStyle=dark?"white":"#172238";ctx.fillText(text,x,42);
+    return ctx.getImageData(0,0,850,60).data;
+  };
+  // Each face is compared in both formats. Variable fonts also have to match the static face.
+  for (const [name, weight, variable] of FACES){
+    const families = [];
+    for (const [file, weights] of [[name+".ttf", weight], [name+".woff2", weight],
+                                   [variable+".ttf", "100 900"], [variable+".woff2", "100 900"]]){
+      const family = file.replace(/[^a-zA-Z0-9]/g, "");
+      if (![...document.fonts].some(f=>f.family===family))
+        document.fonts.add(await new FontFace(family, "url("+file+")", {weight:String(weights)}).load());
+      families.push(family);
     }
     for(let px=9;px<=32;px++)for(const text of strings)for(const dark of [false,true]){
-      function draw(ext){
-        ctx.fillStyle=dark?"#172238":"white";ctx.fillRect(0,0,850,60);
-        ctx.font=px+"px "+style+ext;
-        ctx.fillStyle=dark?"white":"#172238";ctx.fillText(text,6,42);
-        return ctx.getImageData(0,0,850,60).data;
-      }
-      const a=draw("ttf"), b=draw("woff2");
-      if(!a.some((v,i)=>i%4===0 && v!==a[0]) || a.some((v,i)=>v!==b[i]))
-        throw Error(style+" "+px+"px "+text+" dark="+dark);
-      checks++;
+      const [a, ...others] = families.map(f=>pixels(f, weight, px, text, dark));
+      if(!a.some((v,i)=>i%4===0 && v!==a[0])) throw Error("Blank "+name+" "+px+"px");
+      others.forEach((b,k)=>{
+        // Browsers snap glyphs to fractions of a pixel. A glyph exactly between two
+        // steps can go either way after a 0.0001 px rounding difference in a variable
+        // advance, so repeat that case with the origin moved off the tie.
+        const same = k ? [6,6.02] : [6];
+        if(!same.some(x=>{const c=x===6?a:pixels(families[0],weight,px,text,dark,x), d=x===6?b:pixels(families[k+1],weight,px,text,dark,x);
+                          return c.every((v,i)=>v===d[i])})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
+        checks++;
+      });
     }
   }
   return {checks};
@@ -65,7 +83,7 @@ def main():
     parser.add_argument("browser", help="Path to Chrome, Chromium or Firefox")
     args = parser.parse_args()
     files = {p.name: p for folder, ext in [("fonts", "ttf"), ("web", "woff2")]
-             for p in (ROOT / folder / "static").glob(f"*.{ext}")}
+             for p in (ROOT / folder).glob(f"*/*.{ext}")}
     key = "/" + secrets.token_hex(16)
     results = []
 
@@ -75,7 +93,7 @@ def main():
 
         def do_GET(self):
             if self.path == key:
-                content, mime = PAGE, "text/html"
+                content, mime = PAGE.replace(b"FACES", json.dumps(FACES).encode()), "text/html"
             elif self.path[1:] in files:
                 path = files[self.path[1:]]
                 content, mime = path.read_bytes(), "font/" + path.suffix[1:]
@@ -102,16 +120,16 @@ def main():
                        "--user-data-dir=" + profile])
         proc = subprocess.Popen([args.browser, *flags, url], stderr=subprocess.DEVNULL)
         try:
-            limit = time.monotonic() + 100
+            limit = time.monotonic() + 300
             while not results and time.monotonic() < limit and proc.poll() is None:
                 server.handle_request()
         finally:
             if proc.poll() is None:
                 proc.terminate()
             proc.wait(timeout=15)
-        if not results or results[0].get("checks") != 720:
+        if not results or results[0].get("checks") != CHECKS:
             raise SystemExit(str(results or "No browser result"))
-    print(args.browser, "720 matching canvas renders")
+    print(args.browser, CHECKS, "matching canvas renders")
 
 
 if __name__ == "__main__":

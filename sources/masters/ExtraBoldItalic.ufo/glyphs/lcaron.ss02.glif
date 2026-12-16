@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lcaron.ss02" format="2">
+  <advance width="871"/>
+  <unicode hex="E058"/>
+  <outline>
+    <contour>
+      <point x="387" y="-6" type="qcurve"/>
+      <point x="198" y="-6"/>
+      <point x="47" y="143"/>
+      <point x="74" y="298" type="qcurve"/>
+      <point x="270" y="1445" type="line"/>
+      <point x="618" y="1445" type="line"/>
+      <point x="429" y="337" type="line"/>
+      <point x="422" y="294"/>
+      <point x="452" y="252"/>
+      <point x="493" y="252" type="qcurve"/>
+      <point x="515" y="252"/>
+      <point x="541" y="255"/>
+      <point x="550" y="259" type="qcurve"/>
+      <point x="561" y="19" type="line"/>
+      <point x="536" y="12"/>
+      <point x="445" y="-6"/>
+    </contour>
+    <contour>
+      <point x="691" y="1147" type="line"/>
+      <point x="755" y="1521" type="line"/>
+      <point x="1003" y="1521" type="line"/>
+      <point x="886" y="1147" type="line"/>
+    </contour>
+  </outline>
+</glyph>

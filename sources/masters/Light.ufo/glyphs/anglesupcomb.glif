@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="anglesupcomb" format="2">
+  <unicode hex="EED4"/>
+  <outline>
+    <contour>
+      <point x="-685" y="1559" type="line"/>
+      <point x="-685" y="1658" type="line"/>
+      <point x="-125" y="1658" type="line"/>
+      <point x="-125" y="1559" type="line"/>
+    </contour>
+    <contour>
+      <point x="-149" y="1282" type="line"/>
+      <point x="-149" y="1658" type="line"/>
+      <point x="-31" y="1658" type="line"/>
+      <point x="-31" y="1282" type="line"/>
+    </contour>
+  </outline>
+</glyph>

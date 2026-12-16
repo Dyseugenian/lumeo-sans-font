@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1E27" format="2">
+  <advance width="1330"/>
+  <unicode hex="1E27"/>
+  <outline>
+    <contour>
+      <point x="515" y="609" type="qcurve"/>
+      <point x="411" y="0" type="line"/>
+      <point x="9" y="0" type="line"/>
+      <point x="256" y="1445" type="line"/>
+      <point x="648" y="1445" type="line"/>
+      <point x="539" y="807" type="line"/>
+      <point x="520" y="807" type="line"/>
+      <point x="560" y="889"/>
+      <point x="666" y="1020"/>
+      <point x="814" y="1098"/>
+      <point x="916" y="1098" type="qcurve"/>
+      <point x="1035" y="1098"/>
+      <point x="1200" y="993"/>
+      <point x="1273" y="809"/>
+      <point x="1253" y="691" type="qcurve"/>
+      <point x="1135" y="0" type="line"/>
+      <point x="733" y="0" type="line"/>
+      <point x="837" y="609" type="line"/>
+      <point x="851" y="690"/>
+      <point x="782" y="782"/>
+      <point x="706" y="782" type="qcurve"/>
+      <point x="657" y="782"/>
+      <point x="577" y="740"/>
+      <point x="524" y="663"/>
+    </contour>
+    <contour>
+      <point x="701" y="1570" type="qcurve"/>
+      <point x="628" y="1570"/>
+      <point x="542" y="1666"/>
+      <point x="554" y="1734" type="qcurve"/>
+      <point x="565" y="1802"/>
+      <point x="684" y="1898"/>
+      <point x="757" y="1898" type="qcurve"/>
+      <point x="830" y="1898"/>
+      <point x="917" y="1802"/>
+      <point x="906" y="1734" type="qcurve"/>
+      <point x="894" y="1666"/>
+      <point x="774" y="1570"/>
+    </contour>
+    <contour>
+      <point x="239" y="1570" type="qcurve"/>
+      <point x="166" y="1570"/>
+      <point x="80" y="1666"/>
+      <point x="92" y="1734" type="qcurve"/>
+      <point x="103" y="1802"/>
+      <point x="222" y="1898"/>
+      <point x="295" y="1898" type="qcurve"/>
+      <point x="368" y="1898"/>
+      <point x="455" y="1802"/>
+      <point x="444" y="1734" type="qcurve"/>
+      <point x="432" y="1666"/>
+      <point x="312" y="1570"/>
+    </contour>
+  </outline>
+</glyph>

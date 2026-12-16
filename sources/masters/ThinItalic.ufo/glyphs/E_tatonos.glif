@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Etatonos" format="2">
+  <advance width="1642"/>
+  <unicode hex="0389"/>
+  <outline>
+    <contour>
+      <point x="275" y="0" type="line"/>
+      <point x="522" y="1386" type="line"/>
+      <point x="570" y="1386" type="line"/>
+      <point x="453" y="729" type="line"/>
+      <point x="1401" y="729" type="line"/>
+      <point x="1518" y="1386" type="line"/>
+      <point x="1564" y="1386" type="line"/>
+      <point x="1317" y="0" type="line"/>
+      <point x="1271" y="0" type="line"/>
+      <point x="1393" y="686" type="line"/>
+      <point x="445" y="686" type="line"/>
+      <point x="323" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="237" y="1131" type="line"/>
+      <point x="321" y="1386" type="line"/>
+      <point x="370" y="1386" type="line"/>
+      <point x="273" y="1131" type="line"/>
+    </contour>
+  </outline>
+</glyph>

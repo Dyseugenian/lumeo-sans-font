@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Hbar" format="2">
+  <advance width="1573"/>
+  <unicode hex="0126"/>
+  <outline>
+    <contour>
+      <point x="1561" y="1064" type="line"/>
+      <point x="1541" y="955" type="line"/>
+      <point x="189" y="955" type="line"/>
+      <point x="207" y="1064" type="line"/>
+    </contour>
+    <contour>
+      <point x="135" y="0" type="line"/>
+      <point x="382" y="1386" type="line"/>
+      <point x="525" y="1386" type="line"/>
+      <point x="414" y="767" type="line"/>
+      <point x="1252" y="767" type="line"/>
+      <point x="1362" y="1386" type="line"/>
+      <point x="1504" y="1386" type="line"/>
+      <point x="1257" y="0" type="line"/>
+      <point x="1115" y="0" type="line"/>
+      <point x="1231" y="649" type="line"/>
+      <point x="393" y="649" type="line"/>
+      <point x="278" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

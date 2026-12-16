@@ -10,6 +10,8 @@ import uuid
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from masters import STYLES
 CHARS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
          "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
          "абвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789")
@@ -95,7 +97,6 @@ def measure(dw, face, glyph, px, phase, split=False):
     return bounds, halves
 
 
-STYLES = ("Regular", "Medium", "SemiBold", "Bold", "Italic")
 REFERENCE = Path(__file__).with_name("grid.txt")
 
 

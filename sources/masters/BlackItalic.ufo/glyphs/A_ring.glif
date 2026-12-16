@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Aring" format="2">
+  <advance width="1628"/>
+  <unicode hex="00C5"/>
+  <outline>
+    <contour>
+      <point x="-47" y="0" type="line"/>
+      <point x="683" y="1386" type="line"/>
+      <point x="1235" y="1386" type="line"/>
+      <point x="1489" y="0" type="line"/>
+      <point x="1047" y="0" type="line"/>
+      <point x="970" y="538" type="line"/>
+      <point x="945" y="712"/>
+      <point x="914" y="1089"/>
+      <point x="903" y="1275" type="qcurve"/>
+      <point x="995" y="1275" type="line"/>
+      <point x="920" y="1089"/>
+      <point x="767" y="712"/>
+      <point x="682" y="538" type="qcurve"/>
+      <point x="421" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="358" y="266" type="line"/>
+      <point x="408" y="547" type="line"/>
+      <point x="1228" y="547" type="line"/>
+      <point x="1178" y="266" type="line"/>
+    </contour>
+    <contour>
+      <point x="994" y="1440" type="qcurve"/>
+      <point x="902" y="1440"/>
+      <point x="776" y="1505"/>
+      <point x="721" y="1617"/>
+      <point x="733" y="1687" type="qcurve"/>
+      <point x="743" y="1745"/>
+      <point x="823" y="1835"/>
+      <point x="951" y="1886"/>
+      <point x="1033" y="1886" type="qcurve"/>
+      <point x="1126" y="1886"/>
+      <point x="1251" y="1821"/>
+      <point x="1307" y="1708"/>
+      <point x="1294" y="1639" type="qcurve"/>
+      <point x="1284" y="1581"/>
+      <point x="1204" y="1491"/>
+      <point x="1077" y="1440"/>
+    </contour>
+    <contour>
+      <point x="996" y="1567" type="qcurve"/>
+      <point x="1048" y="1567"/>
+      <point x="1118" y="1619"/>
+      <point x="1125" y="1663" type="qcurve"/>
+      <point x="1133" y="1707"/>
+      <point x="1083" y="1759"/>
+      <point x="1031" y="1759" type="qcurve"/>
+      <point x="979" y="1759"/>
+      <point x="909" y="1707"/>
+      <point x="901" y="1663" type="qcurve"/>
+      <point x="894" y="1619"/>
+      <point x="944" y="1567"/>
+    </contour>
+  </outline>
+</glyph>

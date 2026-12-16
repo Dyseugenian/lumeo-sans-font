@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="_tildecross.cn" format="2">
+  <advance width="701"/>
+  <outline>
+    <contour>
+      <point x="482" y="693" type="qcurve"/>
+      <point x="444" y="693"/>
+      <point x="376" y="722"/>
+      <point x="316" y="759"/>
+      <point x="263" y="788"/>
+      <point x="239" y="788" type="qcurve"/>
+      <point x="205" y="788"/>
+      <point x="168" y="735"/>
+      <point x="165" y="698" type="qcurve"/>
+      <point x="65" y="698" type="line"/>
+      <point x="69" y="781"/>
+      <point x="150" y="889"/>
+      <point x="225" y="889" type="qcurve"/>
+      <point x="266" y="889"/>
+      <point x="332" y="860"/>
+      <point x="388" y="823"/>
+      <point x="440" y="793"/>
+      <point x="467" y="793" type="qcurve"/>
+      <point x="498" y="793"/>
+      <point x="534" y="835"/>
+      <point x="541" y="883" type="qcurve"/>
+      <point x="639" y="883" type="line"/>
+      <point x="633" y="797"/>
+      <point x="551" y="693"/>
+    </contour>
+  </outline>
+</glyph>

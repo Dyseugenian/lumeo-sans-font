@@ -4,9 +4,14 @@ import CoreGraphics
 import Foundation
 
 let characters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789".utf16)
+let weights = ["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"]
+// Each entry is a file and the weights to draw. Static files ignore the weight.
+var faces: [(String, [Int])] = weights.map { ("static/LumeoSans-\($0)", [0]) }
+faces += weights.map { ("static/LumeoSans-\($0 == "Regular" ? "" : $0)Italic", [0]) }
+faces += ["Regular", "Italic"].map { ("variable/LumeoSansVariable-\($0)", Array(stride(from: 100, through: 900, by: 100))) }
 var count = 0
-for style in ["Regular", "Medium", "SemiBold", "Bold", "Italic"] {
-    let url = URL(fileURLWithPath: "fonts/static/LumeoSans-\(style).ttf")
+for (style, instances) in faces {
+    let url = URL(fileURLWithPath: "fonts/\(style).ttf")
     guard let provider = CGDataProvider(url: url as CFURL),
           let source = CGFont(provider),
           let canvas = CGContext(data: nil, width: 80, height: 80, bitsPerComponent: 8,
@@ -14,8 +19,20 @@ for style in ["Regular", "Medium", "SemiBold", "Bold", "Italic"] {
                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else {
         fatalError("Cannot load \(style)")
     }
-    for px in 9...32 {
-        let font = CTFontCreateWithGraphicsFont(source, CGFloat(px), nil, nil)
+    for weight in instances { for px in 9...32 {
+        let base = CTFontCreateWithGraphicsFont(source, CGFloat(px), nil, nil)
+        var font = base
+        if weight > 0 {
+            let tag = NSNumber(value: 0x77676874)  // wght
+            let axes = CTFontCopyVariationAxes(base) as? [[String: Any]] ?? []
+            precondition(axes.count == 1
+                         && (axes[0][kCTFontVariationAxisMinimumValueKey as String] as? NSNumber)?.intValue == 100
+                         && (axes[0][kCTFontVariationAxisMaximumValueKey as String] as? NSNumber)?.intValue == 900,
+                         "Unexpected axes in \(style)")
+            let descriptor = CTFontDescriptorCreateWithAttributes(
+                [kCTFontVariationAttribute: [tag: NSNumber(value: weight)]] as CFDictionary)
+            font = CTFontCreateCopyWithAttributes(base, CGFloat(px), nil, descriptor)
+        }
         var glyphs = [CGGlyph](repeating: 0, count: characters.count)
         precondition(CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count))
         for var glyph in glyphs {
@@ -29,6 +46,6 @@ for style in ["Regular", "Medium", "SemiBold", "Bold", "Italic"] {
             precondition(pixels.contains { $0 < 240 }, "Blank glyph in \(style) at \(px)px")
             count += 1
         }
-    }
+    } }
 }
 print("CoreText rendered \(count) glyphs")

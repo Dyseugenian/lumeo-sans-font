@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="addresssubject" format="2">
+  <advance width="2042"/>
+  <unicode hex="2101"/>
+  <outline>
+    <component base="a.sups" xOffset="-2" yOffset="-16"/>
+    <component base="fraction" xOffset="867"/>
+    <component base="s.sups" xOffset="1055" yOffset="-905"/>
+  </outline>
+</glyph>

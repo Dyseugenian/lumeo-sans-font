@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1FED.ss07" format="2">
+  <advance width="1309"/>
+  <unicode hex="E2BC"/>
+  <outline>
+    <contour>
+      <point x="990" y="1302" type="line"/>
+      <point x="838" y="1302" type="line"/>
+      <point x="838" y="1471" type="line"/>
+      <point x="990" y="1471" type="line"/>
+    </contour>
+    <contour>
+      <point x="471" y="1302" type="line"/>
+      <point x="319" y="1302" type="line"/>
+      <point x="319" y="1471" type="line"/>
+      <point x="471" y="1471" type="line"/>
+    </contour>
+    <contour>
+      <point x="707" y="1466" type="line"/>
+      <point x="611" y="1466" type="line"/>
+      <point x="526" y="1753" type="line"/>
+      <point x="671" y="1753" type="line"/>
+    </contour>
+  </outline>
+</glyph>

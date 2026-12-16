@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="kappa" format="2">
+  <advance width="1252"/>
+  <unicode hex="03BA"/>
+  <outline>
+    <contour>
+      <point x="464" y="1084" type="line"/>
+      <point x="464" y="0" type="line"/>
+      <point x="115" y="0" type="line"/>
+      <point x="115" y="1084" type="line"/>
+    </contour>
+    <contour>
+      <point x="1252" y="1084" type="line"/>
+      <point x="756" y="416" type="line"/>
+      <point x="384" y="416" type="line"/>
+      <point x="384" y="661" type="line"/>
+      <point x="558" y="661" type="line"/>
+      <point x="830" y="1084" type="line"/>
+    </contour>
+    <contour>
+      <point x="816" y="0" type="line"/>
+      <point x="555" y="429" type="line"/>
+      <point x="836" y="579" type="line"/>
+      <point x="1237" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

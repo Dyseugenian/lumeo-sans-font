@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="minus.dnom" format="2">
+  <advance width="800"/>
+  <unicode hex="E0C9"/>
+  <outline>
+    <contour>
+      <point x="695" y="498" type="line"/>
+      <point x="695" y="322" type="line"/>
+      <point x="105" y="322" type="line"/>
+      <point x="105" y="498" type="line"/>
+    </contour>
+  </outline>
+</glyph>

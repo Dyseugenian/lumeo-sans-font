@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="acutedotcomb.cn" format="2">
+  <advance width="544"/>
+  <outline>
+    <contour>
+      <point x="365" y="1627" type="line"/>
+      <point x="561" y="1893" type="line"/>
+      <point x="725" y="1893" type="line"/>
+      <point x="480" y="1627" type="line"/>
+    </contour>
+    <contour>
+      <point x="266" y="1923" type="qcurve"/>
+      <point x="272" y="1959"/>
+      <point x="329" y="2012"/>
+      <point x="373" y="2012" type="qcurve"/>
+      <point x="419" y="2012"/>
+      <point x="458" y="1959"/>
+      <point x="453" y="1924" type="qcurve"/>
+      <point x="447" y="1886"/>
+      <point x="390" y="1833"/>
+      <point x="344" y="1833" type="qcurve"/>
+      <point x="299" y="1833"/>
+      <point x="260" y="1887"/>
+    </contour>
+  </outline>
+</glyph>

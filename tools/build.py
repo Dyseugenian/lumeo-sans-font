@@ -4,12 +4,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
-from masters import load_master
+from masters import STYLES, load_master
+from variable import build_variable
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLES = {"Regular": 400, "Italic": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-VERSION = "1.017"
+VARIABLE = ("Regular", "Italic")
+VERSION = "1.018"
 
 
 def hint_bold_ve(font):
@@ -142,40 +143,59 @@ def hint_m_shape(font, name, cvt):
     glyph.program.fromAssembly(code)
 
 
+def face_rule(family, italic, weight, name):
+    return f"""@font-face {{
+  font-family: '{family}';
+  font-style: {'italic' if italic else 'normal'};
+  font-weight: {weight};
+  font-display: swap;
+  src: url('./{name}.woff2') format('woff2');
+}}
+"""
+
+
+def save(font, stage, name):
+    font.save(stage / f"{name}.ttf")
+    font.close()
+    font = TTFont(stage / f"{name}.ttf", recalcTimestamp=False)
+    font.flavor = "woff2"
+    font.save(stage / f"{name}.woff2")
+    font.close()
+
+
+def install(stage, output, kind):
+    for file in stage.iterdir():
+        if file.is_file():
+            folder = output / ("fonts" if file.suffix == ".ttf" else "web") / kind
+            folder.mkdir(parents=True, exist_ok=True)
+            file.replace(folder / file.name)
+
+
 def build(output=ROOT):
-    desktop = output / "fonts/static"
-    web = output / "web/static"
-    desktop.mkdir(parents=True, exist_ok=True)
-    web.mkdir(parents=True, exist_ok=True)
-    rules = []
     with TemporaryDirectory(dir=ROOT) as tmp:
-        stage = Path(tmp)
+        static, variable = Path(tmp) / "static", Path(tmp) / "variable"
+        static.mkdir()
+        variable.mkdir()
+        rules = []
         for style, weight in STYLES.items():
-            name = f"LumeoSans-{style}"
-            source = desktop / f"{name}.ttf"
             font = load_master(style)
             set_version(font)
             hint_m(font)
             if style == "Bold":
                 hint_bold_ve(font)
-            font.save(stage / source.name)
-            font.close()
-            font = TTFont(stage / source.name, recalcTimestamp=False)
-            font.flavor = "woff2"
-            font.save(stage / f"{name}.woff2")
-            font.close()
-            rules.append(f"""@font-face {{
-  font-family: 'Lumeo Sans';
-  font-style: {'italic' if style == 'Italic' else 'normal'};
-  font-weight: {weight};
-  font-display: swap;
-  src: url('./{name}.woff2') format('woff2');
-}}
-""")
-        (stage / "static.css").write_text("\n".join(rules), encoding="utf-8")
-        for file in stage.iterdir():
-            dest = desktop if file.suffix == ".ttf" else web
-            file.replace(dest / file.name)
+            save(font, static, f"LumeoSans-{style}")
+            rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
+        (static / "static.css").write_text("\n".join(rules), encoding="utf-8")
+        rules = []
+        for base in VARIABLE:
+            name = f"LumeoSansVariable-{base}"
+            font = build_variable(base, static)
+            set_version(font)
+            save(font, variable, name)
+            rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
+        (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8")
+        install(static, output, "static")
+        install(variable, output, "variable")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Aringogonek" format="2">
+  <advance width="1529"/>
+  <unicode hex="EE02"/>
+  <outline>
+    <component base="A"/>
+    <component base="uni030A.uc" xOffset="389"/>
+    <component base="ogonek.A" xOffset="989"/>
+  </outline>
+</glyph>

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="florin" format="2">
+  <advance width="608"/>
+  <unicode hex="0192"/>
+  <outline>
+    <contour>
+      <point x="610" y="1038" type="line"/>
+      <point x="602" y="993" type="line"/>
+      <point x="404" y="993" type="line"/>
+      <point x="206" y="-157" type="line"/>
+      <point x="193" y="-234"/>
+      <point x="104" y="-345"/>
+      <point x="-23" y="-405"/>
+      <point x="-94" y="-405" type="qcurve"/>
+      <point x="-119" y="-406"/>
+      <point x="-158" y="-399"/>
+      <point x="-178" y="-392" type="qcurve"/>
+      <point x="-158" y="-349" type="line"/>
+      <point x="-140" y="-354"/>
+      <point x="-106" y="-361"/>
+      <point x="-84" y="-361" type="qcurve"/>
+      <point x="-1" y="-361"/>
+      <point x="144" y="-253"/>
+      <point x="160" y="-157" type="qcurve"/>
+      <point x="358" y="993" type="line"/>
+      <point x="160" y="993" type="line"/>
+      <point x="168" y="1038" type="line"/>
+      <point x="366" y="1038" type="line"/>
+      <point x="402" y="1261" type="line"/>
+      <point x="416" y="1338"/>
+      <point x="505" y="1448"/>
+      <point x="633" y="1509"/>
+      <point x="702" y="1509" type="qcurve"/>
+      <point x="728" y="1509"/>
+      <point x="767" y="1503"/>
+      <point x="786" y="1496" type="qcurve"/>
+      <point x="766" y="1453" type="line"/>
+      <point x="749" y="1458"/>
+      <point x="716" y="1465"/>
+      <point x="694" y="1465" type="qcurve"/>
+      <point x="611" y="1465"/>
+      <point x="466" y="1356"/>
+      <point x="450" y="1261" type="qcurve"/>
+      <point x="412" y="1038" type="line"/>
+    </contour>
+  </outline>
+</glyph>

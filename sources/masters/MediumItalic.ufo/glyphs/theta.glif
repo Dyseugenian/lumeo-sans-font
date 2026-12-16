@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="theta" format="2">
+  <advance width="1275"/>
+  <unicode hex="03B8"/>
+  <outline>
+    <contour>
+      <point x="540" y="-23" type="qcurve"/>
+      <point x="380" y="-23"/>
+      <point x="173" y="149"/>
+      <point x="100" y="465"/>
+      <point x="136" y="682" type="qcurve"/>
+      <point x="149" y="763" type="line"/>
+      <point x="185" y="978"/>
+      <point x="366" y="1295"/>
+      <point x="631" y="1469"/>
+      <point x="795" y="1469" type="qcurve"/>
+      <point x="959" y="1469"/>
+      <point x="1167" y="1295"/>
+      <point x="1240" y="979"/>
+      <point x="1201" y="763" type="qcurve"/>
+      <point x="1186" y="682" type="line"/>
+      <point x="1147" y="463"/>
+      <point x="963" y="146"/>
+      <point x="699" y="-23"/>
+    </contour>
+    <contour>
+      <point x="572" y="159" type="qcurve"/>
+      <point x="724" y="159"/>
+      <point x="922" y="413"/>
+      <point x="962" y="647" type="qcurve"/>
+      <point x="988" y="798" type="line"/>
+      <point x="1027" y="1032"/>
+      <point x="916" y="1286"/>
+      <point x="764" y="1286" type="qcurve"/>
+      <point x="612" y="1286"/>
+      <point x="414" y="1032"/>
+      <point x="374" y="798" type="qcurve"/>
+      <point x="348" y="647" type="line"/>
+      <point x="308" y="410"/>
+      <point x="423" y="159"/>
+    </contour>
+    <contour>
+      <point x="297" y="640" type="line"/>
+      <point x="326" y="805" type="line"/>
+      <point x="1042" y="805" type="line"/>
+      <point x="1013" y="640" type="line"/>
+    </contour>
+  </outline>
+</glyph>

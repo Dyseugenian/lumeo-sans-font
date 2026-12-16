@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="rdescend" format="2">
+  <advance width="739"/>
+  <unicode hex="E05E"/>
+  <outline>
+    <contour>
+      <point x="10" y="-418" type="line"/>
+      <point x="79" y="0" type="line"/>
+      <point x="210" y="0" type="line"/>
+      <point x="140" y="-418" type="line"/>
+    </contour>
+    <contour>
+      <point x="81" y="0" type="line"/>
+      <point x="266" y="1118" type="line"/>
+      <point x="397" y="1118" type="line"/>
+      <point x="369" y="944" type="line"/>
+      <point x="379" y="944" type="line"/>
+      <point x="426" y="1030"/>
+      <point x="610" y="1133"/>
+      <point x="715" y="1133" type="qcurve"/>
+      <point x="731" y="1133"/>
+      <point x="769" y="1132"/>
+      <point x="783" y="1131" type="qcurve"/>
+      <point x="760" y="995" type="line"/>
+      <point x="751" y="997"/>
+      <point x="707" y="1002"/>
+      <point x="682" y="1002" type="qcurve"/>
+      <point x="596" y="1002"/>
+      <point x="447" y="928"/>
+      <point x="349" y="800"/>
+      <point x="335" y="717" type="qcurve"/>
+      <point x="216" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

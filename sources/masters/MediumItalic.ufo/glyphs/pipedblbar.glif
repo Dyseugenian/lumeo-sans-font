@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="pipedblbar" format="2">
+  <advance width="516"/>
+  <unicode hex="01C2"/>
+  <outline>
+    <component base="pipe" xOffset="-29"/>
+    <component base="crossbar" xOffset="-175" yOffset="256"/>
+    <component base="crossbar" xOffset="-256" yOffset="-232"/>
+  </outline>
+</glyph>

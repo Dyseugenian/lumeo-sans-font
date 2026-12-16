@@ -1,8 +1,41 @@
 # Lumeo Sans quality report
 
+## 1.018: full family
+
+Version 1.018 adds 13 static styles and two variable fonts. A build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records and checksums.
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| Static against variable, DirectWrite | 128 characters × 18 styles × 24 integer sizes × three horizontal phases | 165,888 identical masks and origins |
+| Static against variable, all glyphs | Every glyph in 18 styles at 9–32 px, phase 0 | Identical |
+| DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
+| In-between weights | 22 weights per slope from 101 to 899, phase 0 | Letter heights and baselines aligned, no blank glyphs |
+| HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
+| FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, 30 review flags |
+| Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
+| OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 7,776 matching canvas pairs in each browser |
+
+All 30 review flags concern counters of Thin and Thin Italic, where hairline strokes are lighter than a full pixel. Use these two weights for large text.
+
+The variable fonts store every point delta. With inferred deltas, DirectWrite placed straight stems slightly differently from the static fonts. The new weights use automatic hinting, with the reviewed programs for М, 1, 3, % and ‰. The per-size tuning of Regular, Medium, SemiBold, Bold and Italic has no counterpart in them.
+
+FontBakery 1.1.0 Universal checks the static and variable families separately.
+
+| Family | Passes | Warnings | Failures |
+| --- | --- | --- | --- |
+| 18 static fonts | 1,296 | 90 | 18 |
+| Two variable fonts | 185 | 12 | 2 |
+
+Every failure is the same check, once per font. The fonts have ƛ (U+019B) and ɤ (U+0264) without the capitals U+A7DC and U+A7CB that Unicode 16 added. Python 3.14 knows these pairs, while the workflow's Python 3.12 does not. Version 1.017 has the same gap. The static warnings fall into the five categories reviewed below. The variable fonts have four of them, plus the file size of 4.2 MB and the missing avar table. Without avar, the weight axis is linear.
+
+The network-dependent checks were skipped. The local DirectWrite, audit and FontBakery runs used a Windows AppContainer without access to user files or the network. Native CoreText runs only in the macOS workflow and has not been run on 1.018.
+
+## Source migration, 1.015 and 1.016
+
 The migration baseline is the static package at tag `v1.015`. Commit `8a25410` introduces the sources. The subsequent 1.016 correction changes how combining marks attach to letters. A build into an empty output folder reproduced all five desktop fonts, five web fonts and the stylesheet byte for byte on Windows.
 
-## Rendering and layout
+### Rendering and layout
 
 | Check | Scope | Result |
 | --- | --- | --- |
@@ -21,7 +54,7 @@ The raster comparison uses isolated glyphs. It cannot detect changes in how mult
 
 For the migration, outlines, hint programs and horizontal metrics matched the baseline byte for byte. The OpenType compiler repacked GPOS and GSUB, so the full TTF checksums differ from the earlier distribution.
 
-## FontBakery Universal
+### FontBakery Universal
 
 FontBakery 1.1.0 ran 587 checks. The final report contained 380 passes, 16 informational results, 166 skips, 25 warnings and no failures or errors. The initial report contained 35 warnings. The two mark-related categories were resolved across all five faces.
 

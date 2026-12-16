@@ -1,9 +1,24 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <designspace format="5.0">
   <axes>
-    <axis tag="wght" name="Weight" minimum="400" maximum="700" default="400"/>
+    <axis tag="wght" name="Weight" minimum="100" maximum="900" default="400"/>
   </axes>
   <sources>
+    <source filename="masters/Thin.ufo" name="Thin" familyname="Lumeo Sans" stylename="Thin">
+      <location>
+        <dimension name="Weight" xvalue="100"/>
+      </location>
+    </source>
+    <source filename="masters/ExtraLight.ufo" name="ExtraLight" familyname="Lumeo Sans" stylename="ExtraLight">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+      </location>
+    </source>
+    <source filename="masters/Light.ufo" name="Light" familyname="Lumeo Sans" stylename="Light">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+      </location>
+    </source>
     <source filename="masters/Regular.ufo" name="Regular" familyname="Lumeo Sans" stylename="Regular">
       <location>
         <dimension name="Weight" xvalue="400"/>
@@ -24,5 +39,62 @@
         <dimension name="Weight" xvalue="700"/>
       </location>
     </source>
+    <source filename="masters/ExtraBold.ufo" name="ExtraBold" familyname="Lumeo Sans" stylename="ExtraBold">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+      </location>
+    </source>
+    <source filename="masters/Black.ufo" name="Black" familyname="Lumeo Sans" stylename="Black">
+      <location>
+        <dimension name="Weight" xvalue="900"/>
+      </location>
+    </source>
   </sources>
+  <instances>
+    <instance name="Thin" familyname="Lumeo Sans Variable" stylename="Thin">
+      <location>
+        <dimension name="Weight" xvalue="100"/>
+      </location>
+    </instance>
+    <instance name="ExtraLight" familyname="Lumeo Sans Variable" stylename="ExtraLight">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+      </location>
+    </instance>
+    <instance name="Light" familyname="Lumeo Sans Variable" stylename="Light">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+      </location>
+    </instance>
+    <instance name="Regular" familyname="Lumeo Sans Variable" stylename="Regular">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+      </location>
+    </instance>
+    <instance name="Medium" familyname="Lumeo Sans Variable" stylename="Medium">
+      <location>
+        <dimension name="Weight" xvalue="500"/>
+      </location>
+    </instance>
+    <instance name="SemiBold" familyname="Lumeo Sans Variable" stylename="SemiBold">
+      <location>
+        <dimension name="Weight" xvalue="600"/>
+      </location>
+    </instance>
+    <instance name="Bold" familyname="Lumeo Sans Variable" stylename="Bold">
+      <location>
+        <dimension name="Weight" xvalue="700"/>
+      </location>
+    </instance>
+    <instance name="ExtraBold" familyname="Lumeo Sans Variable" stylename="ExtraBold">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+      </location>
+    </instance>
+    <instance name="Black" familyname="Lumeo Sans Variable" stylename="Black">
+      <location>
+        <dimension name="Weight" xvalue="900"/>
+      </location>
+    </instance>
+  </instances>
 </designspace>

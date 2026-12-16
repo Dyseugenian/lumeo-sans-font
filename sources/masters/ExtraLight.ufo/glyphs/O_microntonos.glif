@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Omicrontonos" format="2">
+  <advance width="1662"/>
+  <unicode hex="038C"/>
+  <outline>
+    <contour>
+      <point x="892" y="-19" type="qcurve"/>
+      <point x="706" y="-19"/>
+      <point x="420" y="158"/>
+      <point x="259" y="479"/>
+      <point x="259" y="692" type="qcurve"/>
+      <point x="259" y="907"/>
+      <point x="421" y="1227"/>
+      <point x="706" y="1404"/>
+      <point x="892" y="1404" type="qcurve"/>
+      <point x="1078" y="1404"/>
+      <point x="1362" y="1227"/>
+      <point x="1523" y="907"/>
+      <point x="1523" y="692" type="qcurve"/>
+      <point x="1523" y="478"/>
+      <point x="1362" y="158"/>
+      <point x="1078" y="-19"/>
+    </contour>
+    <contour>
+      <point x="892" y="64" type="qcurve"/>
+      <point x="1049" y="64"/>
+      <point x="1292" y="219"/>
+      <point x="1430" y="501"/>
+      <point x="1430" y="692" type="qcurve"/>
+      <point x="1430" y="884"/>
+      <point x="1292" y="1166"/>
+      <point x="1049" y="1322"/>
+      <point x="892" y="1322" type="qcurve"/>
+      <point x="735" y="1322"/>
+      <point x="491" y="1167"/>
+      <point x="352" y="885"/>
+      <point x="352" y="692" type="qcurve"/>
+      <point x="352" y="501"/>
+      <point x="489" y="219"/>
+      <point x="733" y="64"/>
+    </contour>
+    <contour>
+      <point x="118" y="1125" type="line"/>
+      <point x="155" y="1386" type="line"/>
+      <point x="252" y="1386" type="line"/>
+      <point x="184" y="1125" type="line"/>
+    </contour>
+  </outline>
+</glyph>

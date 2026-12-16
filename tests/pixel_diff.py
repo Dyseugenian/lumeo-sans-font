@@ -40,12 +40,17 @@ def main():
     try:
         for style in STYLES:
             name = f"LumeoSans-{style}.ttf"
+            if not (args.baseline / name).exists():
+                print(name, "SKIP: not in the baseline")
+                continue
             count, diff = compare(dw, args.baseline / name, args.current / name)
             print(name, count, "samples,", len(diff), "changes", flush=True)
             total += count
             changes.extend(diff)
     finally:
         release(dw)
+    if not total:
+        raise SystemExit("The baseline has no matching fonts")
     summary = f"{len(changes)} differences in {total} DirectWrite masks"
     report = ROOT / "build/pixel-diff.txt"
     report.parent.mkdir(exist_ok=True)

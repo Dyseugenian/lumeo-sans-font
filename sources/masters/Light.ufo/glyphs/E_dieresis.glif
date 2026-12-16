@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Edieresis" format="2">
+  <advance width="1219"/>
+  <unicode hex="00CB"/>
+  <outline>
+    <contour>
+      <point x="197" y="0" type="line"/>
+      <point x="197" y="1386" type="line"/>
+      <point x="1067" y="1386" type="line"/>
+      <point x="1067" y="1268" type="line"/>
+      <point x="339" y="1268" type="line"/>
+      <point x="339" y="756" type="line"/>
+      <point x="1021" y="756" type="line"/>
+      <point x="1021" y="638" type="line"/>
+      <point x="339" y="638" type="line"/>
+      <point x="339" y="118" type="line"/>
+      <point x="1081" y="118" type="line"/>
+      <point x="1081" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="848" y="1578" type="qcurve"/>
+      <point x="809" y="1578"/>
+      <point x="753" y="1630"/>
+      <point x="753" y="1667" type="qcurve"/>
+      <point x="753" y="1703"/>
+      <point x="809" y="1754"/>
+      <point x="848" y="1754" type="qcurve"/>
+      <point x="887" y="1754"/>
+      <point x="942" y="1703"/>
+      <point x="942" y="1667" type="qcurve"/>
+      <point x="942" y="1630"/>
+      <point x="887" y="1578"/>
+    </contour>
+    <contour>
+      <point x="432" y="1578" type="qcurve"/>
+      <point x="393" y="1578"/>
+      <point x="337" y="1630"/>
+      <point x="337" y="1667" type="qcurve"/>
+      <point x="337" y="1703"/>
+      <point x="393" y="1754"/>
+      <point x="432" y="1754" type="qcurve"/>
+      <point x="472" y="1754"/>
+      <point x="527" y="1703"/>
+      <point x="527" y="1667" type="qcurve"/>
+      <point x="527" y="1630"/>
+      <point x="472" y="1578"/>
+    </contour>
+  </outline>
+</glyph>

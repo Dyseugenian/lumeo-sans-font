@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="semicolon.tf.ss07" format="2">
+  <advance width="550"/>
+  <unicode hex="E2B8"/>
+  <outline>
+    <component base="comma.ss07" xOffset="-35"/>
+    <component base="period.ss07" xOffset="96" yOffset="798"/>
+  </outline>
+</glyph>

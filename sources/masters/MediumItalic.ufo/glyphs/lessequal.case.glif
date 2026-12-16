@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lessequal.case" format="2">
+  <advance width="1368"/>
+  <unicode hex="E099"/>
+  <outline>
+    <component base="lessequal" xOffset="22" yOffset="136"/>
+  </outline>
+</glyph>

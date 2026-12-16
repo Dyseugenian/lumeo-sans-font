@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="zero.dnom" format="2">
+  <advance width="737"/>
+  <unicode hex="E0B4"/>
+  <outline>
+    <contour>
+      <point x="369" y="-10" type="qcurve"/>
+      <point x="236" y="-10"/>
+      <point x="93" y="198"/>
+      <point x="93" y="390" type="qcurve"/>
+      <point x="93" y="582"/>
+      <point x="236" y="792"/>
+      <point x="369" y="792" type="qcurve"/>
+      <point x="500" y="792"/>
+      <point x="644" y="583"/>
+      <point x="644" y="390" type="qcurve"/>
+      <point x="644" y="198"/>
+      <point x="501" y="-10"/>
+    </contour>
+    <contour>
+      <point x="369" y="67" type="qcurve"/>
+      <point x="459" y="67"/>
+      <point x="556" y="236"/>
+      <point x="556" y="390" type="qcurve"/>
+      <point x="556" y="547"/>
+      <point x="459" y="717"/>
+      <point x="369" y="717" type="qcurve"/>
+      <point x="278" y="717"/>
+      <point x="181" y="546"/>
+      <point x="181" y="390" type="qcurve"/>
+      <point x="181" y="235"/>
+      <point x="278" y="67"/>
+    </contour>
+  </outline>
+</glyph>

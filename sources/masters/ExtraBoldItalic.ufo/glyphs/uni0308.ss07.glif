@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0308.ss07" format="2">
+  <unicode hex="E2BF"/>
+  <outline>
+    <contour>
+      <point x="395" y="1265" type="line"/>
+      <point x="445" y="1563" type="line"/>
+      <point x="737" y="1563" type="line"/>
+      <point x="687" y="1265" type="line"/>
+    </contour>
+    <contour>
+      <point x="847" y="1265" type="line"/>
+      <point x="897" y="1563" type="line"/>
+      <point x="1189" y="1563" type="line"/>
+      <point x="1139" y="1265" type="line"/>
+    </contour>
+  </outline>
+</glyph>

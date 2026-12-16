@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="lrthook" format="2">
+  <advance width="606"/>
+  <unicode hex="026D"/>
+  <outline>
+    <contour>
+      <point x="524" y="-428" type="qcurve"/>
+      <point x="313" y="-428"/>
+      <point x="102" y="-249"/>
+      <point x="102" y="-71" type="qcurve"/>
+      <point x="102" y="0" type="line"/>
+      <point x="504" y="0" type="line"/>
+      <point x="504" y="-71" type="line"/>
+      <point x="504" y="-114"/>
+      <point x="549" y="-148"/>
+      <point x="607" y="-148" type="qcurve"/>
+      <point x="636" y="-148"/>
+      <point x="692" y="-144"/>
+      <point x="722" y="-140" type="qcurve"/>
+      <point x="722" y="-404" type="line"/>
+      <point x="678" y="-416"/>
+      <point x="579" y="-428"/>
+    </contour>
+    <contour>
+      <point x="504" y="1445" type="line"/>
+      <point x="504" y="0" type="line"/>
+      <point x="102" y="0" type="line"/>
+      <point x="102" y="1445" type="line"/>
+    </contour>
+  </outline>
+</glyph>

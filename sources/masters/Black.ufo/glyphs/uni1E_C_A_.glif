@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1ECA" format="2">
+  <advance width="596"/>
+  <unicode hex="1ECA"/>
+  <outline>
+    <contour>
+      <point x="500" y="1386" type="line"/>
+      <point x="500" y="0" type="line"/>
+      <point x="96" y="0" type="line"/>
+      <point x="96" y="1386" type="line"/>
+    </contour>
+    <contour>
+      <point x="296" y="-448" type="qcurve"/>
+      <point x="214" y="-448"/>
+      <point x="98" y="-348"/>
+      <point x="98" y="-277" type="qcurve"/>
+      <point x="98" y="-206"/>
+      <point x="214" y="-106"/>
+      <point x="296" y="-106" type="qcurve"/>
+      <point x="378" y="-106"/>
+      <point x="494" y="-206"/>
+      <point x="494" y="-277" type="qcurve"/>
+      <point x="494" y="-348"/>
+      <point x="378" y="-448"/>
+    </contour>
+  </outline>
+</glyph>

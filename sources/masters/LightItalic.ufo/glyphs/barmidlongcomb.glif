@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="barmidlongcomb" format="2">
+  <unicode hex="EED5"/>
+  <outline>
+    <contour>
+      <point x="37" y="608" type="line"/>
+      <point x="16" y="485" type="line"/>
+      <point x="-1159" y="485" type="line"/>
+      <point x="-1139" y="608" type="line"/>
+    </contour>
+  </outline>
+</glyph>

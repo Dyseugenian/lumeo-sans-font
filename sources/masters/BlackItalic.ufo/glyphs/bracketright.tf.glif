@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bracketright.tf" format="2">
+  <advance width="800"/>
+  <unicode hex="EE4D"/>
+  <outline>
+    <component base="bracketright" xOffset="-14"/>
+  </outline>
+</glyph>

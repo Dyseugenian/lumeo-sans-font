@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni041F.turn" format="2">
+  <advance width="1487"/>
+  <unicode hex="EE87"/>
+  <outline>
+    <contour>
+      <point x="1259" y="0" type="line"/>
+      <point x="42" y="0" type="line"/>
+      <point x="289" y="1386" type="line"/>
+      <point x="592" y="1386" type="line"/>
+      <point x="386" y="232" type="line"/>
+      <point x="997" y="232" type="line"/>
+      <point x="1203" y="1386" type="line"/>
+      <point x="1506" y="1386" type="line"/>
+    </contour>
+  </outline>
+</glyph>

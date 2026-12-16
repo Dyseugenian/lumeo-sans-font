@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tildedieresiscomb.lc.ss07" format="2">
+  <advance width="1019"/>
+  <unicode hex="E2D7"/>
+  <outline>
+    <contour>
+      <point x="761" y="1302" type="qcurve"/>
+      <point x="721" y="1302"/>
+      <point x="661" y="1334"/>
+      <point x="612" y="1376"/>
+      <point x="564" y="1408"/>
+      <point x="534" y="1408" type="qcurve"/>
+      <point x="492" y="1408"/>
+      <point x="433" y="1352"/>
+      <point x="422" y="1308" type="qcurve"/>
+      <point x="350" y="1308" type="line"/>
+      <point x="367" y="1384"/>
+      <point x="466" y="1482"/>
+      <point x="535" y="1482" type="qcurve"/>
+      <point x="580" y="1482"/>
+      <point x="640" y="1449"/>
+      <point x="687" y="1408"/>
+      <point x="732" y="1375"/>
+      <point x="761" y="1375" type="qcurve"/>
+      <point x="798" y="1375"/>
+      <point x="851" y="1421"/>
+      <point x="869" y="1473" type="qcurve"/>
+      <point x="942" y="1473" type="line"/>
+      <point x="919" y="1394"/>
+      <point x="823" y="1302"/>
+    </contour>
+    <contour>
+      <point x="439" y="1622" type="line"/>
+      <point x="463" y="1764" type="line"/>
+      <point x="571" y="1764" type="line"/>
+      <point x="547" y="1622" type="line"/>
+    </contour>
+    <contour>
+      <point x="849" y="1622" type="line"/>
+      <point x="872" y="1764" type="line"/>
+      <point x="980" y="1764" type="line"/>
+      <point x="957" y="1622" type="line"/>
+    </contour>
+  </outline>
+</glyph>

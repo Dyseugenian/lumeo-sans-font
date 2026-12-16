@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="IotaGreek" format="2">
+  <advance width="523"/>
+  <unicode hex="0399"/>
+  <outline>
+    <contour>
+      <point x="463" y="1386" type="line"/>
+      <point x="216" y="0" type="line"/>
+      <point x="122" y="0" type="line"/>
+      <point x="369" y="1386" type="line"/>
+    </contour>
+  </outline>
+</glyph>

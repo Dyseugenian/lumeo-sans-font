@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Idotaccent.1" format="2">
+  <advance width="1038"/>
+  <unicode hex="E018"/>
+  <outline>
+    <contour>
+      <point x="-35" y="0" type="line"/>
+      <point x="19" y="303" type="line"/>
+      <point x="278" y="303" type="line"/>
+      <point x="417" y="1083" type="line"/>
+      <point x="158" y="1083" type="line"/>
+      <point x="212" y="1386" type="line"/>
+      <point x="1134" y="1386" type="line"/>
+      <point x="1080" y="1083" type="line"/>
+      <point x="821" y="1083" type="line"/>
+      <point x="682" y="303" type="line"/>
+      <point x="941" y="303" type="line"/>
+      <point x="887" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="692" y="1492" type="qcurve"/>
+      <point x="610" y="1492"/>
+      <point x="512" y="1592"/>
+      <point x="524" y="1663" type="qcurve"/>
+      <point x="537" y="1734"/>
+      <point x="671" y="1834"/>
+      <point x="753" y="1834" type="qcurve"/>
+      <point x="835" y="1834"/>
+      <point x="933" y="1734"/>
+      <point x="920" y="1663" type="qcurve"/>
+      <point x="908" y="1592"/>
+      <point x="774" y="1492"/>
+    </contour>
+  </outline>
+</glyph>

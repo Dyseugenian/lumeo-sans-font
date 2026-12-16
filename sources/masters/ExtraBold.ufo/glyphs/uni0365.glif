@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0365" format="2">
+  <unicode hex="0365"/>
+  <outline>
+    <contour>
+      <point x="-565" y="1754" type="line"/>
+      <point x="-565" y="1202" type="line"/>
+      <point x="-734" y="1202" type="line"/>
+      <point x="-734" y="1754" type="line"/>
+    </contour>
+    <contour>
+      <point x="-746" y="1897" type="qcurve"/>
+      <point x="-747" y="1934"/>
+      <point x="-693" y="1980"/>
+      <point x="-651" y="1980" type="qcurve"/>
+      <point x="-609" y="1980"/>
+      <point x="-556" y="1932"/>
+      <point x="-555" y="1897" type="qcurve"/>
+      <point x="-556" y="1859"/>
+      <point x="-609" y="1811"/>
+      <point x="-651" y="1811" type="qcurve"/>
+      <point x="-693" y="1811"/>
+      <point x="-747" y="1859"/>
+    </contour>
+  </outline>
+</glyph>

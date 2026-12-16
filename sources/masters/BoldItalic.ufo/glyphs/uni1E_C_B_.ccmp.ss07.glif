@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1ECB.ccmp.ss07" format="2">
+  <advance width="556"/>
+  <unicode hex="E27B"/>
+  <outline>
+    <contour>
+      <point x="36" y="0" type="line"/>
+      <point x="221" y="1084" type="line"/>
+      <point x="521" y="1084" type="line"/>
+      <point x="336" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="-40" y="-432" type="line"/>
+      <point x="4" y="-171" type="line"/>
+      <point x="312" y="-171" type="line"/>
+      <point x="267" y="-432" type="line"/>
+    </contour>
+  </outline>
+</glyph>

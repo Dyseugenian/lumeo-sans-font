@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dotlessi.double" format="2">
+  <advance width="1113"/>
+  <unicode hex="EE14"/>
+  <outline>
+    <contour>
+      <point x="36" y="0" type="line"/>
+      <point x="221" y="1084" type="line"/>
+      <point x="521" y="1084" type="line"/>
+      <point x="336" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="592" y="0" type="line"/>
+      <point x="777" y="1084" type="line"/>
+      <point x="1077" y="1084" type="line"/>
+      <point x="892" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

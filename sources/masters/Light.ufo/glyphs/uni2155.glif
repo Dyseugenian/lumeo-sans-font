@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni2155" format="2">
+  <advance width="1682"/>
+  <unicode hex="2155"/>
+  <outline>
+    <component base="one.dnom" yOffset="693"/>
+    <component base="fraction" xOffset="563"/>
+    <component base="five.dnom" xOffset="944"/>
+  </outline>
+</glyph>

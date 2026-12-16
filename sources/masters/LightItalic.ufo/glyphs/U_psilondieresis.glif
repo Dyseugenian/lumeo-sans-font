@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Upsilondieresis" format="2">
+  <advance width="1364"/>
+  <unicode hex="03AB"/>
+  <outline>
+    <contour>
+      <point x="518" y="0" type="line"/>
+      <point x="625" y="597" type="line"/>
+      <point x="211" y="1386" type="line"/>
+      <point x="365" y="1386" type="line"/>
+      <point x="601" y="933" type="line"/>
+      <point x="637" y="863"/>
+      <point x="696" y="732"/>
+      <point x="723" y="643" type="qcurve"/>
+      <point x="666" y="643" type="line"/>
+      <point x="725" y="734"/>
+      <point x="831" y="866"/>
+      <point x="889" y="933" type="qcurve"/>
+      <point x="1286" y="1386" type="line"/>
+      <point x="1461" y="1386" type="line"/>
+      <point x="767" y="597" type="line"/>
+      <point x="660" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="1078" y="1578" type="qcurve"/>
+      <point x="1039" y="1578"/>
+      <point x="992" y="1630"/>
+      <point x="999" y="1667" type="qcurve"/>
+      <point x="1005" y="1703"/>
+      <point x="1071" y="1754"/>
+      <point x="1110" y="1754" type="qcurve"/>
+      <point x="1149" y="1754"/>
+      <point x="1194" y="1703"/>
+      <point x="1188" y="1667" type="qcurve"/>
+      <point x="1182" y="1630"/>
+      <point x="1117" y="1578"/>
+    </contour>
+    <contour>
+      <point x="662" y="1578" type="qcurve"/>
+      <point x="623" y="1578"/>
+      <point x="577" y="1630"/>
+      <point x="583" y="1667" type="qcurve"/>
+      <point x="590" y="1703"/>
+      <point x="655" y="1754"/>
+      <point x="695" y="1754" type="qcurve"/>
+      <point x="734" y="1754"/>
+      <point x="779" y="1703"/>
+      <point x="773" y="1667" type="qcurve"/>
+      <point x="766" y="1630"/>
+      <point x="702" y="1578"/>
+    </contour>
+  </outline>
+</glyph>

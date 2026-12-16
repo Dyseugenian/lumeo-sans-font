@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Rho" format="2">
+  <advance width="1263"/>
+  <unicode hex="03A1"/>
+  <outline>
+    <contour>
+      <point x="122" y="0" type="line"/>
+      <point x="369" y="1386" type="line"/>
+      <point x="831" y="1386" type="line"/>
+      <point x="972" y="1386"/>
+      <point x="1155" y="1278"/>
+      <point x="1231" y="1089"/>
+      <point x="1209" y="969" type="qcurve"/>
+      <point x="1188" y="849"/>
+      <point x="1046" y="660"/>
+      <point x="824" y="551"/>
+      <point x="683" y="551" type="qcurve"/>
+      <point x="286" y="551" type="line"/>
+      <point x="300" y="631" type="line"/>
+      <point x="693" y="631" type="line"/>
+      <point x="808" y="631"/>
+      <point x="985" y="719"/>
+      <point x="1099" y="871"/>
+      <point x="1116" y="969" type="qcurve"/>
+      <point x="1133" y="1067"/>
+      <point x="1074" y="1218"/>
+      <point x="927" y="1306"/>
+      <point x="813" y="1306" type="qcurve"/>
+      <point x="448" y="1306" type="line"/>
+      <point x="216" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Dbar1" format="2">
+  <advance width="1475"/>
+  <unicode hex="0189"/>
+  <outline>
+    <contour>
+      <point x="557" y="0" type="qcurve"/>
+      <point x="182" y="0" type="line"/>
+      <point x="196" y="81" type="line"/>
+      <point x="551" y="81" type="line"/>
+      <point x="750" y="81"/>
+      <point x="1051" y="228"/>
+      <point x="1242" y="505"/>
+      <point x="1276" y="697" type="qcurve"/>
+      <point x="1310" y="888"/>
+      <point x="1227" y="1160"/>
+      <point x="997" y="1305"/>
+      <point x="811" y="1305" type="qcurve"/>
+      <point x="411" y="1305" type="line"/>
+      <point x="426" y="1386" type="line"/>
+      <point x="816" y="1386" type="line"/>
+      <point x="1026" y="1386"/>
+      <point x="1299" y="1220"/>
+      <point x="1407" y="912"/>
+      <point x="1368" y="697" type="qcurve"/>
+      <point x="1329" y="476"/>
+      <point x="1114" y="165"/>
+      <point x="778" y="0"/>
+    </contour>
+    <contour>
+      <point x="472" y="1386" type="line"/>
+      <point x="225" y="0" type="line"/>
+      <point x="131" y="0" type="line"/>
+      <point x="378" y="1386" type="line"/>
+    </contour>
+    <contour>
+      <point x="59" y="655" type="line"/>
+      <point x="72" y="731" type="line"/>
+      <point x="726" y="731" type="line"/>
+      <point x="713" y="655" type="line"/>
+    </contour>
+  </outline>
+</glyph>

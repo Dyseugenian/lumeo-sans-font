@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="jcircumflex" format="2">
+  <advance width="580"/>
+  <unicode hex="0135"/>
+  <outline>
+    <contour>
+      <point x="207" y="1084" type="line"/>
+      <point x="556" y="1084" type="line"/>
+      <point x="363" y="-47" type="line"/>
+      <point x="341" y="-179"/>
+      <point x="203" y="-337"/>
+      <point x="-12" y="-405"/>
+      <point x="-150" y="-405" type="qcurve"/>
+      <point x="-221" y="-405" type="line"/>
+      <point x="-177" y="-148" type="line"/>
+      <point x="-135" y="-148" type="line"/>
+      <point x="-61" y="-148"/>
+      <point x="6" y="-96"/>
+      <point x="16" y="-41" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="263" y="1224" type="line"/>
+      <point x="-31" y="1224" type="line"/>
+      <point x="-30" y="1231" type="line"/>
+      <point x="331" y="1529" type="line"/>
+      <point x="585" y="1529" type="line"/>
+      <point x="844" y="1231" type="line"/>
+      <point x="843" y="1224" type="line"/>
+      <point x="548" y="1224" type="line"/>
+      <point x="434" y="1387" type="line"/>
+    </contour>
+  </outline>
+</glyph>

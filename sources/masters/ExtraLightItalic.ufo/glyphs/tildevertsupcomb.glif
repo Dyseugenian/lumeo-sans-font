@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tildevertsupcomb" format="2">
+  <unicode hex="EEDD"/>
+  <outline>
+    <contour>
+      <point x="-547" y="1138" type="qcurve"/>
+      <point x="-533" y="1211" type="line"/>
+      <point x="-502" y="1215"/>
+      <point x="-445" y="1257"/>
+      <point x="-440" y="1288" type="qcurve"/>
+      <point x="-435" y="1318"/>
+      <point x="-468" y="1377"/>
+      <point x="-497" y="1444"/>
+      <point x="-490" y="1486" type="qcurve"/>
+      <point x="-484" y="1526"/>
+      <point x="-431" y="1585"/>
+      <point x="-353" y="1622"/>
+      <point x="-307" y="1626" type="qcurve"/>
+      <point x="-321" y="1555" type="line"/>
+      <point x="-349" y="1550"/>
+      <point x="-404" y="1512"/>
+      <point x="-409" y="1482" type="qcurve"/>
+      <point x="-414" y="1453"/>
+      <point x="-384" y="1391"/>
+      <point x="-355" y="1321"/>
+      <point x="-363" y="1279" type="qcurve"/>
+      <point x="-373" y="1221"/>
+      <point x="-474" y="1146"/>
+    </contour>
+  </outline>
+</glyph>

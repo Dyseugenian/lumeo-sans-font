@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Nhook" format="2">
+  <advance width="1555"/>
+  <unicode hex="019D"/>
+  <outline>
+    <contour>
+      <point x="-171" y="-389" type="qcurve"/>
+      <point x="-152" y="-276" type="line"/>
+      <point x="-135" y="-278"/>
+      <point x="-101" y="-279"/>
+      <point x="-89" y="-279" type="qcurve"/>
+      <point x="-8" y="-279"/>
+      <point x="65" y="-226"/>
+      <point x="74" y="-169" type="qcurve"/>
+      <point x="125" y="119" type="line"/>
+      <point x="267" y="119" type="line"/>
+      <point x="215" y="-174" type="line"/>
+      <point x="195" y="-284"/>
+      <point x="45" y="-394"/>
+      <point x="-79" y="-394" type="qcurve"/>
+      <point x="-106" y="-394"/>
+      <point x="-156" y="-392"/>
+    </contour>
+    <contour>
+      <point x="104" y="0" type="line"/>
+      <point x="351" y="1386" type="line"/>
+      <point x="511" y="1386" type="line"/>
+      <point x="1021" y="445" type="line"/>
+      <point x="1040" y="409"/>
+      <point x="1092" y="307"/>
+      <point x="1148" y="181"/>
+      <point x="1175" y="111" type="qcurve"/>
+      <point x="1157" y="111" type="line"/>
+      <point x="1163" y="180"/>
+      <point x="1180" y="309"/>
+      <point x="1199" y="422"/>
+      <point x="1207" y="469" type="qcurve"/>
+      <point x="1370" y="1386" type="line"/>
+      <point x="1512" y="1386" type="line"/>
+      <point x="1265" y="0" type="line"/>
+      <point x="1105" y="0" type="line"/>
+      <point x="627" y="876" type="line"/>
+      <point x="601" y="925"/>
+      <point x="546" y="1034"/>
+      <point x="482" y="1174"/>
+      <point x="437" y="1270" type="qcurve"/>
+      <point x="460" y="1270" type="line"/>
+      <point x="447" y="1179"/>
+      <point x="427" y="1032"/>
+      <point x="410" y="918"/>
+      <point x="403" y="877" type="qcurve"/>
+      <point x="247" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

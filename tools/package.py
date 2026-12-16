@@ -7,27 +7,58 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from fontTools.ttLib import TTFont
 
+from build import VARIABLE
+from masters import STYLES
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/release"
 
 
+def collect(version):
+    """Return the desktop and web files after checking that the family is complete."""
+    names = {"static": [f"LumeoSans-{style}" for style in STYLES],
+             "variable": [f"LumeoSansVariable-{base}" for base in VARIABLE]}
+    result = []
+    for folder, suffix in (("fonts", ".ttf"), ("web", ".woff2")):
+        files = []
+        for kind, expected in names.items():
+            found = {p.stem: p for p in (ROOT / folder / kind).glob("*" + suffix)}
+            if set(found) != set(expected):
+                raise ValueError(f"{folder}/{kind} differs from the required set: "
+                                 f"{sorted(set(found) ^ set(expected))}")
+            files += [found[name] for name in expected]
+        for path in files:
+            with TTFont(path) as face:
+                if face["name"].getDebugName(5) != "Version " + version:
+                    raise ValueError(f"Version mismatch in {path.name}")
+                if face["name"].getDebugName(6) != path.stem:
+                    raise ValueError(f"Name mismatch in {path.name}")
+                italic = path.stem.endswith("Italic")
+                if bool(face["OS/2"].fsSelection & 1) != italic:
+                    raise ValueError(f"Wrong slope in {path.name}")
+                if path.parent.name == "variable":
+                    axes = [(a.axisTag, a.minValue, a.maxValue) for a in face["fvar"].axes]
+                    if axes != [("wght", 100, 900)]:
+                        raise ValueError(f"Wrong axis range in {path.name}: {axes}")
+                elif face["OS/2"].usWeightClass != STYLES[path.stem.split("-")[1]]:
+                    raise ValueError(f"Wrong weight in {path.name}")
+        if len(files) != 20:
+            raise ValueError(f"Expected 20 fonts in {folder}, found {len(files)}")
+        result.append(files)
+    return result
+
+
 def package(tag):
     if not re.fullmatch(r"v[0-9]+\.[0-9]{3}", tag):
-        raise ValueError("Expected a tag such as v1.016")
+        raise ValueError("Expected a tag such as v1.018")
     version = tag[1:]
-    desktop = sorted((ROOT / "fonts/static").glob("*.ttf"))
-    web = sorted((ROOT / "web/static").glob("*.woff2"))
-    if not desktop or [f.stem for f in desktop] != [f.stem for f in web]:
-        raise ValueError("Desktop and web styles must match")
-    for path in desktop + web:
-        with TTFont(path) as face:
-            if face["name"].getDebugName(5) != "Version " + version:
-                raise ValueError(f"Version mismatch in {path.name}")
-    css = ROOT / "web/static/static.css"
-    for path in web:
-        if path.name not in css.read_text(encoding="utf8"):
-            raise ValueError(f"Missing CSS rule for {path.name}")
-    web.append(css)
+    desktop, web = collect(version)
+    for kind in ("static", "variable"):
+        css = ROOT / f"web/{kind}/{kind}.css"
+        for path in web:
+            if path.parent == css.parent and path.name not in css.read_text(encoding="utf8"):
+                raise ValueError(f"Missing CSS rule for {path.name}")
+    web += [ROOT / "web/static/static.css", ROOT / "web/variable/variable.css"]
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf8")
     match = re.search(r"^## " + re.escape(version) + r"\s*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
     if not match or not match[1].strip():
@@ -37,8 +68,8 @@ def package(tag):
 
 | Download | Contents |
 | --- | --- |
-| [Desktop](LumeoSans-Desktop.zip) | TrueType fonts for local installation |
-| [Web](LumeoSans-Web.zip) | Self-hosted WOFF2 fonts and CSS |
+| [Desktop](LumeoSans-Desktop.zip) | 20 TrueType fonts for local installation: 18 static styles and 2 variable fonts |
+| [Web](LumeoSans-Web.zip) | The same 20 fonts as self-hosted WOFF2 with CSS |
 | [Complete](LumeoSans-Complete.zip) | Both packages and an offline specimen |
 
 ## What's new
@@ -47,7 +78,7 @@ def package(tag):
 
 ## Getting started
 
-For desktop use, install the TTF files and select **Lumeo Sans**. To preview the family without installing it, extract the Complete archive and open `examples/index.html`.
+For desktop use, install the TTF files in `fonts/static` and select **Lumeo Sans**. The variable fonts install as **Lumeo Sans Variable**. To preview the family without installing it, extract the Complete archive and open `examples/index.html`.
 
 Each archive includes the SIL Open Font License. Verify downloads with `SHA256SUMS.txt`.
 """
@@ -67,6 +98,9 @@ Each archive includes the SIL Open Font License. Verify downloads with `SHA256SU
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
         with ZipFile(dest) as archive:
+            fonts = [n for n in archive.namelist() if n.endswith((".ttf", ".woff2"))]
+            if len(fonts) != (40 if kind == "Complete" else 20):
+                raise ValueError(f"{dest.name} has {len(fonts)} fonts")
             if archive.testzip() or {n: archive.read(n) for n in archive.namelist()} != members:
                 raise ValueError(f"Invalid archive {dest.name}")
         sums.append(f"{sha256(dest.read_bytes()).hexdigest()}  {dest.name}")

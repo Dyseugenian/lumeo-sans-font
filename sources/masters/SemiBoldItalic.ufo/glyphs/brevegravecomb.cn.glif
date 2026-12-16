@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="brevegravecomb.cn" format="2">
+  <advance width="844"/>
+  <outline>
+    <contour>
+      <point x="534" y="1235" type="qcurve"/>
+      <point x="442" y="1235"/>
+      <point x="307" y="1315"/>
+      <point x="243" y="1452"/>
+      <point x="257" y="1536" type="qcurve"/>
+      <point x="419" y="1536" type="line"/>
+      <point x="408" y="1471"/>
+      <point x="488" y="1387"/>
+      <point x="559" y="1387" type="qcurve"/>
+      <point x="607" y="1387"/>
+      <point x="688" y="1425"/>
+      <point x="743" y="1493"/>
+      <point x="750" y="1536" type="qcurve"/>
+      <point x="911" y="1536" type="line"/>
+      <point x="897" y="1452"/>
+      <point x="788" y="1315"/>
+      <point x="627" y="1235"/>
+    </contour>
+    <contour>
+      <point x="682" y="1622" type="line"/>
+      <point x="514" y="1622" type="line"/>
+      <point x="373" y="1891" type="line"/>
+      <point x="599" y="1891" type="line"/>
+    </contour>
+  </outline>
+</glyph>

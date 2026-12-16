@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tackrightsubcomb" format="2">
+  <unicode hex="EEDB"/>
+  <outline>
+    <contour>
+      <point x="-901" y="-386" type="line"/>
+      <point x="-848" y="-65" type="line"/>
+      <point x="-767" y="-65" type="line"/>
+      <point x="-820" y="-386" type="line"/>
+    </contour>
+    <contour>
+      <point x="-878" y="-263" type="line"/>
+      <point x="-864" y="-186" type="line"/>
+      <point x="-540" y="-186" type="line"/>
+      <point x="-553" y="-263" type="line"/>
+    </contour>
+  </outline>
+</glyph>

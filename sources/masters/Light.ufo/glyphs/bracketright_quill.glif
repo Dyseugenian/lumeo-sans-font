@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bracketright_quill" format="2">
+  <advance width="713"/>
+  <unicode hex="2046"/>
+  <outline>
+    <contour>
+      <point x="414" y="709" type="line"/>
+      <point x="414" y="593" type="line"/>
+      <point x="137" y="593" type="line"/>
+      <point x="137" y="709" type="line"/>
+    </contour>
+    <contour>
+      <point x="135" y="-279" type="line"/>
+      <point x="135" y="-162" type="line"/>
+      <point x="347" y="-162" type="line"/>
+      <point x="347" y="1463" type="line"/>
+      <point x="135" y="1463" type="line"/>
+      <point x="135" y="1581" type="line"/>
+      <point x="477" y="1581" type="line"/>
+      <point x="477" y="-279" type="line"/>
+    </contour>
+  </outline>
+</glyph>

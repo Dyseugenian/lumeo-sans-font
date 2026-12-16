@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="crossbar_short.uc" format="2">
+  <advance width="930"/>
+  <outline>
+    <contour>
+      <point x="62" y="632" type="line"/>
+      <point x="99" y="858" type="line"/>
+      <point x="929" y="858" type="line"/>
+      <point x="892" y="632" type="line"/>
+    </contour>
+  </outline>
+</glyph>

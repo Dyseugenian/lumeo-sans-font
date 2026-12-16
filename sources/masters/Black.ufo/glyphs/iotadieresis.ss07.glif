@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="iotadieresis.ss07" format="2">
+  <advance width="691"/>
+  <unicode hex="E2A1"/>
+  <outline>
+    <contour>
+      <point x="504" y="-6" type="qcurve"/>
+      <point x="294" y="-6"/>
+      <point x="102" y="148"/>
+      <point x="102" y="316" type="qcurve"/>
+      <point x="102" y="1084" type="line"/>
+      <point x="504" y="1084" type="line"/>
+      <point x="504" y="353" type="line"/>
+      <point x="504" y="320"/>
+      <point x="542" y="285"/>
+      <point x="578" y="285" type="qcurve"/>
+      <point x="598" y="285"/>
+      <point x="621" y="288"/>
+      <point x="628" y="291" type="qcurve"/>
+      <point x="686" y="23" type="line"/>
+      <point x="662" y="15"/>
+      <point x="569" y="-6"/>
+    </contour>
+    <contour>
+      <point x="-89" y="1218" type="line"/>
+      <point x="-89" y="1538" type="line"/>
+      <point x="233" y="1538" type="line"/>
+      <point x="233" y="1218" type="line"/>
+    </contour>
+    <contour>
+      <point x="373" y="1218" type="line"/>
+      <point x="373" y="1538" type="line"/>
+      <point x="695" y="1538" type="line"/>
+      <point x="695" y="1218" type="line"/>
+    </contour>
+  </outline>
+</glyph>

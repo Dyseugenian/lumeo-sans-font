@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="carondot.lc" format="2">
+  <advance width="760"/>
+  <unicode hex="EECC"/>
+  <outline>
+    <contour>
+      <point x="188" y="1549" type="line"/>
+      <point x="382" y="1342" type="line"/>
+      <point x="574" y="1549" type="line"/>
+      <point x="671" y="1549" type="line"/>
+      <point x="671" y="1542" type="line"/>
+      <point x="414" y="1271" type="line"/>
+      <point x="349" y="1271" type="line"/>
+      <point x="93" y="1542" type="line"/>
+      <point x="93" y="1549" type="line"/>
+    </contour>
+    <contour>
+      <point x="381" y="1622" type="qcurve"/>
+      <point x="351" y="1622"/>
+      <point x="308" y="1664"/>
+      <point x="308" y="1693" type="qcurve"/>
+      <point x="308" y="1723"/>
+      <point x="351" y="1764"/>
+      <point x="381" y="1764" type="qcurve"/>
+      <point x="412" y="1764"/>
+      <point x="454" y="1723"/>
+      <point x="454" y="1693" type="qcurve"/>
+      <point x="454" y="1664"/>
+      <point x="412" y="1622"/>
+    </contour>
+  </outline>
+</glyph>

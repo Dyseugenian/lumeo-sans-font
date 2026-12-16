@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="nine.ss01" format="2">
+  <advance width="1154"/>
+  <unicode hex="E070"/>
+  <outline>
+    <contour>
+      <point x="734" y="1404" type="qcurve"/>
+      <point x="853" y="1404"/>
+      <point x="1028" y="1288"/>
+      <point x="1109" y="1091"/>
+      <point x="1087" y="971" type="qcurve"/>
+      <point x="1078" y="919"/>
+      <point x="1036" y="822"/>
+      <point x="976" y="735"/>
+      <point x="940" y="696" type="qcurve"/>
+      <point x="300" y="0" type="line"/>
+      <point x="240" y="0" type="line"/>
+      <point x="825" y="634" type="line"/>
+      <point x="839" y="634" type="line"/>
+      <point x="822" y="614"/>
+      <point x="749" y="570"/>
+      <point x="645" y="539"/>
+      <point x="580" y="539" type="qcurve"/>
+      <point x="461" y="539"/>
+      <point x="287" y="656"/>
+      <point x="206" y="852"/>
+      <point x="227" y="971" type="qcurve"/>
+      <point x="249" y="1091"/>
+      <point x="399" y="1288"/>
+      <point x="615" y="1404"/>
+    </contour>
+    <contour>
+      <point x="735" y="1362" type="qcurve"/>
+      <point x="630" y="1362"/>
+      <point x="432" y="1256"/>
+      <point x="293" y="1079"/>
+      <point x="273" y="971" type="qcurve"/>
+      <point x="254" y="864"/>
+      <point x="323" y="687"/>
+      <point x="475" y="582"/>
+      <point x="580" y="582" type="qcurve"/>
+      <point x="686" y="582"/>
+      <point x="883" y="687"/>
+      <point x="1022" y="864"/>
+      <point x="1041" y="971" type="qcurve"/>
+      <point x="1061" y="1079"/>
+      <point x="993" y="1256"/>
+      <point x="841" y="1362"/>
+    </contour>
+  </outline>
+</glyph>

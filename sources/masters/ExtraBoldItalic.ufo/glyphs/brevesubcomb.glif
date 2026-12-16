@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="brevesubcomb" format="2">
+  <advance width="23"/>
+  <unicode hex="EEAD"/>
+  <outline>
+    <component base="uni0306" xOffset="-1395" yOffset="-1721"/>
+  </outline>
+</glyph>

@@ -11,4 +11,4 @@ OFL.txt -text
 *.glif text eol=lf
 *.plist text eol=lf
 *.designspace text eol=lf
-sources/hinting/*.json text eol=lf
+*.json text eol=lf

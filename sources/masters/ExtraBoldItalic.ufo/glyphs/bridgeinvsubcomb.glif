@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bridgeinvsubcomb" format="2">
+  <advance width="20"/>
+  <unicode hex="EEAE"/>
+  <outline>
+    <component base="uni02FD" xOffset="-1129" yOffset="-31"/>
+  </outline>
+</glyph>

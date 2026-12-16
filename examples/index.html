@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LUMEO Sans Font · Type specimen</title>
 <link rel="stylesheet" href="../web/static/static.css">
+<link rel="stylesheet" href="../web/variable/variable.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#efefe9;color:#172e29;font:400 16px/1.5 'Lumeo Sans',sans-serif}
@@ -21,7 +22,7 @@ section{padding:24px;border-radius:14px;background:white;margin:12px 0}
 fieldset{padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;border:none;margin:0}
 label{font-size:15px;display:flex;gap:8px;align-items:center}
 input{accent-color:#2e7158}output{font-variant-numeric:tabular-nums;min-width:42px}
-#sample{white-space:pre-wrap;overflow-wrap:anywhere;font-synthesis:none;line-height:1.55;margin:0;min-height:150px}
+#sample{font-family:'Lumeo Sans Variable',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-synthesis:none;line-height:1.55;margin:0;min-height:150px}
 .dark{background:#16232e;color:#f7f8fc}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}
 .grid section{margin:0;overflow-wrap:anywhere}
@@ -34,11 +35,11 @@ a{color:inherit}footer{margin:30px 0 8px}
 <h1>LUMEO <i>Sans</i></h1>
 <p>Daylight &nbsp;·&nbsp; <span lang="ru">Дневной свет</span></p>
 <hr>
-<div class="row"><span>Regular &nbsp; <b>Bold</b> &nbsp; <i>Italic</i></span><span>400 — 700 &nbsp; / &nbsp; Aa Бб 0123</span></div>
+<div class="row"><span>Regular &nbsp; <b>Bold</b> &nbsp; <i>Italic</i></span><span>100 — 900 &nbsp; / &nbsp; Aa Бб 0123</span></div>
 </header>
 <h2>Try Lumeo Sans</h2>
 <fieldset>
-<label>Weight <input id="weight" type="range" min="400" max="700" step="100" value="400"><output id="weightValue"></output></label>
+<label>Weight <input id="weight" type="range" min="100" max="900" value="400"><output id="weightValue"></output></label>
 <label>Size <input id="size" type="range" min="10" max="56" value="18"><output id="sizeValue"></output></label>
 <label><input id="italic" type="checkbox">Italic</label>
 <label><input id="dark" type="checkbox">Dark</label>
@@ -60,17 +61,17 @@ I l 1 | 3 З з · Ёё Йй ыв · № 0148 · 24 × 36 мм</section>
 const el = id => document.getElementById(id)
 function update() {
   const sample = el('sample')
-  const italic = el('italic').checked
-  el('weight').disabled = italic
-  sample.style.fontWeight = el('weightValue').value = italic ? '400' : el('weight').value
+  sample.style.fontWeight = el('weightValue').value = el('weight').value
   sample.style.fontSize = el('sizeValue').value = el('size').value + 'px'
   sample.style.fontStyle = el('italic').checked ? 'italic' : 'normal'
   sample.classList.toggle('dark', el('dark').checked)
 }
-for (let w = 400; w <= 700; w += 100) {
+for (let w = 100; w <= 900; w += 100) {
   const row = document.createElement('div')
+  const slanted = document.createElement('i')
   row.style.fontWeight = w
-  row.textContent = w + '   Daylight · Дневной свет'
+  slanted.textContent = 'Дневной свет'
+  row.append(w + '   Daylight · ', slanted)
   el('list').append(row)
 }
 document.querySelector('fieldset').addEventListener('input', update)

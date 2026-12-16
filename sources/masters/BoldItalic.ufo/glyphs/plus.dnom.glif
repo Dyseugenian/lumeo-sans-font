@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="plus.dnom" format="2">
+  <advance width="806"/>
+  <unicode hex="E0C8"/>
+  <outline>
+    <contour>
+      <point x="249" y="120" type="line"/>
+      <point x="345" y="699" type="line"/>
+      <point x="507" y="699" type="line"/>
+      <point x="411" y="120" type="line"/>
+    </contour>
+    <contour>
+      <point x="76" y="333" type="line"/>
+      <point x="102" y="487" type="line"/>
+      <point x="680" y="487" type="line"/>
+      <point x="654" y="333" type="line"/>
+    </contour>
+  </outline>
+</glyph>

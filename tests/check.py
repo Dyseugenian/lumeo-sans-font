@@ -7,7 +7,8 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build import STYLES, VERSION, hint_m
+from build import STYLES, VARIABLE, VERSION, hint_m
+from masters import WEIGHTS
 
 desktop = ROOT / "fonts/static"
 web = ROOT / "web/static"
@@ -27,7 +28,18 @@ for style, weight in STYLES.items():
         assert names.getDebugName(5) == f"Version {VERSION}", name
         assert names.getDebugName(6) == name, name
         assert font["OS/2"].usWeightClass == weight, name
-        assert bool(font["OS/2"].fsSelection & 1) == (style == "Italic"), name
+        # Style linking covers Regular, Italic, Bold and Bold Italic. Other
+        # weights get their own legacy family name.
+        italic, bold = style.endswith("Italic"), weight == 700
+        selection, mac = font["OS/2"].fsSelection, font["head"].macStyle
+        assert (bool(selection & 1), bool(selection & 32)) == (italic, bold), name
+        assert (bool(mac & 2), bool(mac & 1)) == (italic, bold), name
+        assert bool(selection & 64) == (not italic and not bold), name
+        assert bool(font["post"].italicAngle) == italic, name
+        linked = weight in (400, 700)
+        label = style.removesuffix("Italic") or "Regular"
+        assert names.getDebugName(1) == "Lumeo Sans" + ("" if linked else " " + label), name
+        assert names.getDebugName(2) == " ".join(["Bold"] * bold + ["Italic"] * italic or ["Regular"]), name
         assert required <= font.getBestCmap().keys(), name
     assert ttf.getBestCmap() == woff.getBestCmap()
     assert ttf["hmtx"].metrics == woff["hmtx"].metrics
@@ -42,8 +54,47 @@ for style, weight in STYLES.items():
         assert ttf["glyf"][glyph].program.getBytecode() == woff["glyf"][glyph].program.getBytecode()
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
 
+assert len(expected) == 18
+desktop, web = ROOT / "fonts/variable", ROOT / "web/variable"
+expected = {f"LumeoSansVariable-{base}" for base in VARIABLE}
+css = (web / "variable.css").read_text()
+assert {p.stem for p in desktop.glob("*.ttf")} == {p.stem for p in web.glob("*.woff2")} == expected
+assert set(re.findall(r"url\('./(.*?)\.woff2'\)", css)) == expected
+assert css.count("font-weight: 100 900;") == 2
+for base in VARIABLE:
+    name = "LumeoSansVariable-" + base
+    italic = base == "Italic"
+    ttf = TTFont(desktop / (name + ".ttf"))
+    woff = TTFont(web / (name + ".woff2"))
+    static = TTFont(ROOT / f"fonts/static/LumeoSans-{base}.ttf")
+    assert ttf.reader.keys() == woff.reader.keys(), name
+    for font in (ttf, woff):
+        names = font["name"]
+        assert names.getDebugName(16) == "Lumeo Sans Variable", name
+        assert names.getDebugName(5) == f"Version {VERSION}", name
+        assert names.getDebugName(6) == name, name
+        axis, = font["fvar"].axes
+        assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 100, 400, 900), name
+        instances = {i.coordinates["wght"]: names.getDebugName(i.subfamilyNameID) for i in font["fvar"].instances}
+        assert instances == {w: " ".join([n] * (n != "Regular" or not italic) + ["Italic"] * italic)
+                             for n, w in WEIGHTS.items()}, name
+        assert bool(font["OS/2"].fsSelection & 1) == bool(font["post"].italicAngle) == italic, name
+        assert font.getBestCmap() == static.getBestCmap(), name
+        assert font.getGlyphOrder() == static.getGlyphOrder(), name
+        assert font["hmtx"].metrics == static["hmtx"].metrics, name
+    for tag in ("prep", "fpgm", "cvt ", "cvar", "GPOS", "GSUB", "HVAR", "MVAR", "STAT"):
+        assert ttf.getTableData(tag) == woff.getTableData(tag), (name, tag)
+    for glyph in ttf.getGlyphOrder():
+        a, b = (f["glyf"][glyph] for f in (ttf, woff))
+        assert a.getCoordinates(ttf["glyf"]) == b.getCoordinates(woff["glyf"]), (name, glyph)
+        assert a.getCoordinates(ttf["glyf"]) == static["glyf"][glyph].getCoordinates(static["glyf"]), (name, glyph)
+        assert getattr(a, "program", None) == getattr(b, "program", None), (name, glyph)
+        assert ttf["gvar"].variations[glyph] == woff["gvar"].variations[glyph], (name, glyph)
+    print(name, "wght 100-900 OK")
+
 if sys.platform == "win32":
     import subprocess
-    subprocess.run([sys.executable, str(ROOT / "tests/grid.py")], check=True)
+    for test in ("grid.py", "instances.py"):
+        subprocess.run([sys.executable, str(ROOT / "tests" / test)], check=True)
 else:
     print("SKIP: DirectWrite grid tests require Windows")

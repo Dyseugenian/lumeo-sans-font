@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="asterisk" format="2">
+  <advance width="1025"/>
+  <unicode hex="002A"/>
+  <outline>
+    <contour>
+      <point x="457" y="652" type="line"/>
+      <point x="465" y="989" type="line"/>
+      <point x="177" y="812" type="line"/>
+      <point x="121" y="910" type="line"/>
+      <point x="419" y="1070" type="line"/>
+      <point x="121" y="1231" type="line"/>
+      <point x="177" y="1329" type="line"/>
+      <point x="465" y="1153" type="line"/>
+      <point x="457" y="1490" type="line"/>
+      <point x="569" y="1490" type="line"/>
+      <point x="561" y="1153" type="line"/>
+      <point x="848" y="1329" type="line"/>
+      <point x="904" y="1231" type="line"/>
+      <point x="606" y="1070" type="line"/>
+      <point x="904" y="910" type="line"/>
+      <point x="848" y="812" type="line"/>
+      <point x="561" y="989" type="line"/>
+      <point x="569" y="652" type="line"/>
+    </contour>
+  </outline>
+</glyph>

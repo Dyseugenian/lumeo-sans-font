@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dieresis.three" format="2">
+  <advance width="1753"/>
+  <unicode hex="EE72"/>
+  <outline>
+    <contour>
+      <point x="1329" y="1260" type="qcurve"/>
+      <point x="1261" y="1260"/>
+      <point x="1166" y="1352"/>
+      <point x="1166" y="1417" type="qcurve"/>
+      <point x="1166" y="1482"/>
+      <point x="1261" y="1574"/>
+      <point x="1329" y="1574" type="qcurve"/>
+      <point x="1396" y="1574"/>
+      <point x="1491" y="1482"/>
+      <point x="1491" y="1417" type="qcurve"/>
+      <point x="1491" y="1352"/>
+      <point x="1396" y="1260"/>
+    </contour>
+    <contour>
+      <point x="425" y="1260" type="qcurve"/>
+      <point x="357" y="1260"/>
+      <point x="262" y="1352"/>
+      <point x="262" y="1417" type="qcurve"/>
+      <point x="262" y="1482"/>
+      <point x="357" y="1574"/>
+      <point x="425" y="1574" type="qcurve"/>
+      <point x="492" y="1574"/>
+      <point x="587" y="1482"/>
+      <point x="587" y="1417" type="qcurve"/>
+      <point x="587" y="1352"/>
+      <point x="492" y="1260"/>
+    </contour>
+    <contour>
+      <point x="877" y="1260" type="qcurve"/>
+      <point x="809" y="1260"/>
+      <point x="714" y="1352"/>
+      <point x="714" y="1417" type="qcurve"/>
+      <point x="714" y="1482"/>
+      <point x="809" y="1574"/>
+      <point x="877" y="1574" type="qcurve"/>
+      <point x="944" y="1574"/>
+      <point x="1039" y="1482"/>
+      <point x="1039" y="1417" type="qcurve"/>
+      <point x="1039" y="1352"/>
+      <point x="944" y="1260"/>
+    </contour>
+  </outline>
+</glyph>

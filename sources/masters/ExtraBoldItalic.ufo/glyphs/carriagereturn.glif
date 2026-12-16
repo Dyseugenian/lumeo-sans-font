@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="carriagereturn" format="2">
+  <advance width="2091"/>
+  <unicode hex="21B5"/>
+  <outline>
+    <contour>
+      <point x="654" y="141" type="line"/>
+      <point x="217" y="652" type="line"/>
+      <point x="823" y="1163" type="line"/>
+    </contour>
+    <contour>
+      <point x="546" y="517" type="line"/>
+      <point x="591" y="785" type="line"/>
+      <point x="1922" y="785" type="line"/>
+      <point x="1876" y="517" type="line"/>
+    </contour>
+    <contour>
+      <point x="1616" y="517" type="line"/>
+      <point x="1777" y="1490" type="line"/>
+      <point x="2042" y="1490" type="line"/>
+      <point x="1881" y="517" type="line"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="vturn" format="2">
+  <advance width="1228"/>
+  <unicode hex="028C"/>
+  <outline>
+    <contour>
+      <point x="878" y="1084" type="line"/>
+      <point x="1104" y="0" type="line"/>
+      <point x="798" y="0" type="line"/>
+      <point x="706" y="563" type="line"/>
+      <point x="690" y="668"/>
+      <point x="675" y="884"/>
+      <point x="668" y="999" type="qcurve"/>
+      <point x="732" y="999" type="line"/>
+      <point x="687" y="884"/>
+      <point x="600" y="669"/>
+      <point x="547" y="563" type="qcurve"/>
+      <point x="266" y="0" type="line"/>
+      <point x="-62" y="0" type="line"/>
+      <point x="536" y="1084" type="line"/>
+    </contour>
+  </outline>
+</glyph>

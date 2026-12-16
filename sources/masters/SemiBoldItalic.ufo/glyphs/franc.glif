@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="franc" format="2">
+  <advance width="1250"/>
+  <unicode hex="20A3"/>
+  <outline>
+    <component base="F" xOffset="46"/>
+    <component base="_part.crossbar_compact" xOffset="-131" yOffset="-434"/>
+  </outline>
+</glyph>

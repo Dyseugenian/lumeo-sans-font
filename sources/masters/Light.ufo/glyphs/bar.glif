@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bar" format="2">
+  <advance width="640"/>
+  <unicode hex="007C"/>
+  <outline>
+    <contour>
+      <point x="380" y="1970" type="line"/>
+      <point x="380" y="-480" type="line"/>
+      <point x="260" y="-480" type="line"/>
+      <point x="260" y="1970" type="line"/>
+    </contour>
+  </outline>
+</glyph>

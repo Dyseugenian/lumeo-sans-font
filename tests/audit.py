@@ -5,6 +5,7 @@ import json
 import hashlib
 import ots
 from pathlib import Path
+import sys
 import unicodedata
 
 import freetype
@@ -12,7 +13,8 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLES = ("Regular", "Medium", "SemiBold", "Bold", "Italic")
+sys.path.insert(0, str(ROOT / "tools"))
+from masters import SLOPES, STYLES, slope
 LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 CYR = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 DIGITS = "0123456789"
@@ -75,8 +77,10 @@ def shape(font, text, features=None):
             for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
 
 
-def text_checks(path, baseline, errors):
+def text_checks(path, baseline, variable, weight, errors):
     font = hb.Font(hb.Face(path.read_bytes()))
+    instance = hb.Font(variable)
+    instance.set_variations({"wght": weight})
     old = hb.Font(hb.Face(baseline.read_bytes())) if baseline else None
     digest = hashlib.sha256()
     for text in WORDS + PAIRS:
@@ -84,6 +88,8 @@ def text_checks(path, baseline, errors):
         digest.update(repr(run).encode("ascii"))
         if any(not glyph[0] for glyph in run) or sum(p[1] for p in run) <= 0:
             errors.append(f"{path.stem} invalid shaping {text}")
+        if run != shape(instance, text):
+            errors.append(f"{path.stem} shapes differently from the variable font {text}")
         if old and run != shape(old, text):
             errors.append(f"{path.stem} changed shaping {text}")
     if len({p[1] for p in shape(font, DIGITS, {"tnum": True})}) != 1:
@@ -127,11 +133,18 @@ def audit(folder, baseline):
     weights = {}
     signatures = {}
     outlines = {}
-    for style in STYLES:
+    variable = {}
+    for base in SLOPES:
+        path = folder.with_name("variable") / f"LumeoSansVariable-{base}.ttf"
+        for file in (path, ROOT / "web/variable" / (path.stem + ".woff2")):
+            ots.sanitize(str(file), check=True, capture_output=True)
+        variable[base] = hb.Face(path.read_bytes())
+    for style, weight in STYLES.items():
         path = folder / f"LumeoSans-{style}.ttf"
         for file in (path, ROOT / "web/static" / (path.stem + ".woff2")):
             ots.sanitize(str(file), check=True, capture_output=True)
-        signatures[style] = text_checks(path, baseline / path.name if baseline else None, errors)
+        signatures[style] = text_checks(path, baseline / path.name if baseline and (baseline / path.name).exists() else None,
+                                        variable[slope(style)], weight, errors)
         face = freetype.Face(str(path))
         with TTFont(path) as font:
             os2 = font["OS/2"]
@@ -144,12 +157,11 @@ def audit(folder, baseline):
                 g = font["glyf"][name]
                 if getattr(g, "yMax", 0) > os2.usWinAscent or getattr(g, "yMin", 0) < -os2.usWinDescent:
                     errors.append(f"{style} {name} outside Windows bounds")
-                if style != "Italic":
-                    topology = (g.numberOfContours, tuple(getattr(g, "endPtsOfContours", ())),
-                                bytes(v & 1 for v in getattr(g, "flags", ())),
-                                tuple(c.glyphName for c in getattr(g, "components", ())))
-                    if outlines.setdefault(name, topology) != topology:
-                        errors.append(f"{style} incompatible topology {name}")
+                topology = (g.numberOfContours, tuple(getattr(g, "endPtsOfContours", ())),
+                            bytes(v & 1 for v in getattr(g, "flags", ())),
+                            tuple(c.glyphName for c in getattr(g, "components", ())))
+                if outlines.setdefault((slope(style), name), topology) != topology:
+                    errors.append(f"{style} incompatible topology {name}")
                 totals["glyphs"] += 1
         for size in range(9, 33):
             face.set_pixel_sizes(0, size)
@@ -164,24 +176,24 @@ def audit(folder, baseline):
                     continue
                 if not any(0 < v < 255 for v in raw):
                     review.append(f"no gray edge {style} {c} {size}")
-                if style != "Italic":
-                    key = size, c
-                    if weights.get(key, 0) > ink * 1.05:
-                        review.append(f"density decrease {style} {c} {size}")
-                    weights[key] = ink
+                key = slope(style), size, c
+                if weights.get(key, 0) > ink * 1.05:
+                    review.append(f"density decrease {style} {c} {size}")
+                weights[key] = ink
                 rows = [raw[i:i+bm.width] for i in range(0, len(raw), bm.pitch)]
                 if c in "ВвB8ыОоO0":
                     target = 2 if c in "ВвB8" else 1
-                    counts = [holes(rows, threshold) for threshold in (90, 128, 166)]
+                    # Thin strokes never reach full black, so scale to the darkest pixel.
+                    counts = [holes(rows, threshold * max(raw) / 255) for threshold in (90, 128, 166)]
                     if target not in counts:
                         review.append(f"counter {style} {c} {size} {counts}")
-                if c in "НHнПп" and style != "Italic":
+                if c in "НHнПп" and slope(style) == "Regular":
                     # Compare opposite stems on a horizontal scanline away from the bar.
                     scan = max(rows[:max(1, len(rows)//3)], key=sum) if c in "НHн" else rows[-2]
                     mid = len(scan)//2
                     if abs(sum(scan[:mid])-sum(scan[-mid:])) > 255:
                         review.append(f"stem imbalance {style} {c} {size}")
-                if c in "НHОO08" and style != "Italic":
+                if c in "НHОO08" and slope(style) == "Regular":
                     cx = sum((x+.5)*v for row in rows for x, v in enumerate(row)) / ink
                     shift = cx + face.glyph.bitmap_left - face.glyph.advance.x / 128
                     if abs(shift) > 1:

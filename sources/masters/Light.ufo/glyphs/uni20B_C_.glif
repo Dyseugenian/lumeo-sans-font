@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni20BC" format="2">
+  <advance width="1456"/>
+  <unicode hex="20BC"/>
+  <outline>
+    <contour>
+      <point x="1296" y="0" type="line"/>
+      <point x="1157" y="0" type="line"/>
+      <point x="1157" y="188" type="line"/>
+      <point x="1156" y="377"/>
+      <point x="1044" y="626"/>
+      <point x="851" y="749"/>
+      <point x="727" y="749" type="qcurve"/>
+      <point x="605" y="749"/>
+      <point x="410" y="624"/>
+      <point x="297" y="376"/>
+      <point x="297" y="188" type="qcurve"/>
+      <point x="297" y="0" type="line"/>
+      <point x="159" y="0" type="line"/>
+      <point x="159" y="189" type="line"/>
+      <point x="159" y="409"/>
+      <point x="304" y="719"/>
+      <point x="560" y="883"/>
+      <point x="727" y="883" type="qcurve"/>
+      <point x="898" y="883"/>
+      <point x="1153" y="719"/>
+      <point x="1296" y="409"/>
+      <point x="1296" y="189" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="799" y="1118" type="line"/>
+      <point x="799" y="0" type="line"/>
+      <point x="655" y="0" type="line"/>
+      <point x="655" y="1118" type="line"/>
+    </contour>
+  </outline>
+</glyph>

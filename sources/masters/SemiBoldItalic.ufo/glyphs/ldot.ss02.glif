@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ldot.ss02" format="2">
+  <advance width="933"/>
+  <unicode hex="E055"/>
+  <outline>
+    <contour>
+      <point x="350" y="-7" type="qcurve"/>
+      <point x="194" y="-7"/>
+      <point x="68" y="132"/>
+      <point x="91" y="268" type="qcurve"/>
+      <point x="292" y="1445" type="line"/>
+      <point x="552" y="1445" type="line"/>
+      <point x="358" y="309" type="line"/>
+      <point x="348" y="249"/>
+      <point x="376" y="198"/>
+      <point x="425" y="198" type="qcurve"/>
+      <point x="451" y="198"/>
+      <point x="480" y="201"/>
+      <point x="491" y="205" type="qcurve"/>
+      <point x="502" y="14" type="line"/>
+      <point x="477" y="7"/>
+      <point x="396" y="-7"/>
+    </contour>
+    <contour>
+      <point x="705" y="567" type="qcurve"/>
+      <point x="633" y="567"/>
+      <point x="547" y="667"/>
+      <point x="559" y="739" type="qcurve"/>
+      <point x="570" y="798"/>
+      <point x="668" y="876"/>
+      <point x="728" y="876" type="qcurve"/>
+      <point x="801" y="876"/>
+      <point x="885" y="777"/>
+      <point x="874" y="707" type="qcurve"/>
+      <point x="865" y="648"/>
+      <point x="767" y="567"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ldot.ss02.ss07" format="2">
+  <advance width="727"/>
+  <unicode hex="E27D"/>
+  <outline>
+    <contour>
+      <point x="414" y="-6" type="qcurve"/>
+      <point x="297" y="-13"/>
+      <point x="171" y="101"/>
+      <point x="171" y="217" type="qcurve"/>
+      <point x="171" y="1445" type="line"/>
+      <point x="307" y="1445" type="line"/>
+      <point x="307" y="246" type="line"/>
+      <point x="307" y="165"/>
+      <point x="364" y="108"/>
+      <point x="428" y="113" type="qcurve"/>
+      <point x="449" y="114"/>
+      <point x="468" y="116"/>
+      <point x="479" y="119" type="qcurve"/>
+      <point x="507" y="7" type="line"/>
+      <point x="489" y="2"/>
+      <point x="440" y="-5"/>
+    </contour>
+    <contour>
+      <point x="449" y="633" type="line"/>
+      <point x="449" y="813" type="line"/>
+      <point x="635" y="813" type="line"/>
+      <point x="635" y="633" type="line"/>
+    </contour>
+  </outline>
+</glyph>

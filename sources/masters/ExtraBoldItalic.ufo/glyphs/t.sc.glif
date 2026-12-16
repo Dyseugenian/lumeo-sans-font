@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="t.sc" format="2">
+  <advance width="1082"/>
+  <unicode hex="1D1B"/>
+  <outline>
+    <contour>
+      <point x="275" y="0" type="line"/>
+      <point x="415" y="824" type="line"/>
+      <point x="69" y="824" type="line"/>
+      <point x="113" y="1084" type="line"/>
+      <point x="1155" y="1084" type="line"/>
+      <point x="1110" y="824" type="line"/>
+      <point x="764" y="824" type="line"/>
+      <point x="623" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

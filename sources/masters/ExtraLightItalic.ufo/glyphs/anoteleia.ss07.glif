@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="anoteleia.ss07" format="2">
+  <advance width="566"/>
+  <unicode hex="E2A9"/>
+  <outline>
+    <component base="period.ss07" xOffset="162" yOffset="981"/>
+  </outline>
+</glyph>

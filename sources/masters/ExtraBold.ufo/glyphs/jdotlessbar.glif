@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="jdotlessbar" format="2">
+  <advance width="580"/>
+  <unicode hex="025F"/>
+  <outline>
+    <contour>
+      <point x="115" y="1084" type="line"/>
+      <point x="464" y="1084" type="line"/>
+      <point x="464" y="-47" type="line"/>
+      <point x="464" y="-179"/>
+      <point x="353" y="-337"/>
+      <point x="149" y="-405"/>
+      <point x="12" y="-405" type="qcurve"/>
+      <point x="-59" y="-405" type="line"/>
+      <point x="-59" y="-148" type="line"/>
+      <point x="-17" y="-148" type="line"/>
+      <point x="58" y="-148"/>
+      <point x="115" y="-95"/>
+      <point x="115" y="-41" type="qcurve"/>
+    </contour>
+    <contour>
+      <point x="-87" y="561" type="line"/>
+      <point x="-87" y="753" type="line"/>
+      <point x="662" y="753" type="line"/>
+      <point x="662" y="561" type="line"/>
+    </contour>
+  </outline>
+</glyph>

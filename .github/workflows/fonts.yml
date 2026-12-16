@@ -21,6 +21,7 @@ jobs:
       - run: python tests/browser.py "C:/Program Files/Google/Chrome/Application/chrome.exe"
       - run: python tests/browser.py "C:/Program Files/Mozilla Firefox/firefox.exe"
       - run: python tests/check.py
+      - run: python tests/instances.py --all-glyphs
       - name: Show grid diagnostics
         if: always()
         shell: pwsh
@@ -48,6 +49,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install fontbakery==1.1.0
       - run: python -m fontbakery check-universal -l WARN fonts/static/*.ttf
+      - run: python -m fontbakery check-universal -l WARN fonts/variable/*.ttf
 
   release:
     needs: [directwrite, coretext, fontbakery]

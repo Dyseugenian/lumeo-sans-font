@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="zbar" format="2">
+  <advance width="1072"/>
+  <unicode hex="01B6"/>
+  <outline>
+    <contour>
+      <point x="158" y="0" type="line"/>
+      <point x="158" y="45" type="line"/>
+      <point x="827" y="1034" type="line"/>
+      <point x="827" y="1040" type="line"/>
+      <point x="200" y="1040" type="line"/>
+      <point x="200" y="1084" type="line"/>
+      <point x="884" y="1084" type="line"/>
+      <point x="884" y="1038" type="line"/>
+      <point x="216" y="50" type="line"/>
+      <point x="216" y="45" type="line"/>
+      <point x="914" y="45" type="line"/>
+      <point x="914" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="291" y="520" type="line"/>
+      <point x="291" y="563" type="line"/>
+      <point x="749" y="563" type="line"/>
+      <point x="749" y="520" type="line"/>
+    </contour>
+  </outline>
+</glyph>

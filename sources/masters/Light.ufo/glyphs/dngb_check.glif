@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="dngb_check" format="2">
+  <advance width="1809"/>
+  <unicode hex="2713"/>
+  <outline>
+    <contour>
+      <point x="214" y="683" type="line"/>
+      <point x="302" y="774" type="line"/>
+      <point x="697" y="385" type="line"/>
+      <point x="1501" y="1185" type="line"/>
+      <point x="1593" y="1095" type="line"/>
+      <point x="697" y="203" type="line"/>
+    </contour>
+  </outline>
+</glyph>

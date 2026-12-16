@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni1E1F.1" format="2">
+  <advance width="694"/>
+  <unicode hex="EE10"/>
+  <outline>
+    <contour>
+      <point x="713" y="1084" type="line"/>
+      <point x="685" y="918" type="line"/>
+      <point x="314" y="918" type="line"/>
+      <point x="343" y="1084" type="line"/>
+    </contour>
+    <contour>
+      <point x="-140" y="-436" type="qcurve"/>
+      <point x="-164" y="-436"/>
+      <point x="-210" y="-433"/>
+      <point x="-252" y="-426"/>
+      <point x="-272" y="-420" type="qcurve"/>
+      <point x="-220" y="-241" type="line"/>
+      <point x="-205" y="-245"/>
+      <point x="-142" y="-251"/>
+      <point x="-128" y="-251" type="qcurve"/>
+      <point x="-57" y="-251"/>
+      <point x="25" y="-177"/>
+      <point x="38" y="-95" type="qcurve"/>
+      <point x="249" y="1141" type="line"/>
+      <point x="270" y="1261"/>
+      <point x="380" y="1427"/>
+      <point x="555" y="1513"/>
+      <point x="671" y="1513" type="qcurve"/>
+      <point x="713" y="1513"/>
+      <point x="787" y="1502"/>
+      <point x="825" y="1493" type="qcurve"/>
+      <point x="767" y="1320" type="line"/>
+      <point x="748" y="1324"/>
+      <point x="680" y="1328"/>
+      <point x="649" y="1328" type="qcurve"/>
+      <point x="573" y="1328"/>
+      <point x="487" y="1243"/>
+      <point x="471" y="1153" type="qcurve"/>
+      <point x="260" y="-89" type="line"/>
+      <point x="241" y="-203"/>
+      <point x="135" y="-357"/>
+      <point x="-31" y="-436"/>
+    </contour>
+    <contour>
+      <point x="588" y="1666" type="qcurve"/>
+      <point x="531" y="1666"/>
+      <point x="463" y="1740"/>
+      <point x="471" y="1793" type="qcurve"/>
+      <point x="480" y="1846"/>
+      <point x="575" y="1920"/>
+      <point x="631" y="1920" type="qcurve"/>
+      <point x="689" y="1920"/>
+      <point x="757" y="1846"/>
+      <point x="748" y="1793" type="qcurve"/>
+      <point x="740" y="1740"/>
+      <point x="645" y="1666"/>
+    </contour>
+  </outline>
+</glyph>

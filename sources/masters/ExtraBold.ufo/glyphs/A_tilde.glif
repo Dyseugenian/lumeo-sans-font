@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Atilde" format="2">
+  <advance width="1576"/>
+  <unicode hex="00C3"/>
+  <outline>
+    <contour>
+      <point x="47" y="0" type="line"/>
+      <point x="544" y="1386" type="line"/>
+      <point x="1017" y="1386" type="line"/>
+      <point x="1529" y="0" type="line"/>
+      <point x="1133" y="0" type="line"/>
+      <point x="926" y="605" type="line"/>
+      <point x="876" y="757"/>
+      <point x="783" y="1098"/>
+      <point x="736" y="1282" type="qcurve"/>
+      <point x="815" y="1282" type="line"/>
+      <point x="770" y="1097"/>
+      <point x="686" y="756"/>
+      <point x="639" y="605" type="qcurve"/>
+      <point x="439" y="0" type="line"/>
+    </contour>
+    <contour>
+      <point x="385" y="295" type="line"/>
+      <point x="385" y="546" type="line"/>
+      <point x="1192" y="546" type="line"/>
+      <point x="1192" y="295" type="line"/>
+    </contour>
+    <contour>
+      <point x="929" y="1527" type="qcurve"/>
+      <point x="877" y="1527"/>
+      <point x="800" y="1558"/>
+      <point x="741" y="1599"/>
+      <point x="691" y="1630"/>
+      <point x="666" y="1630" type="qcurve"/>
+      <point x="633" y="1630"/>
+      <point x="597" y="1578"/>
+      <point x="595" y="1534" type="qcurve"/>
+      <point x="414" y="1534" type="line"/>
+      <point x="417" y="1665"/>
+      <point x="544" y="1800"/>
+      <point x="642" y="1800" type="qcurve"/>
+      <point x="694" y="1800"/>
+      <point x="770" y="1770"/>
+      <point x="829" y="1729"/>
+      <point x="879" y="1698"/>
+      <point x="905" y="1698" type="qcurve"/>
+      <point x="943" y="1698"/>
+      <point x="976" y="1748"/>
+      <point x="978" y="1795" type="qcurve"/>
+      <point x="1156" y="1795" type="line"/>
+      <point x="1154" y="1666"/>
+      <point x="1024" y="1527"/>
+    </contour>
+  </outline>
+</glyph>

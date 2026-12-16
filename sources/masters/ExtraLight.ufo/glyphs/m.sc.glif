@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="m.sc" format="2">
+  <advance width="1560"/>
+  <unicode hex="1D0D"/>
+  <outline>
+    <contour>
+      <point x="198" y="0" type="line"/>
+      <point x="198" y="1084" type="line"/>
+      <point x="277" y="1084" type="line"/>
+      <point x="780" y="338" type="line"/>
+      <point x="1284" y="1084" type="line"/>
+      <point x="1363" y="1084" type="line"/>
+      <point x="1363" y="0" type="line"/>
+      <point x="1284" y="0" type="line"/>
+      <point x="1284" y="945" type="line"/>
+      <point x="811" y="244" type="line"/>
+      <point x="750" y="244" type="line"/>
+      <point x="277" y="945" type="line"/>
+      <point x="277" y="0" type="line"/>
+    </contour>
+  </outline>
+</glyph>

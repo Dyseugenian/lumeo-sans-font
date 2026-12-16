@@ -2,16 +2,22 @@
 
 Run `python tests/check.py` on Windows. For the raster test alone use `python tests/grid.py`. It loads the local TTFs directly, so installed versions and monitor settings do not affect the comparison. The other package checks also run on Linux and macOS.
 
-The test uses DirectWrite Natural Symmetric at one pixel per DIP. It measures raw RGB coverage before gamma correction. A row counts as visible when at least one subpixel reaches 32/255 coverage. All 128 English and Russian letters and ASCII digits are checked across five faces, integer sizes from 9 through 32 px and horizontal origins at 0, 1/3 and 2/3 pixel.
+The test uses DirectWrite Natural Symmetric at one pixel per DIP. It measures raw RGB coverage before gamma correction. A row counts as visible when at least one subpixel reaches 32/255 coverage. All 128 English and Russian letters and ASCII digits are checked across 18 static faces, integer sizes from 9 through 32 px and horizontal origins at 0, 1/3 and 2/3 pixel.
 
-Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
+Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. The 13 faces added in 1.018 were reviewed against the same rules before their entries were recorded. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
 
 - Any change in a recorded edge fails the check.
 - The left and right halves of м М M Н н H П п И и must also line up.
 - The three M forms must sit on the baseline and reach the height of н, Н or H. The top of 3 must align with 1.
-- Lowercase Cyrillic в must align with н and sit on the baseline in all five styles. In 1.014, Bold в at 10 px measured 5/0 instead of 6/0.
+- Lowercase Cyrillic в must align with н and sit on the baseline in all styles. In 1.014, Bold в at 10 px measured 5/0 instead of 6/0.
 
 The test detects vertical alignment changes. It does not evaluate interior strokes, kerning, color contrast or other rasterizers. A different DirectWrite version can produce a different edge. Inspect failures before updating expectations.
+
+## Static and variable fonts
+
+`python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
+
+Weights between the named instances have no static counterpart, so the test does not cover them.
 
 ## Review an intentional change
 
@@ -19,21 +25,21 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 2. Inspect the affected glyphs in context. Compare the files with `git diff --no-index tests/grid.txt build/grid-candidate.txt`.
 3. Accept only reviewed differences in `tests/grid.txt`, then run the full suite again. The font build never rewrites the reference.
 
-To check another five-face package, use `python tests/grid.py --fonts PATH`. As a negative control, 1.013 Regular м at 14 px should return 7/1 instead of 8/0.
+To check another set of static fonts, use `python tests/grid.py --fonts PATH`. As a negative control, 1.013 Regular м at 14 px should return 7/1 instead of 8/0.
 
 ## Quality checks
 
-Install `python -m pip install -r tests/requirements.txt` from the project root. Run `python tests/audit.py` for the five styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
+Install `python -m pip install -r tests/requirements.txt` from the project root. Run `python tests/audit.py` for all styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
 
-The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tabular figures, upright point topology and Windows clipping bounds, and renders 15,360 FreeType samples. Inspect build/audit.json for potential counter closure, missing intermediate shades, density reversals, uneven stems and horizontal ink offsets. These measurements flag shapes for inspection and cannot certify optical quality.
+The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tabular figures, matching point topology within each slope and Windows clipping bounds, and renders 55,296 FreeType samples. It also shapes every pair and word with the variable font at each named weight and expects the same glyphs, advances and offsets as the static face. Inspect build/audit.json for potential counter closure, missing intermediate shades, density reversals, uneven stems and horizontal ink offsets. These measurements flag shapes for inspection and cannot certify optical quality.
 
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 720 pairs of canvas samples across light and dark themes.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 7,776 pairs of canvas samples across light and dark themes. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 
 See the [audit results](../docs/audit.md) for the source migration.
 
-For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in all five styles.
+For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in every static style.

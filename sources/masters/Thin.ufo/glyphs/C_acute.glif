@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Cacute" format="2">
+  <advance width="1480"/>
+  <unicode hex="0106"/>
+  <outline>
+    <contour>
+      <point x="766" y="-19" type="qcurve"/>
+      <point x="583" y="-19"/>
+      <point x="304" y="160"/>
+      <point x="148" y="480"/>
+      <point x="148" y="692" type="qcurve"/>
+      <point x="148" y="905"/>
+      <point x="304" y="1225"/>
+      <point x="583" y="1404"/>
+      <point x="766" y="1404" type="qcurve"/>
+      <point x="897" y="1404"/>
+      <point x="1098" y="1321"/>
+      <point x="1239" y="1185"/>
+      <point x="1322" y="1027"/>
+      <point x="1336" y="952" type="qcurve"/>
+      <point x="1289" y="952" type="line"/>
+      <point x="1274" y="1024"/>
+      <point x="1194" y="1168"/>
+      <point x="1063" y="1288"/>
+      <point x="882" y="1362"/>
+      <point x="766" y="1362" type="qcurve"/>
+      <point x="613" y="1362"/>
+      <point x="353" y="1206"/>
+      <point x="194" y="908"/>
+      <point x="194" y="692" type="qcurve"/>
+      <point x="194" y="474"/>
+      <point x="353" y="177"/>
+      <point x="613" y="24"/>
+      <point x="766" y="24" type="qcurve"/>
+      <point x="882" y="24"/>
+      <point x="1063" y="98"/>
+      <point x="1193" y="219"/>
+      <point x="1274" y="363"/>
+      <point x="1289" y="433" type="qcurve"/>
+      <point x="1336" y="433" type="line"/>
+      <point x="1322" y="360"/>
+      <point x="1239" y="202"/>
+      <point x="1098" y="66"/>
+      <point x="897" y="-19"/>
+    </contour>
+    <contour>
+      <point x="742" y="1539" type="line"/>
+      <point x="895" y="1794" type="line"/>
+      <point x="955" y="1794" type="line"/>
+      <point x="788" y="1539" type="line"/>
+    </contour>
+  </outline>
+</glyph>

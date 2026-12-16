@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni20DC" format="2">
+  <unicode hex="20DC"/>
+  <outline>
+    <component base="period" xOffset="212" yOffset="1276"/>
+    <component base="period" xOffset="865" yOffset="1276"/>
+    <component base="period" xOffset="1517" yOffset="1276"/>
+    <component base="period" xOffset="2170" yOffset="1276"/>
+  </outline>
+</glyph>

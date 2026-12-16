@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="parenleft.dnom" format="2">
+  <advance width="483"/>
+  <unicode hex="E0CB"/>
+  <outline>
+    <contour>
+      <point x="62" y="408" type="qcurve"/>
+      <point x="77" y="496"/>
+      <point x="149" y="693"/>
+      <point x="248" y="878"/>
+      <point x="305" y="945" type="qcurve"/>
+      <point x="514" y="945" type="line"/>
+      <point x="430" y="809"/>
+      <point x="326" y="526"/>
+      <point x="306" y="408" type="qcurve"/>
+      <point x="295" y="344"/>
+      <point x="293" y="210"/>
+      <point x="317" y="41"/>
+      <point x="345" y="-78" type="qcurve"/>
+      <point x="136" y="-78" type="line"/>
+      <point x="80" y="39"/>
+      <point x="42" y="287"/>
+    </contour>
+  </outline>
+</glyph>
