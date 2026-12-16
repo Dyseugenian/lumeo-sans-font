@@ -2,9 +2,11 @@
 import argparse
 import json
 import secrets
+import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -38,6 +40,24 @@ async function run(){
 }
 run().catch(e=>({error:String(e)})).then(result=>fetch(location.pathname,{method:"POST",body:JSON.stringify(result)}));
 </script>"""
+
+
+@contextmanager
+def temporary_profile():
+    """Wait for browser subprocesses to release Windows file locks on exit."""
+    profile = tempfile.mkdtemp(prefix="lumeo-browser-")
+    try:
+        yield profile
+    finally:
+        deadline = time.monotonic() + 15
+        while True:
+            try:
+                shutil.rmtree(profile)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.2)
 
 
 def main():
@@ -74,7 +94,7 @@ def main():
             self.send_response(204)
             self.end_headers()
 
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, temporary_profile() as profile:
         server.timeout = 1
         url = f"http://127.0.0.1:{server.server_port}{key}"
         flags = (["-headless", "-no-remote", "-profile", profile] if "firefox" in args.browser.lower()
@@ -91,7 +111,7 @@ def main():
             proc.wait(timeout=15)
         if not results or results[0].get("checks") != 720:
             raise SystemExit(str(results or "No browser result"))
-        print(args.browser, "720 matching canvas renders")
+    print(args.browser, "720 matching canvas renders")
 
 
 if __name__ == "__main__":
