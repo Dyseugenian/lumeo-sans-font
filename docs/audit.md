@@ -2,36 +2,54 @@
 
 ## 1.018: full family
 
-Version 1.018 adds 13 static styles and two variable fonts. A build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records, checksums and the gap inside ы, Ы, ӹ and Ӹ.
+Version 1.018 adds 13 static styles and two variable fonts. Before the intermediate weight adjustment, a build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records, checksums and the gap inside ы, Ы, ӹ and Ӹ.
 
 | Check | Scope | Result |
 | --- | --- | --- |
 | Static against variable, DirectWrite | 128 characters × 18 styles × 24 integer sizes × three horizontal phases | 165,888 identical masks and origins |
 | Static against variable, all glyphs | Every glyph in 18 styles at 9–32 px, phase 0 | 1,271,376 identical pairs |
 | DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
-| In-between weights | 22 weights per slope from 101 to 899, phase 0 | Letter heights and baselines aligned, no blank glyphs |
+| Intermediate weights | 4,992,000 adjacent pairs, phase 0 | No blank glyphs. See coverage changes below |
 | HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
 | FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, zero review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 12,960 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,496 matching canvas pairs in each browser |
 
 The Thin and Thin Italic masters include horizontal adjustments of up to 12 font units to preserve both counters of В, в, B and 8. All 27 previously flagged samples passed at the original thresholds. The audit now fails if any of these characters loses a counter at 9–32 px in either style. Hairline strokes can still be lighter than a full pixel. Use Thin for large text.
 
-The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. The initial adjustment restored the 1.003 gap. In Bold Italic, ExtraBold Italic and Black Italic, the two parts of ы and ӹ then moved closer by another 52, 60 and 68 font units respectively. For upright weights 400 through 900, the two parts of ы and ӹ moved equally toward the center. The resulting gaps are 177, 160, 141, 121, 101 and 81 units on a 2,048-unit em. The audit checks that the gap inside ы is positive and smaller than the gap to х in all nine adjusted styles, compensating for the italic angle where needed. Letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The in-between weight check predates this spacing change.
+The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. The initial adjustment restored the 1.003 gap. In Bold Italic, ExtraBold Italic and Black Italic, the two parts of ы and ӹ then moved closer by another 52, 60 and 68 font units respectively. For upright weights 400 through 900, the two parts of ы and ӹ moved equally toward the center. The resulting gaps are 177, 160, 141, 121, 101 and 81 units on a 2,048-unit em. The audit checks that the gap inside ы is positive and smaller than the gap to х in all nine adjusted styles, compensating for the italic angle where needed. Letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions.
 
 In Thin Italic and ExtraLight Italic, the left stem of ы and ӹ moved by −15 and +3 font units respectively. The right stem, interior gap between the two parts and advance width stayed fixed. FreeType preserved the counter in ы at every integer size from 9 to 32 px in the static files and their named variable instances. DirectWrite matched all 140,400 glyph pairs for these two styles at phase zero. The browser tests now include Выход, нын, ЫНЫ, ӹ and Ӹ.
 
-The variable fonts store every point delta. With inferred deltas, DirectWrite placed straight stems slightly differently from the static fonts. The new weights use automatic hinting, with the reviewed programs for М, 1, 3, % and ‰. The per-size tuning of Regular, Medium, SemiBold, Bold and Italic has no counterpart in them.
+The variable fonts store every point delta. With inferred deltas, DirectWrite placed straight stems slightly differently from the static fonts. The new weights use automatic hinting, with the reviewed programs for М, 1, 3, % and ‰. At named weights the variable fonts retain the corresponding static hints.
 
-FontBakery 1.1.0 Universal checks the static and variable families separately.
+### Intermediate weights in DirectWrite
+
+The Windows sweep compared every adjacent integer weight from 100 to 900 in both slopes at 9–32 px. It covered English and Russian letters in both cases, digits, % and ‰ at horizontal phase zero. Each step measures the percentage change in the sum of DirectWrite subpixel coverage values relative to the lighter weight, before gamma correction. This measures ink coverage. Perceived contrast also depends on the display and renderer.
+
+| Steps | Pairs | Changes over 5% before → after | Decreases over 5% before → after |
+| --- | ---: | ---: | ---: |
+| Across the whole axis | 4,992,000 | 21,980 → 20,016 | 517 → 242 |
+| From 400 through 900 | 3,120,000 | 2,098 → 1,591 | 40 → 2 |
+| At the eight previous hint switches, 149 → 150 through 849 → 850 | 49,920 | 1,329 → 354 | 264 → 27 |
+
+The last two rows are subsets of the first. The baseline is the variable build at fab19cdb. The [calibration](build.md#intermediate-weight-hints) selects interpolated vertical hints by character, slope, size and weight interval. The final sweep matched the selected coverage throughout. The new instructions increase the combined WOFF2 size from 1.85 to 2.70 MB.
+
+At weights 400–900 the two remaining decreases above 5% both occur at 9 px in upright text. They affect ы at 418 → 419 (−5.69%) and ф at 531 → 532 (−5.37%). Both were present before calibration.
+
+Thin strokes remain sensitive to rounding. Of the 354 remaining changes over 5% at the old switches, 284 occur at 149 → 150. In particular, upright I at 10 px still gains 32.52% coverage there. The regression test records the full switch counts and enforces the 5% limit on seven targeted cases. Browser comparisons check format parity, not the smoothness of every step.
+
+### Earlier FontBakery results
+
+The previous FontBakery 1.1.0 Universal run checked the static and variable families separately before the intermediate weight adjustment.
 
 | Family | Passes | Warnings | Failures |
 | --- | --- | --- | --- |
 | 18 static fonts | 1,296 | 90 | 18 |
 | Two variable fonts | 185 | 12 | 2 |
 
-Every failure is the same check, once per font. The fonts have ƛ (U+019B) and ɤ (U+0264) without the capitals U+A7DC and U+A7CB that Unicode 16 added. Python 3.14 knows these pairs, while the workflow's Python 3.12 does not. Version 1.017 has the same gap. The static warnings fall into the five categories reviewed below. The variable fonts have four of them, plus the file size of 4.2 MB and the missing avar table. Without avar, the weight axis is linear.
+Every failure is the same check, once per font. The fonts have ƛ (U+019B) and ɤ (U+0264) without the capitals U+A7DC and U+A7CB that Unicode 16 added. Python 3.14 knows these pairs, while the workflow's Python 3.12 does not. Version 1.017 has the same gap. The static warnings fall into the five categories reviewed below. The variable fonts have four of them, plus the then-current file size of 4.2 MB and the missing avar table. Without avar, the weight axis is linear.
 
 The network-dependent checks were skipped. The local DirectWrite, audit and FontBakery runs used a Windows AppContainer without access to user files or the network. Native CoreText runs only in the macOS workflow and has not been run on 1.018.
 

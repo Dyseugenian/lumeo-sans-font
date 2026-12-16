@@ -2,18 +2,18 @@
 import json
 from unittest.mock import patch
 
+import freetype
 from fontTools import varLib
 from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
+from weight_hints import TEXT, WEIGHT, install, normalized, program_for
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
 IF, ELSE, EIF = b"\x58", b"\x1b", b"\x59"
-# The prep program stores the signed normalized weight here.
-WEIGHT = 147
 
 
 class NeighbourModel(VariationModel):
@@ -60,11 +60,6 @@ def set_bytecode(glyph, code):
         del glyph.program
 
 
-def normalized(weight):
-    """Return a wght value as the F2Dot14 number that GETVARIATION reports."""
-    return round((weight - 400) / (300 if weight < 400 else 500) * 16384)
-
-
 def between(low, high):
     program = Program()
     program.fromAssembly(f"""
@@ -95,11 +90,20 @@ def dispatch(branches, fallback):
     return result
 
 
-def hint(font, base, fonts):
+def hint(font, base, fonts, folder, mode):
     """Install the variable programs and reuse the tuned static ones."""
     data = json.loads((SOURCES / "hinting" / f"Variable{base}.json").read_text(encoding="utf8"))
     programs, tuned = data["programs"], {s: set(names) for s, names in data["tuned"].items()}
     font.importXML(str(SOURCES / "hinting/variable.ttx"))
+    if mode != "original":
+        install(font)
+        faces = {STYLES[style]: freetype.Face(str(folder / f"LumeoSans-{style}.ttf"))
+                 for style in fonts}
+    cmap = font.getBestCmap()
+    interpolated = {cmap[ord(c)]: c for c in TEXT}
+    profile = None
+    if mode == "reviewed":
+        profile = json.loads((SOURCES / "hinting/weight-sizes.json").read_text(encoding="utf8"))[base]
     longest = 0
     for name in font.getGlyphOrder():
         branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if name in names]
@@ -111,12 +115,20 @@ def hint(font, base, fonts):
             if branches or len(shared) != 1:
                 raise ValueError(f"{base} {name}: no variable hint program")
             code = shared.pop()
+        if mode != "original" and name in interpolated:
+            glyph = font["glyf"][name]
+            # I already shares a program from Thin to Light. Blending its
+            # serifs there amplified the stem coverage step at 10 ppem.
+            start = 300 if name == cmap[ord("I")] else 100
+            sizes = None if profile is None else {int(w): v[interpolated[name]] for w, v in profile.items()}
+            code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, code,
+                               start=start, sizes_by_weight=sizes)
         set_bytecode(font["glyf"][name], code)
         longest = max(longest, len(code))
     return longest
 
 
-def build_variable(base, folder):
+def build_variable(base, folder, mode="reviewed"):
     """Build one slope from the finished static TTFs in folder."""
     doc = DesignSpaceDocument.fromfile(SOURCES / SLOPES[base])
     fonts = {}
@@ -130,7 +142,7 @@ def build_variable(base, folder):
     limits = [f["maxp"] for f in fonts.values()]
     add_tables(font, "Variable" + base)
     limits.append(font["maxp"])
-    longest = hint(font, base, fonts)
+    longest = hint(font, base, fonts, folder, mode)
     font["maxp"].maxSizeOfInstructions = longest
     font["maxp"].maxStackElements = max(m.maxStackElements for m in limits)
     font["OS/2"].recalcAvgCharWidth(font)

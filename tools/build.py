@@ -171,7 +171,7 @@ def install(stage, output, kind):
             file.replace(folder / file.name)
 
 
-def build(output=ROOT):
+def build(output=ROOT, weight_hints="reviewed"):
     with TemporaryDirectory(dir=ROOT) as tmp:
         static, variable = Path(tmp) / "static", Path(tmp) / "variable"
         static.mkdir()
@@ -189,7 +189,7 @@ def build(output=ROOT):
         rules = []
         for base in VARIABLE:
             name = f"LumeoSansVariable-{base}"
-            font = build_variable(base, static)
+            font = build_variable(base, static, weight_hints)
             set_version(font)
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
@@ -201,4 +201,8 @@ def build(output=ROOT):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT)
-    build(parser.parse_args().output)
+    parser.add_argument("--weight-hints", choices=["reviewed", "original", "blended"], default="reviewed")
+    args = parser.parse_args()
+    if args.weight_hints != "reviewed" and args.output.resolve() == ROOT:
+        parser.error("Use --output build/... for calibration builds")
+    build(args.output, args.weight_hints)

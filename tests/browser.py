@@ -18,6 +18,7 @@ from masters import STYLES, slope
 FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
 SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ", "Вв B8 88 Восемь"]
 CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs
+CHECKS += 2 * 8 * 2 * 24 * 2  # slopes, intervals, adjacent weights, sizes, themes
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -53,6 +54,16 @@ async function run(){
                           return c.every((v,i)=>v===d[i])})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
         checks++;
       });
+    }
+    if(weight < 900){
+      const text = "N H 123 50% " + strings[3] + " " + strings[4];
+      for(const w of [weight+49, weight+50])for(let px=9;px<=32;px++)for(const dark of [false,true]){
+        const a = pixels(families[2], w, px, text, dark);
+        const b = pixels(families[3], w, px, text, dark);
+        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !a.every((v,i)=>v===b[i]))
+          throw Error(variable+" format mismatch or blank at "+w+" "+px+"px");
+        checks++;
+      }
     }
   }
   return {checks};

@@ -17,7 +17,7 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
-Weights between the named instances have no static counterpart, so the test does not cover them.
+Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows twelve character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven specific regression cases. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 
 ## Review an intentional change
 
@@ -36,7 +36,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 12,960 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 14,496 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 

@@ -6,6 +6,7 @@ Run these commands from the repository root. Use Python 3.12. The build reads on
 python -m pip install -r tests/requirements.txt
 python tools/build.py
 python tests/check.py
+python tests/weight_steps.py  # Windows
 python tests/audit.py
 ```
 
@@ -23,6 +24,23 @@ On Windows the suite runs [165,888 DirectWrite grid checks](../tests/README.md) 
 - [Table sources](../sources/tables/) provide names, global metrics, CVT and other metadata. Regular.ttx and Italic.ttx also provide the glyph order and cmap for their slope. VariableRegular.ttx and VariableItalic.ttx hold the axis and named instances. Keep Unicode assignments synchronized with the UFOs. Set the output version in tools/build.py.
 
 See the [audit guide](../tests/README.md) for the visual comparison and shaping checks.
+
+## Intermediate weight hints
+
+The static files built during the same run supply the fitted vertical coordinates. FreeType reads them at each integer size from 9 to 32 px. The Windows reference build uses freetype-py 2.3.0 with FreeType 2.12.0. A different FreeType library can affect the compiled instructions. The font itself needs no external library at runtime.
+
+At intermediate weights, the variable program can interpolate between the fitted Y coordinates of adjacent masters. Horizontal positions still come from the variation outlines. The original hint programs remain active at named weights and outside the size range. The Latin capital I keeps its original instructions below weight 300. The reviewed selection in [weight-sizes.json](../sources/hinting/weight-sizes.json) lists the enabled sizes for each character by slope and lower master weight.
+
+After changing outlines or hint programs, compare both strategies in Windows DirectWrite. NumPy is needed only for calibration. These optional commands write to the ignored build folder.
+
+```sh
+python tools/build.py --weight-hints original --output build/original
+python tools/build.py --weight-hints blended --output build/blended
+python -m pip install numpy
+python tests/fit_weights.py build/original/fonts/variable build/blended/fonts/variable
+```
+
+Review the candidate in `build/weight-sizes.json` against the source selection. The fitter compares every adjacent integer weight in each interval at phase zero. It chooses interpolation only if the sum of squared percentage changes falls, the largest absolute change increases by at most 0.5 percentage points, and three counts do not rise. These are all changes above 5% in magnitude, decreases exceeding 5%, and changes above 5% right next to a master. Inspect the affected text before adopting a new selection. Rebuild normally and repeat the tests.
 
 ## Release packages
 

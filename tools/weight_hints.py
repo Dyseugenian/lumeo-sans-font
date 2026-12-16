@@ -1,0 +1,140 @@
+"""Interpolate fitted vertical coordinates at small sizes in variable fonts."""
+
+from functools import lru_cache
+import struct
+
+import freetype
+from fontTools.ttLib.tables.ttProgram import Program
+
+# The shared fpgm defines functions 0..139. The prep program leaves the signed
+# F2Dot14 weight in storage slot 147. Use fresh slots for the fraction and Y data.
+FUNCTION = 140
+WEIGHT = 147
+FRACTION = 148
+FIRST_Y = 149
+SIZES = range(9, 33)
+WEIGHTS = range(100, 901, 100)
+TEXT = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+        "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+        "абвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789%‰")
+
+
+def normalized(weight):
+    """Return the signed F2Dot14 value reported by GETVARIATION."""
+    return round((weight - 400) / (300 if weight < 400 else 500) * 16384)
+
+
+@lru_cache(maxsize=128)
+def assemble(source):
+    program = Program()
+    program.fromAssembly(source)
+    return program.getBytecode()
+
+
+def select(entries, *, size=False):
+    """Emit a balanced decision tree indexed by ppem or normalized weight."""
+    if len(entries) == 1:
+        return entries[0][1]
+    mid = len(entries) // 2
+    boundary = entries[mid][0]
+    if size:
+        test = assemble(f"MPPEM[ ] PUSHB[ ] {boundary} LT[ ]")
+    else:
+        test = assemble(f"PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {normalized(boundary)} LT[ ]")
+    return (test + b"\x58" + select(entries[:mid], size=size) +
+            b"\x1b" + select(entries[mid:], size=size) + b"\x59")
+
+
+def install(font):
+    """Compute a 0..4096 fraction once per size and define a point interpolator."""
+    limits = font["maxp"]
+    if limits.maxStorage > FRACTION or limits.maxFunctionDefs > FUNCTION + 1:
+        raise ValueError("Check interpolation slots against the shared hint programs")
+    intervals = []
+    for w in WEIGHTS[:-1]:
+        start = normalized(w)
+        span = normalized(w + 100) - start
+        intervals.append((w, assemble(f"""
+            PUSHB[ ] {FRACTION} {WEIGHT} RS[ ]
+            PUSHW[ ] {start} SUB[ ]
+            PUSHW[ ] 4096 MUL[ ] PUSHW[ ] {span} DIV[ ] WS[ ]
+        """)))
+    prep = font["prep"].program
+    prep.fromBytecode(prep.getBytecode() + select(intervals))
+
+    # Each iteration pops a start and a signed delta in 26.6 pixels. Two
+    # rounded MULs divide by 64 twice, retaining precision near both endpoints.
+    # After ADD the stack has 2*i+1 elements, so (depth-1)/2 is the slot index.
+    function = assemble(f"""
+        PUSHB[ ] {FUNCTION} FDEF[ ]
+          PUSHB[ ] {FRACTION} RS[ ] MUL[ ] PUSHB[ ] 1 MUL[ ] ADD[ ]
+          DEPTH[ ] PUSHB[ ] 1 SUB[ ] PUSHB[ ] 128 DIV[ ]
+          PUSHB[ ] {FIRST_Y} ADD[ ] SWAP[ ] WS[ ]
+        ENDF[ ]
+    """)
+    fpgm = font["fpgm"].program
+    fpgm.fromBytecode(fpgm.getBytecode() + function)
+    limits.maxFunctionDefs = FUNCTION + 2
+    limits.maxStorage = 256
+
+
+def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None):
+    """Keep original programs at named weights and outside the tested sizes."""
+    weights = range(start, 901, 100)
+    if sizes_by_weight is not None and not any(sizes_by_weight[w] for w in weights[:-1]):
+        return fallback
+    rows = {}
+    for weight in weights:
+        face = faces[weight]
+        for px in SIZES:
+            face.set_pixel_sizes(0, px)
+            face.load_glyph(gid, freetype.FT_LOAD_DEFAULT)
+            ys = [y for _, y in face.glyph.outline.points]
+            if len(ys) != count:
+                raise ValueError(f"Glyph {gid} changed topology at {weight}")
+            rows[weight, px] = ys
+
+    # Points that stay level at every size and weight share one fitted value.
+    tracks = list(zip(*rows.values()))
+    unique = list(dict.fromkeys(tracks))
+    indices = [tracks.index(track) for track in unique]
+    if FIRST_Y + len(indices) > 256 or count > 256:
+        raise ValueError(f"Too many points for interpolation in glyph {gid}")
+    intervals = []
+    skip = assemble("PUSHB[ ] 0")
+    for weight in weights[:-1]:
+        sizes = []
+        for px in SIZES:
+            if sizes_by_weight is not None and px not in sizes_by_weight[weight]:
+                # Consecutive excluded sizes can share the same false branch.
+                if not sizes or sizes[-1][1] != skip:
+                    sizes.append((px, skip))
+                continue
+            a, b = rows[weight, px], rows[weight + 100, px]
+            values = [v for i in indices for v in (a[i], b[i] - a[i])]
+            # NPUSHW, word count and big-endian pairs for LOOPCALL.
+            pairs = bytes([0x41, len(values)]) + struct.pack(f">{len(values)}h", *values)
+            sizes.append((px, pairs + assemble("PUSHB[ ] 1")))
+        intervals.append((weight, select(sizes, size=True)))
+
+    # Allow two units of rounding error when a rasterizer normalizes a master.
+    minimum = f"PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {normalized(start)} GTEQ[ ] AND[ ]" if start > 100 else ""
+    gate = assemble(f"""
+        MPPEM[ ] PUSHB[ ] {SIZES.start} GTEQ[ ]
+        MPPEM[ ] PUSHB[ ] {SIZES.stop - 1} LTEQ[ ] AND[ ]
+        PUSHB[ ] {FRACTION} RS[ ] PUSHB[ ] 2 GT[ ] AND[ ]
+        PUSHB[ ] {FRACTION} RS[ ] PUSHW[ ] 4094 LT[ ] AND[ ]
+        {minimum}
+        IF[ ]
+    """)
+    # PUSHB point, slot, RS, SCFS. Leave horizontal positioning to the rasterizer.
+    apply = b"".join(bytes((0xB1, i, FIRST_Y + unique.index(track), 0x43, 0x48))
+                     for i, track in enumerate(tracks))
+    # Leave one flag above the optional pairs, then share the original
+    # program between excluded sizes, named instances and out-of-range ppem.
+    code = (gate + select(intervals) + assemble("ELSE[ ] PUSHB[ ] 0 EIF[ ] IF[ ] SVTCA[0]")
+            + assemble(f"PUSHB[ ] {len(indices)} {FUNCTION} LOOPCALL[ ]")
+            + apply + b"\x1b" + fallback + b"\x59")
+    if len(code) > 65535:
+        raise ValueError(f"Interpolation exceeds the TrueType program limit for glyph {gid}")
+    return code
