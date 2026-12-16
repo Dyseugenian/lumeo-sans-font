@@ -18,7 +18,7 @@ Version 1.018 adds 13 static styles and two variable fonts. A build from a folde
 
 The 27 review flags concern В, в, B and 8 in Thin and Thin Italic. Hairline strokes there are lighter than a full pixel. Use Thin for large text.
 
-The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. It is back to the 1.003 width, and letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The in-between weight check predates this spacing change.
+The gap inside ы, Ы, ӹ and Ӹ was wider than the gap to the next letter in the heavier styles and most italics. The initial adjustment restored the 1.003 gap. In Bold Italic, ExtraBold Italic and Black Italic, the two parts of ы and ӹ then moved closer by another 52, 60 and 68 font units respectively. The audit checks the gap to х in these three styles after compensating for the italic angle. Letter widths are unchanged. At 9 and 10 px the bowl and stem of ы nearly touch at some horizontal positions. The in-between weight check predates this spacing change.
 
 In Thin Italic and ExtraLight Italic, the left stem of ы and ӹ moved by −15 and +3 font units respectively. The right stem, interior gap between the two parts and advance width stayed fixed. FreeType preserved the counter in ы at every integer size from 9 to 32 px in the static files and their named variable instances. DirectWrite matched all 140,400 glyph pairs for these two styles at phase zero. The browser tests now include Выход, нын, ЫНЫ, ӹ and Ӹ.
 

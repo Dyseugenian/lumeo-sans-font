@@ -83,6 +83,14 @@ def yeru_checks(font, style, errors):
         inside = stem[0] - bowl[1]
         before = other_width - max(b for _, b in other) + bowl[0]
         after = width - stem[1] + min(a for a, _ in other)
+        if inside <= 0:
+            errors.append(f"{style} {ch} has no clear gap between its parts")
+        if ch == "ы" and style.endswith("Italic") and STYLES[style] >= 700:
+            # The diagonal of х comes closer than н in the word Выход.
+            following, _ = extents("х")
+            to_kha = width - stem[1] + min(a for a, _ in following)
+            if inside >= to_kha:
+                errors.append(f"{style} Выход: inner gap {inside:.0f}, gap to х {to_kha:.0f}")
         if inside >= min(before, after):
             errors.append(f"{style} {ch} gap inside {inside:.0f}, next to {neighbour} {before:.0f} and {after:.0f}")
 

@@ -7,6 +7,7 @@
 - Carried the Cyrillic, М, 1, 3, % and ‰ drawings and the mark positioning of the current family into the new weights.
 - Closed the wide gap inside ы, Ы, ӹ and Ӹ in all styles. Letter widths are unchanged.
 - Adjusted the left stem of ы and ӹ in Thin Italic and ExtraLight Italic to keep the counter visible at small sizes.
+- Tightened the gap in ы and ӹ in Bold Italic, ExtraBold Italic and Black Italic so the stem stays closer to the bowl than to х in Выход.
 - Made no other changes to the drawings and spacing of Regular, Italic, Medium, SemiBold and Bold.
 - Release packages now contain 20 desktop fonts, 20 web fonts or all 40. Packaging stops if a style, version or axis range is wrong.
 - Extended the grid, shaping, browser and macOS checks to the whole family and added a comparison between static and variable fonts.
