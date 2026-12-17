@@ -51,3 +51,7 @@ See the [audit results](../docs/audit.md) for the source migration.
 For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in every static style.
 
 The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic and ExtraLight Italic. Thin and Thin Italic also require two enclosed counters in В, в, B and 8 at each size. At least one of the three relative coverage thresholds must preserve the expected count.
+
+## Numeric colon alignment
+
+Run `python tests/colons.py` on Windows. It compares the midpoint between the two dot centers with the fitted height center of the digit one. The tolerance is 0.25 px at 9 through 32 px across 18 styles, four colon variants and three horizontal phases. Each static sample must match its variable instance.

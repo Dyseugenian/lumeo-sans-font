@@ -263,3 +263,42 @@ def thin_n(glyph, *, diagonal):
         SVTCA[0]
     """
     return assemble(f"MPPEM[ ] PUSHB[ ] 10 EQ[ ] IF[ ] {moves} EIF[ ]")
+
+
+# These alternates serve times and uppercase text. Leave the text colon alone.
+CASE_COLONS = ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07")
+# DirectWrite heights of the lining digit one, 9 through 32 ppem.
+DIGIT_HEIGHTS = (6, 8, 8, 9, 9, 10, 10, 11, 11, 13, 13, 14,
+                 14, 15, 15, 16, 18, 18, 19, 19, 20, 20, 21, 21)
+
+
+def center_colons(font):
+    """Keep the two dots symmetric about half the lining figure height."""
+    glyf = font["glyf"]
+    height = glyf["one"].yMax
+    fitted = select([(px, assemble(f"PUSHW[ ] {h * 64}"))
+                     for px, h in enumerate(DIGIT_HEIGHTS, 9)], size=True)
+    for name in CASE_COLONS:
+        glyph = glyf[name]
+        glyph.recalcBounds(glyf)
+        shift = round((height - glyph.yMin - glyph.yMax) / 2)
+        for dot in glyph.components:
+            dot.y += shift
+            dot.flags &= ~4  # Do not round the two component offsets separately.
+        glyph.recalcBounds(glyf)
+        ys = [y for _, y in glyph.getCoordinates(glyf)[0]]
+        ids = " ".join(map(str, range(len(ys))))
+        # Translate both dots together by (digit height - bottom - top) / 2.
+        # GC reads the already fitted component points in 26.6 pixels.
+        code = assemble(f"""
+            MPPEM[ ] PUSHB[ ] 9 GTEQ[ ] MPPEM[ ] PUSHB[ ] 32 LTEQ[ ] AND[ ] IF[ ]
+            SVTCA[0] NPUSHB[ ] {ids}
+        """) + fitted + assemble(f"""
+            PUSHB[ ] {ys.index(min(ys))} GC[0] SUB[ ]
+            PUSHB[ ] {ys.index(max(ys))} GC[0] SUB[ ]
+            PUSHB[ ] 32 MUL[ ] PUSHB[ ] {len(ys)} SLOOP[ ] SHPIX[ ] EIF[ ]
+        """)
+        glyph.program = Program()
+        glyph.program.fromBytecode(code)
+        limits = font["maxp"]
+        limits.maxSizeOfInstructions = max(limits.maxSizeOfInstructions, len(code))

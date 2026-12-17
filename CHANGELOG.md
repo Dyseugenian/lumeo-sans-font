@@ -2,6 +2,8 @@
 
 ## 1.018
 
+- Centered the colon in times and uppercase text, including tabular and square-dot variants.
+
 - Raised the Thin and Thin Italic weight floor for more even strokes at display sizes. Variable weights below 200 follow the new endpoints. Thin spacing and line breaks may change.
 - Corrected uneven diagonals in Thin and Thin Italic, including N, A, K, Z, z, А, Ж, К, ж and к. The variable fonts interpolate these corrections through 96 px.
 - Updated the offline specimen with equal Latin and Cyrillic panels, script swapping, a character map and a Thin preset.

@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import (DIAGONALS, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
+from weight_hints import (CASE_COLONS, DIAGONALS, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
                           balance_ve, fit_diagonals, install, normalized, program_for, thin_n)
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
@@ -108,7 +108,10 @@ def hint(font, base, fonts, folder, mode):
     longest = 0
     for name in font.getGlyphOrder():
         branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if name in names]
-        if name in programs:
+        if name in CASE_COLONS:
+            # All masters share the same point indices and fitted digit heights.
+            code, = {bytecode(f["glyf"][name]) for f in fonts.values()}
+        elif name in programs:
             code = dispatch(branches, bytes.fromhex(programs[name]))
         else:
             # Without a variable program every weight has to share one.
