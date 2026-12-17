@@ -62,6 +62,32 @@ def check_operators(dw, font, a, b, style):
                     raise ValueError(f"{label} offset {midpoint - axis:.3f}px")
 
 
+def check_symbols(dw, font, a, b, style):
+    glyf = font["glyf"]
+    names = [font.getBestCmap()[ord(c)] for c in "≡∼≪≫∝⊕⊖⊗⊘"]
+    for name in names[-4:]:
+        g = glyf[name]
+        assert 0.95 <= (g.yMax - g.yMin) / glyf["one"].yMax <= 1.15, (style, name)
+    for name in ("plusminus", "plusminus.tf", "plusminus.case", "plusminus.case.tf"):
+        coords = glyf[name].getCoordinates(glyf)[0]
+        assert coords[8][1] - coords[1][1] >= 190, (style, name)
+        names.append(name)
+    for name in names:
+        gid = font.getGlyphID(name)
+        for px in range(9, 33):
+            for phase in range(3):
+                label = style, name, px, phase
+                sample = raster(dw, a, gid, px, phase)
+                assert sample == raster(dw, b, gid, px, phase), label
+                _, _, stride, data = sample
+                assert max(data, default=0) >= 32, label
+                if name.startswith("plusminus"):
+                    # Require a clear row with visible ink on both sides.
+                    rows = [max(data[i:i+stride]) for i in range(0, len(data), stride)]
+                    ink = [i for i, value in enumerate(rows) if value >= 64]
+                    assert ink and min(rows[ink[0]:ink[-1]+1]) < 40, (label, rows)
+
+
 def check(dw, style):
     path = ROOT / f"fonts/static/LumeoSans-{style}.ttf"
     variable = ROOT / f"fonts/variable/LumeoSansVariable-{slope(style)}.ttf"
@@ -71,6 +97,7 @@ def check(dw, style):
     try:
         with TTFont(path) as font:
             check_operators(dw, font, a, b, style)
+            check_symbols(dw, font, a, b, style)
             for name in ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07"):
                 gid = font.getGlyphID(name)
                 digit = font.getGlyphID("one.tf" if ".tf" in name else "one")

@@ -108,8 +108,10 @@ def hint(font, base, fonts, folder, mode):
     longest = 0
     for name in font.getGlyphOrder():
         branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if name in names]
-        if name in NUMERIC_SYMBOLS:
-            # All masters share the same point indices and fitted digit heights.
+        if name in NUMERIC_SYMBOLS or name in {
+                "plusminus", "circleplus", "circlemultiply", "uni2296", "uni2298"}:
+            # Derived symbols share current programs. Old master instructions
+            # can refer to points that no longer exist on the smaller rings.
             code, = {bytecode(f["glyf"][name]) for f in fonts.values()}
         elif name in programs:
             code = dispatch(branches, bytes.fromhex(programs[name]))
@@ -164,7 +166,12 @@ def build_variable(base, folder, mode="reviewed"):
             set_bytecode(source.font["glyf"][name], b"")
     font = merge(doc)
     limits = [f["maxp"] for f in fonts.values()]
+    # The source metadata predates the derived symbols. Preserve the merged
+    # counts before any lazy loading of horizontal metrics or variations.
+    count = font["hhea"].numberOfHMetrics
     add_tables(font, "Variable" + base)
+    font["maxp"].numGlyphs = len(font.getGlyphOrder())
+    font["hhea"].numberOfHMetrics = count
     limits.append(font["maxp"])
     longest = hint(font, base, fonts, folder, mode)
     font["maxp"].maxSizeOfInstructions = longest

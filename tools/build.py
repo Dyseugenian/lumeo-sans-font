@@ -5,13 +5,14 @@ from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
 from masters import STYLES, load_master, raise_thin_floor
+from symbols import build_symbols
 from variable import build_variable
 from weight_hints import DIAGONALS, balance_ve, center_numeric_symbols, fit_diagonals, thin_n
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIABLE = ("Regular", "Italic")
-VERSION = "1.018"
+VERSION = "1.019"
 
 
 def hint_bold_ve(font):
@@ -187,6 +188,7 @@ def build(output=ROOT, weight_hints="reviewed"):
                 loaded[neighbour] = load_master(neighbour)
                 raise_thin_floor(font, loaded[neighbour], style)
             set_version(font)
+            build_symbols(font)
             center_numeric_symbols(font)
             hint_m(font)
             if style == "Thin":

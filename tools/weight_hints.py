@@ -309,7 +309,7 @@ def fit_division_dots(count):
 
 def fit_bars(base, ys):
     """Keep a centered hairline visible even when split across two pixel rows."""
-    bars = {"minus": (0,), "equal": (0, 4), "endash": (0,), "emdash": (0,),
+    bars = {"minus": (0,), "equal": (0, 4), "equivalent": (0, 4, 8), "endash": (0,), "emdash": (0,),
             "divide": (0,), "plus": (4,), "plusminus": (0, 4)}
     code = b""
     for start in bars.get(base, ()):
@@ -325,6 +325,18 @@ def fit_bars(base, ys):
             PUSHB[ ] 2 SLOOP[ ] SHPIX[ ]
             """)
     return code
+
+
+def separate_plusminus():
+    """Leave one clear pixel row above the minus at small sizes."""
+    return assemble("""
+        MPPEM[ ] PUSHB[ ] 18 LTEQ[ ] IF[ ]
+        PUSHB[ ] 0 1 2 3 1 GC[0] DUP[ ] PUSHB[ ] 24 ADD[ ] FLOOR[ ]
+        SWAP[ ] SUB[ ] PUSHB[ ] 4 SLOOP[ ] SHPIX[ ]
+        PUSHB[ ] 8 11 1 GC[0] PUSHB[ ] 64 ADD[ ] PUSHB[ ] 8 GC[0]
+        SUB[ ] PUSHB[ ] 0 MAX[ ] PUSHB[ ] 2 SLOOP[ ] SHPIX[ ]
+        EIF[ ]
+    """)
 
 
 def center_numeric_symbols(font):
@@ -366,6 +378,8 @@ def center_numeric_symbols(font):
             {extreme(high, 'MAX')} SUB[ ]
             PUSHB[ ] 32 MUL[ ] PUSHB[ ] {len(ys)} SLOOP[ ] SHPIX[ ]
         """)
+        if base == "plusminus":
+            code += separate_plusminus()
         if base == "divide":
             code += fit_division_dots(len(ys))
         code += assemble("EIF[ ]")

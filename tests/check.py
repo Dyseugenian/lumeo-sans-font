@@ -18,7 +18,7 @@ expected = {f"LumeoSans-{s}" for s in STYLES}
 assert {p.stem for p in desktop.glob("*.ttf")} == expected
 assert {p.stem for p in web.glob("*.woff2")} == expected
 assert set(re.findall(r"url\('./(.*?)\.woff2'\)", css)) == expected
-required = set(range(32, 127)) | set(range(0x410, 0x450)) | set(map(ord, "Ёё₽№‰"))
+required = set(range(32, 127)) | set(range(0x410, 0x450)) | set(map(ord, "Ёё₽№‰±≡∼≪≫∝⊕⊖⊗⊘"))
 for style, weight in STYLES.items():
     name = "LumeoSans-" + style
     ttf = TTFont(desktop / (name + ".ttf"))

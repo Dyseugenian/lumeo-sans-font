@@ -10,7 +10,7 @@ A free, open-source sans serif font for Latin and Cyrillic interfaces. Lumeo San
 
 ![Northern lights and Северное сияние in upright and italic, followed by a bilingual timetable, prices, temperatures, percentages, currencies and mathematical signs.](docs/usage.svg)
 
-Use proportional digits in running text and **tabular figures** for clocks, prices and tables. Each tabular digit occupies the same width, so the columns stay aligned as values change.
+Use proportional digits in running text and **tabular figures** for clocks, prices and tables. Each tabular digit occupies the same width, so the columns stay aligned as values change. Math symbols include ±, ≈, ≡, ∼, ≪, ≫, ∝ and circled operators.
 
 ## Small text on screen
 

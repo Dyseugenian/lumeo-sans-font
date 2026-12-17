@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.019
+
+- Added ≡, ∼, ≪, ≫ and ∝. Resized ⊕, ⊖, ⊗ and ⊘ for inline formulas.
+- Opened the gap in ± and adjusted its hinting at small sizes.
+
 ## 1.018
 
 - The family now includes nine weights from Thin to Black, each with an italic, plus two variable fonts covering weights 100–900.
