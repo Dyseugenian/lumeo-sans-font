@@ -14,6 +14,23 @@ The build writes 18 static faces and two variable fonts, each as TTF and WOFF2, 
 
 On Windows the suite runs [165,888 DirectWrite grid checks](../tests/README.md) against the recorded letter and digit bounds. It then compares each static face with the same weight of the variable font. The Windows workflow runs on pushes and pull requests.
 
+## Local Windows workflow
+
+Use the same Python environment as the build above. Run from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `python tools/dev.py probe "01:23:45" --px 22 --base HEAD` | Compare the working variable font with a local Git revision |
+| `python tools/dev.py ui` | Exercise the existing specimen in a temporary Chrome profile |
+| `python tools/dev.py verify` | Build once and run the local suites |
+| `python tools/dev.py check` | Run the same suites on existing files after a build or a test edit |
+
+The probe shapes the string with HarfBuzz, then measures each distinct glyph at a fixed DirectWrite phase. It reports the advance in font units, raster bounds, vertical box center above baseline and summed coverage in equivalent solid pixels. Try `--italic`, `--feature tnum`, `--weight 437` or `--phase 2`. With `--base` only changed rows appear. Equal measurements can hide contour changes. Use the focused raster tests to check stroke details.
+
+After a successful build, up to three independent jobs run at once. These cover the audit, package and DirectWrite checks, weight steps, Chrome and Firefox canvas tests and Chrome specimen controls. Set `LUMEO_CHROME` or `LUMEO_FIREFOX` to override browser paths. Tests use temporary profiles. Each stage replaces its own log in `build/dev/`. A failed command or an audit item needing review stops packaging. Check the named log and the corresponding report before retrying. The workflow does not cache pass results.
+
+Append `--package` to verify, check or ui to refresh local ZIP files using the version from the build script. The ui command assumes the existing fonts were already verified. GitHub Actions also checks all glyphs, CoreText and FontBakery. Local commands do not tag or publish releases.
+
 ## Editing a master
 
 - Open [LumeoSans.designspace](../sources/LumeoSans.designspace) for the nine upright masters, weights 100 to 900, and [LumeoSans-Italic.designspace](../sources/LumeoSans-Italic.designspace) for the nine italic ones. Every static face has its own master. The variable fonts interpolate between neighbouring masters.

@@ -12,6 +12,13 @@
 - Record releases with local Git tags such as `v1.014`. Never move an existing tag or keep versioned package directories.
 - Commit related changes together. Push to a remote only when explicitly requested.
 
+## Efficient local checks
+
+- Use `python tools/dev.py` from the root. On this workstation, `./build/dev.ps1` is the equivalent launcher when present. Prefer one long wait for a running command. Do not poll temporary folders.
+- For diagnosis, try `probe "01:23:45" --px 22 --weight 400 --base HEAD` on built files. Omit `--base` for current metrics. Use the existing focused tests for stroke shape.
+- For font changes run `verify` once after edits. It builds, then runs audit, check (including DirectWrite), weight steps, both browsers and the specimen. Use `check` only when the current fonts are already built. For specimen-only edits use `ui`. Append `--package` to refresh local archives when needed.
+- Read the short result first. Inspect only failed stage logs in `build/dev/` and relevant reports. Do not rerun nested tests after a pass. Keep CI and release checks intact.
+
 ## Type specimen
 
 - Keep one reusable specimen in `examples/index.html` with an English interface. Give Latin and Cyrillic the same space, styling and controls. Load the current static and variable files via their relative stylesheets. Reuse this page after a build instead of generating new HTML or screenshots unless the user asks for them.

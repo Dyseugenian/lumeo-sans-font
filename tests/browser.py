@@ -106,9 +106,15 @@ def temporary_profile():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", help="Path to Chrome, Chromium or Firefox")
+    parser.add_argument("--specimen", action="store_true", help="Exercise the existing specimen controls")
     args = parser.parse_args()
     files = {p.name: p for folder, ext in [("fonts", "ttf"), ("web", "woff2")]
              for p in (ROOT / folder).glob(f"*/*.{ext}")}
+    if args.specimen:
+        files = {"/" + p.relative_to(ROOT).as_posix(): p for p in (ROOT / "web").glob("*/*")
+                 if p.suffix in (".woff2", ".css")}
+    else:
+        files = {"/" + name: p for name, p in files.items()}
     key = "/" + secrets.token_hex(16)
     results = []
 
@@ -117,14 +123,20 @@ def main():
             pass
 
         def do_GET(self):
-            if self.path == key:
+            if self.path == key and args.specimen:
+                page = (ROOT / "examples/index.html").read_bytes()
+                script = (ROOT / "tests/specimen.js").read_bytes()
+                content = page.replace(b"</html>", b"<script>" + script + b"</script></html>")
+                mime = "text/html"
+            elif self.path == key:
                 page = PAGE.replace(b"FACES", json.dumps(FACES).encode())
                 page = page.replace(b"STEM_WEIGHTS", json.dumps(STEM_WEIGHTS).encode())
                 page = page.replace(b"STEM_TEXT", json.dumps("ы ф").encode())
                 content, mime = page.replace(b"SAMPLES", json.dumps(SAMPLES).encode()), "text/html"
-            elif self.path[1:] in files:
-                path = files[self.path[1:]]
-                content, mime = path.read_bytes(), "font/" + path.suffix[1:]
+            elif self.path in files:
+                path = files[self.path]
+                content = path.read_bytes()
+                mime = "text/css" if path.suffix == ".css" else "font/" + path.suffix[1:]
             else:
                 return self.send_error(404)
             self.send_response(200)
@@ -155,9 +167,9 @@ def main():
             if proc.poll() is None:
                 proc.terminate()
             proc.wait(timeout=15)
-        if not results or results[0].get("checks") != CHECKS:
+        if not results or results[0].get("checks") != (1 if args.specimen else CHECKS):
             raise SystemExit(str(results or "No browser result"))
-    print(args.browser, CHECKS, "matching canvas renders")
+    print(args.browser, "specimen passed" if args.specimen else f"{CHECKS} matching canvas renders")
 
 
 if __name__ == "__main__":
