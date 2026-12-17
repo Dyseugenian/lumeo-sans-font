@@ -1,4 +1,5 @@
 """Check family metadata, coverage and desktop/web glyph parity."""
+import json
 from pathlib import Path
 import re
 import sys
@@ -61,7 +62,14 @@ css = (web / "variable.css").read_text()
 assert {p.stem for p in desktop.glob("*.ttf")} == {p.stem for p in web.glob("*.woff2")} == expected
 assert set(re.findall(r"url\('./(.*?)\.woff2'\)", css)) == expected
 assert css.count("font-weight: 100 900;") == 2
-for base in VARIABLE:
+specimen = (ROOT / "examples/index.html").read_text(encoding="utf8")
+ranges = json.loads(next(line.removeprefix("const ranges = ") for line in specimen.splitlines()
+                         if line.startswith("const ranges = ")))
+for base, coverage in zip(VARIABLE, ranges, strict=True):
+    codes = set()
+    for span in coverage.split():
+        ends = span.split("-")
+        codes.update(range(int(ends[0], 16), int(ends[-1], 16) + 1))
     name = "LumeoSansVariable-" + base
     italic = base == "Italic"
     ttf = TTFont(desktop / (name + ".ttf"))
@@ -80,6 +88,7 @@ for base in VARIABLE:
                              for n, w in WEIGHTS.items()}, name
         assert bool(font["OS/2"].fsSelection & 1) == bool(font["post"].italicAngle) == italic, name
         assert font.getBestCmap() == static.getBestCmap(), name
+        assert codes == set(font.getBestCmap()), f"Update the {base} specimen ranges"
         assert font.getGlyphOrder() == static.getGlyphOrder(), name
         assert font["hmtx"].metrics == static["hmtx"].metrics, name
     for tag in ("prep", "fpgm", "cvt ", "cvar", "GPOS", "GSUB", "HVAR", "MVAR", "STAT"):
@@ -94,7 +103,7 @@ for base in VARIABLE:
 
 if sys.platform == "win32":
     import subprocess
-    for test in ("grid.py", "instances.py", "ve_counters.py"):
+    for test in ("grid.py", "instances.py", "ve_counters.py", "thin.py"):
         subprocess.run([sys.executable, str(ROOT / "tests" / test)], check=True)
 else:
     print("SKIP: DirectWrite grid tests require Windows")

@@ -4,7 +4,7 @@ Run `python tests/check.py` on Windows. For the raster test alone use `python te
 
 The test uses DirectWrite Natural Symmetric at one pixel per DIP. It measures raw RGB coverage before gamma correction. A row counts as visible when at least one subpixel reaches 32/255 coverage. All 128 English and Russian letters and ASCII digits are checked across 18 static faces, integer sizes from 9 through 32 px and horizontal origins at 0, 1/3 and 2/3 pixel.
 
-Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. The 13 faces added in 1.018 were reviewed against the same rules before their entries were recorded. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
+Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The new Thin and Thin Italic endpoints have reviewed bounds for accents, dots, tails, Ф, f and t. The rest of the reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. The 13 faces added in 1.018 were reviewed against the same rules before their entries were recorded. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
 
 - Any change in a recorded edge fails the check.
 - The left and right halves of м М M Н н H П п И и must also line up.
@@ -18,6 +18,8 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
 On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. Browser tests include Свет в мастерской.
+
+The Thin test compares the upright and italic static rasters with weight 100 at 32, 48, 56, 64, 72, 80 and 96 px. It checks the density gap to ExtraLight and compares straight stems in HЫШНПЦышнпц at 64 px. The 1.5 px minimum and 5% spread apply to these measured strokes at this size.
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 

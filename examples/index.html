@@ -2,80 +2,147 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LUMEO Sans Font · Type specimen</title>
+<title>Lumeo Sans · Type specimen</title>
 <link rel="stylesheet" href="../web/static/static.css">
 <link rel="stylesheet" href="../web/variable/variable.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#efefe9;color:#172e29;font:400 16px/1.5 'Lumeo Sans',sans-serif}
-main{max-width:1080px;margin:auto;padding:24px}
-header{background:#103730;color:#faf9e9;padding:4% 5%;border-radius:16px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.tag{font-size:13px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
-header .tag,header i{color:#c4f57e}
-h1{font-size:clamp(38px,9vw,98px);line-height:1.05;font-weight:500;letter-spacing:-.055em;margin:4% 0}
-h1 i{font-weight:400}
-header p{margin:0;font-size:clamp(16px,3.5vw,34px);letter-spacing:-.02em}
-hr{border:0;border-top:1px solid #ffffff42;margin:4% 0 2%}
-h2{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:36px 0 12px}
-section{padding:24px;border-radius:14px;background:white;margin:12px 0}
-fieldset{padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;border:none;margin:0}
-label{font-size:15px;display:flex;gap:8px;align-items:center}
-input{accent-color:#2e7158}output{font-variant-numeric:tabular-nums;min-width:42px}
-#sample{font-family:'Lumeo Sans Variable',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;font-synthesis:none;line-height:1.55;margin:0;min-height:150px}
-.dark{background:#16232e;color:#f7f8fc}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}
-.grid section{margin:0;overflow-wrap:anywhere}
-.letters{font-size:22px;letter-spacing:.04em;line-height:1.65;margin:12px 0 0}
-a{color:inherit}footer{margin:30px 0 8px}
+:root{--paper:#fcfbf7;--ink:#162938;--line:#cfd9d6;--accent:#006b60;--panel:#ebf1ef;--size:32px;--weight:400;--style:normal}
+:root.dark{color-scheme:dark;--paper:#122632;--ink:#f6f8fa;--line:#39515b;--accent:#93e1cc;--panel:#203844}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Lumeo Sans Variable',sans-serif;font-synthesis:none}
+main,nav{width:min(1320px,94%);margin:auto}
+header,nav,.line,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding:32px 0 22px}h1{font-size:36px;letter-spacing:-.04em;margin:0}
+aside{position:sticky;top:0;z-index:1;background:var(--paper);border-block:1px solid var(--line)}
+nav{padding:14px 0;justify-content:flex-start;gap:12px 24px}
+label{display:flex;align-items:center;gap:8px;font-size:14px}
+input{accent-color:var(--accent);margin:0}input[type=range]{width:clamp(84px,11vw,170px)}
+output{font-variant-numeric:tabular-nums;min-width:3ch;font-weight:600}
+button,a{color:var(--accent)}button{border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px;font-weight:500;font-family:inherit;padding:8px 13px;cursor:pointer}
+h2,summary{font-weight:600;font-size:20px;margin:0 0 16px;letter-spacing:-.012em}
+h3,small,header span{font-size:14px;font-weight:550;color:var(--accent);margin:0 0 8px}
+section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.pair>*{min-width:0;overflow-wrap:anywhere}
+.sample{font-weight:var(--weight);font-style:var(--style);font-size:var(--size);line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
+.abc{letter-spacing:.02em}.card,.editor{background:var(--panel);border-radius:12px;padding:20px}
+.editor{min-height:160px}.editor:focus{outline:2px solid var(--accent)}
+#symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(1.6em,1fr));text-align:center}
+.card h4{font-size:27px;line-height:1.18;letter-spacing:-.6px;margin:12px 0}
+.card p{font-size:16px;margin:12px 0 20px}.card .line{font-variant-numeric:tabular-nums}
+.badge{background:var(--accent);color:var(--paper);width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-weight:600}
+.row{display:grid;grid-template-columns:3rem 1fr 1fr;align-items:baseline;gap:16px;padding:8px 0;border-top:1px solid var(--line)}
+.row>span{overflow-wrap:anywhere;min-width:0}
+#static .row{font-family:'Lumeo Sans',sans-serif;font-size:23px}#static i{display:block}
+summary{cursor:pointer}#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(78px,2.65em)),1fr));gap:3px}
+.cell{overflow:auto;display:grid;place-items:center;background:var(--panel);padding:5px}.cell small{font:11px/1.6 monospace;margin:0}
+footer{padding:22px 0;font-size:14px}
+@media(max-width:760px){aside{position:static}.pair{grid-template-columns:1fr}.row{gap:6px}.row small{font-size:12px}#static .row{font-size:17px}header{padding-top:16px}nav{gap:12px}}
 </style>
-<main>
-<header>
-<div class="row tag"><span>Clarity at every pixel.</span><span>Latin + Cyrillic</span></div>
-<h1>LUMEO <i>Sans</i></h1>
-<p>Daylight &nbsp;·&nbsp; <span lang="ru">Дневной свет</span></p>
-<hr>
-<div class="row"><span>Regular &nbsp; <b>Bold</b> &nbsp; <i>Italic</i></span><span>100 — 900 &nbsp; / &nbsp; Aa Бб 0123</span></div>
-</header>
-<h2>Try Lumeo Sans</h2>
-<fieldset>
-<label>Weight <input id="weight" type="range" min="100" max="900" value="400"><output id="weightValue"></output></label>
-<label>Size <input id="size" type="range" min="10" max="56" value="18"><output id="sizeValue"></output></label>
-<label><input id="italic" type="checkbox">Italic</label>
-<label><input id="dark" type="checkbox">Dark</label>
-</fieldset>
-<section id="sample" contenteditable="plaintext-only" role="textbox" aria-label="Editable sample" aria-multiline="true" spellcheck="false">Soft light falls across the open book.
-Применим масштаб 100% · Зал 3 · Заказ 313
-I l 1 | 3 З з · Ёё Йй ыв · № 0148 · 24 × 36 мм</section>
-<h2>Character samples</h2>
-<div class="grid">
-<section><div class="tag">Latin &nbsp; / &nbsp; 400</div><p class="letters">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz</p></section>
-<section class="dark" lang="ru"><div class="tag" lang="en">Cyrillic &nbsp; / &nbsp; 500</div><p class="letters" style="font-weight:500">АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ<br>абвгдеёжзийклмнопрстуфхцчшщъыьэюя</p></section>
-<section><div class="tag">Numbers &amp; symbols</div><p class="letters">0123456789 · ½ ¼ ¾ · € $ ₽ £ ¥ ₿<br>± × ÷ ≈ ≤ ≥ ∑ ∞ ∩ ∪ ∇ ∈ ∉ ∴<br>↗ → ↔ ✓ ✔ ✕ ⌀ № % ‰ °</p></section>
-<section style="font-family:'Lumeo Sans',sans-serif"><div class="tag">Static weights</div>
-<div id="list"></div></section>
+<div style="width:min(1320px,94%);margin:auto">
+<header><h1>Lumeo Sans</h1><span id="status">Loading fonts…</span></header>
 </div>
-<footer><a href="../OFL.txt">SIL Open Font License 1.1</a> · Based on Inter by The Inter Project Authors</footer>
+<aside><nav aria-label="Specimen controls">
+<label>Weight <input id="weight" type="range" min="100" max="900" value="400"><output id="weightValue"></output></label>
+<label>Size <input id="size" type="range" min="9" max="96" value="32"><output id="sizeValue"></output></label>
+<label><input id="italic" type="checkbox"> Italic</label>
+<label><input id="dark" type="checkbox"> Dark</label>
+<button id="swap">Swap scripts</button><button id="thin">Thin · 64 px</button><button id="reset">Reset</button>
+<a href="#map" id="jump">Glyphs</a>
+</nav></aside>
+<main>
+<section class="pair">
+<div lang="en"><h3>Latin</h3><div class="abc sample">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz</div></div>
+<div lang="ru"><h3 lang="en">Cyrillic</h3><div class="abc sample">АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ<br>абвгдеёжзийклмнопрстуфхцчшщъыьэюя</div></div>
+</section>
+<section>
+<h2>Try your own text</h2>
+<div class="pair">
+<div class="editor sample" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Latin sample">Soft light fills the studio.&#10;Prints and frames · 13:45</div>
+<div class="editor sample" lang="ru" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Cyrillic sample">Свет в мастерской.&#10;Фотографии и рамы · 13:45</div>
+</div>
+</section>
+<section>
+<h2>Numbers and symbols</h2>
+<div class="sample">0123456789 · 01:23:45 · 50% · ⅓ · 1 250,00 ₽ · $1,250.00</div>
+<div id="symbols" class="sample"></div>
+</section>
+<section>
+<h2>In use · Fixed sizes</h2>
+<div class="pair">
+<div class="card"><div class="line"><small>12 April · 14:38</small><span class="badge">18</span></div>
+<h4>Light in the studio</h4><p>Morning light falls across the table by the window. On white paper, every pencil line stands out.</p>
+<div class="line"><b>Order No. 0317</b><span>3,187.50 ₽</span></div></div>
+<div class="card" lang="ru"><div class="line"><small>12 апреля · 14:38</small><span class="badge">18</span></div>
+<h4>Свет в мастерской</h4><p>Утренний свет падает на стол у окна. На белой бумаге хорошо видна каждая карандашная линия.</p>
+<div class="line"><b>Заказ № 0317</b><span>3 187,50 ₽</span></div></div>
+</div>
+</section>
+<section id="sizes"><h2>Size ladder · Selected weight</h2></section>
+<section id="static"><h2>Static weights · Upright and italic</h2></section>
+<details id="map"><summary>Character map · <span id="count"></span></summary><div id="all" class="sample"></div></details>
+<footer><a href="../OFL.txt">SIL Open Font License 1.1</a><span>Based on Inter by The Inter Project Authors</span></footer>
 </main>
 <script>
 const el = id => document.getElementById(id)
+const root = document.documentElement
+// Unicode coverage by slope. Glyphs are drawn from the linked files.
+const ranges = ["0 20-7e a0-ac ae-148 14a-254 256-27b 27e-284 286-290 292-2a4 2a6-304 306-30a 30c 30f 313 315 31b 323 326-328 32c 337-338 342-343 346-36f 374-377 37a-37f 384-38a 38c 38e-3a1 3a3-3d7 3dc-3dd 3f0-3f6 3f9-479 480-49d 4a0-4ff 52e-52f e3f 1d00 1d0d 1d1b 1d43 1d47-1d49 1d4d 1d4f-1d50 1d52 1d56-1d58 1d5b 1d62-1d65 1d9c 1da0 1dbb 1dbf-1df5 1dfc-1e9b 1e9d-1f15 1f18-1f1d 1f20-1f45 1f48-1f4d 1f50-1f57 1f59 1f5b 1f5d 1f5f-1f7d 1f80-1fb4 1fb6-1fc4 1fc6-1fd3 1fd6-1fdb 1fdd-1fef 1ff2-1ff4 1ff6-1ffe 2000-200b 2010-2027 202f-2055 2057 205f 2070-2071 2074-208e 2090-209c 20a0-20af 20b1-20b5 20b8-20ba 20bc-20c0 20db-20de 20e8 20f0 2100-2101 2103 2105-2106 2109 2113 2116-2117 211e-2122 2126 212a-212b 212e 2132 213b 214d-214e 2150-217f 2183-2186 2189 2190-2199 21a9-21aa 21b0-21b1 21b3-21b5 21ba-21bb 21d0 21d2 21d4 21de-21df 21e4-21e5 21e7 21ea 2202 2205-2209 220f 2211-2212 221a 221e 2227-222b 2234 2236 2248 2260 2264-2265 2282 2295-2298 2300 2303-2305 2318 2325-2327 232b 2380 2387 238b 23ce-23cf 2423 2460-2468 24b6-24cf 24ea 25a0-25a2 25aa 25b2-25b3 25b6-25b7 25ba-25bd 25c0-25c1 25c4-25c7 25ca-25cb 25cf 25e6 25ef 2600 2605-2606 263c 2661 2665 266a-266b 26a0 2713-2715 2717 2756 2764 2780-2788 27ef 27f5-27fa 2913 2a38 2b06 2b12-2b13 2b1c 2b24 2c65-2c66 2c7c 2c7f 2dff 2e18 a69f a78d a7aa a7ad-a7ae a7b2 a7ff a92e e000 e002-e05e e06a-e0bd e0c8-e0cc e0dc-e0e6 e0f3-e0f5 e106 e109-e10a e10c-e10f e111-e113 e117-e118 e121-e122 e124 e12a-e15e e163 e1c3 e1d2-e1df e1e1-e2dc ee01-ee07 ee09-ee0a ee0c-ee12 ee14 ee17 ee1d-ee45 ee47-ee84 ee87-eed6 eed8-eee1 f6c3 feff 1f12f-1f149 1f16a-1f16b 1f850 1f852", "0 20-7e a0-ac ae-148 14a-254 256-27b 27e-284 286-290 292-2a4 2a6-304 306-30a 30c 30f 313 315 31b 323 326-328 32c 337-338 342-343 346-36f 374-377 37a-37f 384-38a 38c 38e-3a1 3a3-3d7 3dc-3dd 3f0-3f6 3f9-479 480-49d 4a0-4ff 52e-52f e3f 1d00 1d0d 1d1b 1d43 1d47-1d49 1d4d 1d4f-1d50 1d52 1d56-1d58 1d5b 1d62-1d65 1d9c 1da0 1dbb 1dbf-1df5 1dfc-1e9b 1e9d-1f15 1f18-1f1d 1f20-1f45 1f48-1f4d 1f50-1f57 1f59 1f5b 1f5d 1f5f-1f7d 1f80-1fb4 1fb6-1fc4 1fc6-1fd3 1fd6-1fdb 1fdd-1fef 1ff2-1ff4 1ff6-1ffe 2000-200b 2010-2027 202f-2055 2057 205f 2070-2071 2074-208e 2090-209c 20a0-20af 20b1-20b5 20b8-20ba 20bc-20c0 20db-20de 20e8 20f0 2100-2101 2103 2105-2106 2109 2113 2116-2117 211e-2122 2126 212a-212b 212e 2132 213b 214d-214e 2150-217f 2183-2186 2189 2190-2199 21a9-21aa 21b0-21b1 21b3-21b5 21ba-21bb 21d0 21d2 21d4 21de-21df 21e4-21e5 21e7 21ea 2202 2205-2209 220f 2211-2212 221a 221e 2227-222b 2234 2236 2248 2260 2264-2265 2282 2295-2298 2300 2303-2305 2318 2325-2327 232b 2380 2387 238b 23ce-23cf 2423 2460-2468 24b6-24cf 24ea 25a0-25a2 25aa 25b2-25b3 25b6-25b7 25ba-25bd 25c0-25c1 25c4-25c7 25ca-25cb 25cf 25e6 25ef 2600 2605-2606 263c 2661 2665 266a-266b 26a0 2713-2715 2717 2756 2764 2780-2788 27ef 27f5-27fa 2913 2a38 2b06 2b12-2b13 2b1c 2b24 2c65-2c66 2c7c 2c7f 2dff 2e18 a69f a78d a7aa a7ad-a7ae a7b2 a7ff a92e e000 e002-e02b e04b-e05e e06a-e0bd e0c8-e0cc e0dc-e0e6 e0f3-e0f5 e106 e109-e10a e10c-e10f e111-e113 e117-e118 e121-e122 e124 e12a-e15e e163 e1c3 e1d2-e1df e1e1-e274 e27b-e2dc ee01-ee07 ee09-ee0a ee0c-ee12 ee14 ee17 ee1d-ee45 ee47-ee84 ee87-eee1 f6c3 feff 1f12f-1f149 1f16a-1f16b 1f850 1f852"]
+for (const ch of new Set(Array.from({length:94}, (_,i)=>String.fromCharCode(i+33))
+    .filter(c=>!/[a-z0-9]/i.test(c)).concat([...'…«»„“”‘’–—№‰©®™₽€£¥₿₸₴₹₺¢§¶†‡•°′″−×÷≠≈±≤≥∞√∑∫∆¼½¾²³←↑→↓↔✓✕★♡↗↘↙↖◆◇●○■□▲△▶▷▼▽◀◁⌘⌥⇧⌫⏎∂']))) {
+  const s = document.createElement('span')
+  s.textContent = ch
+  el('symbols').append(s)
+}
+for (const px of [9,10,11,12,14,16,18,24,32]) {
+  el('sizes').insertAdjacentHTML('beforeend',
+    '<div class="row sample" style="font-size:'+px+'px"><small>'+px+' px</small><span>Files and photos · 13:45</span><span lang="ru">Файлы и фотографии · 13:45</span></div>')
+}
+for (let w=100; w<=900; w+=100) {
+  el('static').insertAdjacentHTML('beforeend',
+    '<div class="row" style="font-weight:'+w+'"><small>'+w+'</small><span>Daylight 123<i>Daylight 123</i></span><span lang="ru">Дневной свет 123<i>Дневной свет 123</i></span></div>')
+}
 function update() {
-  const sample = el('sample')
-  sample.style.fontWeight = el('weightValue').value = el('weight').value
-  sample.style.fontSize = el('sizeValue').value = el('size').value + 'px'
-  sample.style.fontStyle = el('italic').checked ? 'italic' : 'normal'
-  sample.classList.toggle('dark', el('dark').checked)
+  const italic = el('italic').checked
+  root.style.setProperty('--weight', el('weightValue').value = el('weight').value)
+  root.style.setProperty('--size', el('sizeValue').value = el('size').value+'px')
+  root.style.setProperty('--style', italic ? 'italic' : 'normal')
+  root.classList.toggle('dark', el('dark').checked)
+  el('count').textContent = ranges[+italic].split(' ').reduce((n,r)=>{const [a,b=a]=r.split('-').map(s=>parseInt(s,16)); return n+b-a+1},0)
+  if (!el('map').open || el('all').dataset.mode === String(italic)) return
+  el('all').dataset.mode = italic
+  const cells = document.createDocumentFragment()
+  for (const range of ranges[+italic].split(' ')) {
+    const [a,b=a] = range.split('-').map(s=>parseInt(s,16))
+    for (let i=a; i<=b; i++) {
+      const cell = document.createElement('div')
+      cell.className = 'cell'
+      const code = document.createElement('small')
+      code.textContent = 'U+'+i.toString(16).toUpperCase().padStart(4,'0')
+      cell.append(String.fromCodePoint(i),code)
+      cells.append(cell)
+    }
+  }
+  el('all').replaceChildren(cells)
 }
-for (let w = 100; w <= 900; w += 100) {
-  const row = document.createElement('div')
-  const slanted = document.createElement('i')
-  row.style.fontWeight = w
-  slanted.textContent = 'Дневной свет'
-  row.append(w + '   Daylight · ', slanted)
-  el('list').append(row)
+function setStyle(w,px) {
+  el('weight').value=w
+  el('size').value=px
+  el('italic').checked=false
+  update()
 }
-document.querySelector('fieldset').addEventListener('input', update)
+el('thin').onclick = () => setStyle(100,64)
+el('reset').onclick = () => { el('dark').checked=false; setStyle(400,32) }
+el('swap').onclick = () => {
+  for (const row of document.querySelectorAll('.pair,.row')) row.append(row.children[row.children.length-2])
+}
+el('jump').onclick = () => { el('map').open=true; update() }
+el('map').ontoggle=update
+document.querySelector('nav').addEventListener('input',update)
 update()
+Promise.all(['normal','italic'].map(style=>document.fonts.load(style+' 400 32px "Lumeo Sans Variable"','Aa Бб')))
+  .then(faces=>{if(faces.some(f=>!f.length)) throw Error()
+    el('status').textContent='Variable · 100 – 900'
+  }).catch(()=>el('status').textContent='Font unavailable · Check the web folder')
 </script>
 </html>
-

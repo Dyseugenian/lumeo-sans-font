@@ -25,11 +25,21 @@ On Windows the suite runs [165,888 DirectWrite grid checks](../tests/README.md) 
 
 See the [audit guide](../tests/README.md) for the visual comparison and shaping checks.
 
+## Thin and Thin Italic
+
+The weight 100 UFOs are the light construction sources. [thin.json](../sources/thin.json) sets the production floor as a percentage of the distance from each light source to the matching ExtraLight master. The build interpolates contours, component offsets, advances, positioning and control values before compiling the variable fonts. The current 38% setting applies to both slopes. It changes the light end of the continuous axis while keeping the public weight range at 100–900. It does not impose a device pixel width on every curve.
+
+The outline overrides in that file preserve the openings of upright в at 11 px and italic ы and ӹ at 10 px. A 10 px instruction balances the upright N diagonal at the new minimum. Review the 100–200 interval after changing either source. The weight-100 labels in the UFOs and the generated files stay the same.
+
+## Local preview
+
+Open [examples/index.html](../examples/index.html) from a checkout or the extracted Complete archive. Both stylesheets load the current WOFF2 files directly. Refresh the page after a build. Use **Thin · 64 px** to inspect the light endpoint or **Swap scripts** to change the reading order. The controls are in English. If Unicode coverage changes, update the character map ranges in the same file.
+
 ## Intermediate weight hints
 
 The static files built during the same run supply the fitted vertical coordinates. FreeType reads them at each integer size from 9 to 32 px. The Windows reference build uses freetype-py 2.3.0 with FreeType 2.12.0. A different FreeType library can affect the compiled instructions. The font itself needs no external library at runtime.
 
-At intermediate weights, the variable program can interpolate between the fitted Y coordinates of adjacent masters. Horizontal positions follow the variation outlines except for the upright stems of ы and ф at 9 px. SHPIX moves the left edge right by 1/64 px during a temporary overshoot. At four other crossings, it shifts the right edge endpoints by up to 2/64 px to spread a subpixel increase over two or three weight steps. Recheck the normalized bounds in tools/weight_hints.py after changing either stem. The original hint programs remain active at named weights and outside the size range. The Latin capital I keeps its original instructions below weight 300. The reviewed selection in [weight-sizes.json](../sources/hinting/weight-sizes.json) lists the enabled sizes for each character by slope and lower master weight.
+At intermediate weights, the variable program can interpolate between the fitted Y coordinates of adjacent masters. Horizontal positions follow the variation outlines except for upright N at 10 px and the stems of ы and ф at 9 px. SHPIX moves the left edge right by 1/64 px during a temporary overshoot. At four other crossings, it shifts the right edge endpoints by up to 2/64 px to spread a subpixel increase over two or three weight steps. Recheck the normalized bounds in tools/weight_hints.py after changing either stem. The original hint programs remain active at named weights and outside the size range. The Latin capital I keeps its original instructions below weight 300. The reviewed selection in [weight-sizes.json](../sources/hinting/weight-sizes.json) lists the enabled sizes for each character by slope and lower master weight.
 
 After changing outlines or hint programs, compare both strategies in Windows DirectWrite. NumPy is needed only for calibration. These optional commands write to the ignored build folder.
 

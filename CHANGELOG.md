@@ -2,6 +2,9 @@
 
 ## 1.018
 
+- Raised the Thin and Thin Italic weight floor for more even strokes at display sizes. Variable weights below 200 follow the new endpoints. Thin spacing and line breaks may change.
+- Updated the offline specimen with equal Latin and Cyrillic panels, script swapping, a character map and a Thin preset.
+
 - Rebalanced upright lowercase Cyrillic в in headings at 20–32 px for weights 400–900. The upper opening stays smaller than the lower one in DirectWrite.
 
 - Added Thin, ExtraLight, Light, ExtraBold and Black, and italics for every weight. The family now has 18 static styles.

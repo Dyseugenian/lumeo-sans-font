@@ -217,3 +217,21 @@ def balance_ve(glyph):
           ELSE[ ] POP[ ] EIF[ ]
         EIF[ ]
     """)
+
+
+def thin_n(glyph, *, diagonal):
+    """Balance the 10 ppem N diagonal and its two uprights independently."""
+    if list(glyph.endPtsOfContours) != [27]:
+        raise ValueError("Review Thin N topology")
+    # Preserve the cap height and baseline. The inherited instructions
+    # spread the diagonal across almost two rows at the new minimum.
+    moves = """
+        SVTCA[0]
+        PUSHB[ ] 10 SLOOP[ ] NPUSHW[ ] 3 4 5 6 7 8 9 10 11 12 -48 SHPIX[ ]
+        PUSHB[ ] 10 SLOOP[ ] NPUSHB[ ] 17 18 19 20 21 22 23 24 25 26 48 SHPIX[ ]
+    """ if diagonal else """
+        SVTCA[1]
+        PUSHB[ ] 4 SLOOP[ ] NPUSHW[ ] 0 1 12 13 -3 SHPIX[ ]
+        SVTCA[0]
+    """
+    return assemble(f"MPPEM[ ] PUSHB[ ] 10 EQ[ ] IF[ ] {moves} EIF[ ]")

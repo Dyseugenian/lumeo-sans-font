@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, balance_ve, install, normalized, program_for
+from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, balance_ve, install, normalized, program_for, thin_n
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -115,6 +115,9 @@ def hint(font, base, fonts, folder, mode):
             if branches or len(shared) != 1:
                 raise ValueError(f"{base} {name}: no variable hint program")
             code = shared.pop()
+        if base == "Regular" and name == "N":
+            # Interpolated rows already include the new Thin diagonal.
+            code += between(100, 150) + IF + thin_n(font["glyf"][name], diagonal=True) + EIF
         if mode != "original" and name in interpolated:
             glyph = font["glyf"][name]
             # I already shares a program from Thin to Light. Blending its
@@ -126,6 +129,8 @@ def hint(font, base, fonts, folder, mode):
             char = interpolated[name]
             if base == "Regular" and char in STEM_WINDOWS:
                 code += align_stem(char, glyph)
+        if base == "Regular" and name == "N":
+            code += between(100, 200) + IF + thin_n(font["glyf"][name], diagonal=False) + EIF
         if base == "Regular" and name == "uni0432":
             # Also cover shared and interpolated hints. Already balanced
             # static branches have no excess left for this pass to move.

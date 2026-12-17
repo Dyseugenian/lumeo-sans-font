@@ -12,6 +12,10 @@
 - Record releases with local Git tags such as `v1.014`. Never move an existing tag or keep versioned package directories.
 - Commit related changes together. Push to a remote only when explicitly requested.
 
+## Type specimen
+
+- Keep one reusable specimen in `examples/index.html` with an English interface. Give Latin and Cyrillic the same space, styling and controls. Load the current static and variable files via their relative stylesheets. Reuse this page after a build instead of generating new HTML or screenshots unless the user asks for them.
+
 ## Required release contents
 
 - Every release must include 18 static faces. Ship upright and italic styles for Thin (100), ExtraLight (200), Light (300), Regular (400), Medium (500), SemiBold (600), Bold (700), ExtraBold (800) and Black (900).
