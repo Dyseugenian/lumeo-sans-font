@@ -1,4 +1,6 @@
-"""Check numeric colon alignment and static/variable parity in DirectWrite."""
+"""Check numeric symbol alignment and static/variable parity in DirectWrite."""
+from statistics import median
+
 from fontTools.ttLib import TTFont
 
 from grid import ROOT, SIZES, STYLES, face_for, measure, raster, release
@@ -19,6 +21,47 @@ def center(sample):
     return -top - sum(dots) / 2
 
 
+def operator_center(sample):
+    # A sloping terminal can have one fringe row just above 32/255 and
+    # its counterpart just below. Use the median of three edge thresholds.
+    _, top, stride, data = sample
+    if max(data, default=0) < 32:
+        raise ValueError("Missing operator")
+    peaks = [max(data[i:i+stride]) for i in range(0, len(data), stride)]
+    midpoints = []
+    for threshold in (16, 32, 64):
+        rows = [i for i, value in enumerate(peaks) if value >= threshold]
+        if rows:
+            midpoints.append(-top - (rows[0] + rows[-1] + 1) / 2)
+    return median(midpoints)
+
+
+def check_operators(dw, font, a, b, style):
+    """Compare against the actual digits, independent of the build's fitting table."""
+    digits = [font.getGlyphID(font.getBestCmap()[ord(c)]) for c in "0123456789"]
+    for px in (9, 10, 11, 12, 14, 16, 18, 22, 24, 32, 38, 48, 51, 64):
+        axis = median((h - d) / 2 for h, d in
+                      (measure(dw, a, gid, px, 0) for gid in digits))
+        for base in ("plus", "minus", "equal", "multiply", "divide", "approxequal",
+                     "less", "greater", "lessequal", "greaterequal", "notequal",
+                     "plusminus", "endash", "emdash", "colon"):
+            for suffix in ("", ".tf") if base not in ("endash", "emdash") else ("",):
+                name = base + ".case" + suffix
+                gid = font.getGlyphID(name)
+                label = f"{style} {name} {px}px"
+                sample = raster(dw, a, gid, px, 0)
+                if sample != raster(dw, b, gid, px, 0):
+                    raise ValueError(f"Variable mismatch at {label}")
+                if base in ("minus", "equal", "endash", "emdash") and max(sample[3], default=0) < 64:
+                    raise ValueError(f"Faint horizontal stroke at {label}")
+                if base == "colon":
+                    midpoint = center(sample)
+                else:
+                    midpoint = operator_center(sample)
+                if abs(midpoint - axis) > 0.75:
+                    raise ValueError(f"{label} offset {midpoint - axis:.3f}px")
+
+
 def check(dw, style):
     path = ROOT / f"fonts/static/LumeoSans-{style}.ttf"
     variable = ROOT / f"fonts/variable/LumeoSansVariable-{slope(style)}.ttf"
@@ -27,6 +70,7 @@ def check(dw, style):
     worst = (0, "")
     try:
         with TTFont(path) as font:
+            check_operators(dw, font, a, b, style)
             for name in ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07"):
                 gid = font.getGlyphID(name)
                 digit = font.getGlyphID("one.tf" if ".tf" in name else "one")

@@ -56,6 +56,8 @@ The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic 
 
 Run `python tests/colons.py` on Windows. It compares the midpoint between the two dot centers with the fitted height center of the digit one. The tolerance is 0.25 px at 9 through 32 px across 18 styles, four colon variants and three horizontal phases. Each static sample must match its variable instance.
 
+The same test checks numeric operators and dashes at selected sizes from 9 through 64 px, including 11 px division dots. It compares each operator with the median center of all ten digits and checks static and variable parity. For sloped edges it uses the median midpoint at three coverage thresholds (16, 32 and 64 out of 255). This limits sensitivity to a single faint edge row. The allowed deviation is 0.75 px. Horizontal dashes, minus and equals must reach at least 64/255 coverage.
+
 
 ## Mixed text and numeric alignment
 

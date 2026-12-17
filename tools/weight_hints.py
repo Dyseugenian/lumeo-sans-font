@@ -266,38 +266,109 @@ def thin_n(glyph, *, diagonal):
 
 
 # These alternates serve times and uppercase text. Leave the text colon alone.
-CASE_COLONS = ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07")
-# DirectWrite heights of the lining digit one, 9 through 32 ppem.
+NUMERIC_SYMBOLS = ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07")
+# The math alternates are composites too. Keep lowercase operators unchanged.
+NUMERIC_SYMBOLS += tuple(
+    name + ".case" + suffix
+    for name in ("plus", "minus", "equal", "multiply", "divide", "approxequal",
+                 "less", "greater", "plusminus", "lessequal", "greaterequal", "notequal")
+    for suffix in ("", ".tf")
+) + ("endash.case", "emdash.case")
+# Twice the lining figure midpoint in DirectWrite at 9–64 ppem.
+# Average the alternating overshoot rows at 53–56 to keep the axis monotonic.
 DIGIT_HEIGHTS = (6, 8, 8, 9, 9, 10, 10, 11, 11, 13, 13, 14,
-                 14, 15, 15, 16, 18, 18, 19, 19, 20, 20, 21, 21)
+                 14, 15, 15, 16, 18, 18, 19, 19, 20, 20, 21, 21,
+                 23, 23, 24, 24, 25, 27, 27, 28, 28, 29, 29, 30,
+                 30, 32, 32, 33, 33, 34, 34, 35, 36.5, 36.5, 37.5, 37.5,
+                 39, 39, 40, 40, 42, 42, 43, 43)
 
 
-def center_colons(font):
-    """Keep the two dots symmetric about half the lining figure height."""
+def fit_division_dots(count):
+    """Avoid splitting subpixel dots equally between rows at small sizes."""
+    half = (count - 4) // 2
+    lower = " ".join(map(str, range(4, 4 + half)))
+    upper = " ".join(map(str, range(4 + half, count)))
+    # Read the upper dot twice, moving it last. The opposite translations
+    # keep the midpoint of the two dots fixed on the numeric axis.
+    edges = f"PUSHB[ ] {4 + half + 6} GC[0] PUSHB[ ] {4 + half} GC[0]"
+    shift = f"""{edges} ADD[ ] PUSHB[ ] 32 MUL[ ]
+        DUP[ ] FLOOR[ ] PUSHB[ ] 32 ADD[ ] SWAP[ ] SUB[ ]
+        MPPEM[ ] PUSHB[ ] 9 EQ[ ] IF[ ] PUSHB[ ] 64 ADD[ ] EIF[ ]"""
+    return assemble(f"""
+        NPUSHB[ ] 0 1 2 3
+        PUSHB[ ] {4 + half + 6} GC[0] PUSHB[ ] 4 GC[0] ADD[ ]
+        PUSHB[ ] 0 GC[0] SUB[ ] PUSHB[ ] 1 GC[0] SUB[ ]
+        PUSHB[ ] 32 MUL[ ] PUSHB[ ] 4 SLOOP[ ] SHPIX[ ]
+        {edges} SUB[ ] PUSHB[ ] 64 LT[ ]
+        MPPEM[ ] PUSHB[ ] 16 LTEQ[ ] AND[ ] IF[ ]
+        NPUSHB[ ] {lower} {shift} NEG[ ] PUSHB[ ] {half} SLOOP[ ] SHPIX[ ]
+        NPUSHB[ ] {upper} {shift} PUSHB[ ] {half} SLOOP[ ] SHPIX[ ]
+        EIF[ ]
+    """)
+
+
+def fit_bars(base, ys):
+    """Keep a centered hairline visible even when split across two pixel rows."""
+    bars = {"minus": (0,), "equal": (0, 4), "endash": (0,), "emdash": (0,),
+            "divide": (0,), "plus": (4,), "plusminus": (0, 4)}
+    code = b""
+    for start in bars.get(base, ()):
+        bottom, low, high, top = sorted(range(start, start + 4), key=ys.__getitem__)
+        assert ys[bottom] == ys[low] < ys[high] == ys[top]
+        # Expand each edge by half the deficit below 0.75 px, if any.
+        code += assemble(f"""
+            PUSHB[ ] {high} {top} {bottom} {low} 48
+            PUSHB[ ] {top} GC[0] PUSHB[ ] {bottom} GC[0] SUB[ ]
+            SUB[ ] PUSHB[ ] 0 MAX[ ] PUSHB[ ] 32 MUL[ ]
+            DUP[ ] PUSHB[ ] 4 MINDEX[ ] PUSHB[ ] 4 MINDEX[ ]
+            PUSHB[ ] 3 MINDEX[ ] NEG[ ] PUSHB[ ] 2 SLOOP[ ] SHPIX[ ]
+            PUSHB[ ] 2 SLOOP[ ] SHPIX[ ]
+            """)
+    return code
+
+
+def center_numeric_symbols(font):
+    """Fit each composite as a unit, preserving its strokes and internal spacing."""
     glyf = font["glyf"]
     height = glyf["one"].yMax
-    fitted = select([(px, assemble(f"PUSHW[ ] {h * 64}"))
+    fitted = select([(px, assemble(f"PUSHW[ ] {round(h * 64)}"))
                      for px, h in enumerate(DIGIT_HEIGHTS, 9)], size=True)
-    for name in CASE_COLONS:
+    for name in NUMERIC_SYMBOLS:
         glyph = glyf[name]
         glyph.recalcBounds(glyf)
         shift = round((height - glyph.yMin - glyph.yMax) / 2)
-        for dot in glyph.components:
-            dot.y += shift
-            dot.flags &= ~4  # Do not round the two component offsets separately.
+        for part in glyph.components:
+            part.y += shift
+            part.flags &= ~4  # Do not round the two component offsets separately.
         glyph.recalcBounds(glyf)
         ys = [y for _, y in glyph.getCoordinates(glyf)[0]]
         ids = " ".join(map(str, range(len(ys))))
-        # Translate both dots together by (digit height - bottom - top) / 2.
+        # Some italic extrema change indices between masters. Read both
+        # candidates so the variable program stays identical at every weight.
+        base = name.split(".")[0]
+        low = {"multiply": (0, 4), "approxequal": (45, 47)}.get(base, (ys.index(min(ys)),))
+        high = {"multiply": (2, 6)}.get(base, (ys.index(max(ys)),))
+        if base == "divide" and len(ys) == 30:
+            high = (23, 24)
+
+        def extreme(points, op):
+            return (
+                " ".join(f"PUSHB[ ] {i} GC[0]" for i in points)
+                + (f" {op}[ ]" if len(points) == 2 else ""))
+
+        # Translate all points together by (digit height - bottom - top) / 2.
         # GC reads the already fitted component points in 26.6 pixels.
         code = assemble(f"""
-            MPPEM[ ] PUSHB[ ] 9 GTEQ[ ] MPPEM[ ] PUSHB[ ] 32 LTEQ[ ] AND[ ] IF[ ]
-            SVTCA[0] NPUSHB[ ] {ids}
-        """) + fitted + assemble(f"""
-            PUSHB[ ] {ys.index(min(ys))} GC[0] SUB[ ]
-            PUSHB[ ] {ys.index(max(ys))} GC[0] SUB[ ]
-            PUSHB[ ] 32 MUL[ ] PUSHB[ ] {len(ys)} SLOOP[ ] SHPIX[ ] EIF[ ]
+            MPPEM[ ] PUSHB[ ] 9 GTEQ[ ] MPPEM[ ] PUSHB[ ] 64 LTEQ[ ] AND[ ] IF[ ]
+            SVTCA[0]
+        """) + fit_bars(base, ys) + assemble(f"NPUSHB[ ] {ids}") + fitted + assemble(f"""
+            {extreme(low, 'MIN')} SUB[ ]
+            {extreme(high, 'MAX')} SUB[ ]
+            PUSHB[ ] 32 MUL[ ] PUSHB[ ] {len(ys)} SLOOP[ ] SHPIX[ ]
         """)
+        if base == "divide":
+            code += fit_division_dots(len(ys))
+        code += assemble("EIF[ ]")
         glyph.program = Program()
         glyph.program.fromBytecode(code)
         limits = font["maxp"]

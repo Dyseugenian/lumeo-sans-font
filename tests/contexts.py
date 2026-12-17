@@ -110,6 +110,9 @@ def scan(dw, face, font, label, report, counts, offsets, contacts):
 
         def axis(gid, phase):
             _, y, stride, data = mask(gid, phase)
+            if max(data, default=0) < 32:
+                name = font.get_glyph_name(gid)
+                raise ValueError(f"Faint or blank {label} {name} {px}px phase {phase}")
             rows = [i//stride for i in range(0, len(data), stride)
                     if max(data[i:i+stride]) >= 32]
             return -y - (rows[0]+rows[-1]+1)/2
