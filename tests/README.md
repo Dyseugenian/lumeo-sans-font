@@ -21,6 +21,8 @@ On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two open
 
 The Thin test compares the upright and italic static rasters with weight 100 at 32, 48, 56, 64, 72, 80 and 96 px. It checks the density gap to ExtraLight and compares straight stems in HЫШНПЦышнпц at 64 px. The 1.5 px minimum and 5% spread apply to these measured strokes at this size.
 
+`python tests/thin.py` measures the N diagonal perpendicular to its fitted centre line at 16 through 96 px, in both slopes and all three horizontal phases. Its width must stay within 10% of the outline at weight 100 and change by at most 5% from 149 to 150.
+
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 
 ## Review an intentional change

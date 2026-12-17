@@ -9,7 +9,8 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, balance_ve, install, normalized, program_for, thin_n
+from weight_hints import (DIAGONALS, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
+                          balance_ve, fit_diagonals, install, normalized, program_for, thin_n)
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -118,12 +119,20 @@ def hint(font, base, fonts, folder, mode):
         if base == "Regular" and name == "N":
             # Interpolated rows already include the new Thin diagonal.
             code += between(100, 150) + IF + thin_n(font["glyf"][name], diagonal=True) + EIF
+        minimum = DIAGONALS.get(interpolated.get(name))
+        if minimum and not any(weight == 100 for weight, _ in branches):
+            thin = fonts["ThinItalic" if base == "Italic" else "Thin"]
+            code += between(100, 150) + IF + fit_diagonals(thin["glyf"][name], minimum) + EIF
         if mode != "original" and name in interpolated:
             glyph = font["glyf"][name]
             # I already shares a program from Thin to Light. Blending its
             # serifs there amplified the stem coverage step at 10 ppem.
             start = 300 if name == cmap[ord("I")] else 100
             sizes = None if profile is None else {int(w): v[interpolated[name]] for w, v in profile.items()}
+            if minimum and sizes is not None:
+                # Blend the corrected Thin coordinates into ExtraLight instead
+                # of switching the diagonal abruptly at weight 150.
+                sizes[100] = sorted(set(sizes[100]).union(range(minimum, 97)))
             code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, code,
                                start=start, sizes_by_weight=sizes)
             char = interpolated[name]

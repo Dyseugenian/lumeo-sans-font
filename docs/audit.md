@@ -51,7 +51,15 @@ Thin and Thin Italic now start 38% of the way from the original light sources to
 
 At 64 px, upright Thin gained 36% in total DirectWrite coverage across English and Russian letters and digits, reaching 72% of ExtraLight. For ЫШНПЦышнпц the mean spread between vertical stems fell from 9.58% to 0.10% upright and from 2.51% to 1.12% in italics. At horizontal phase zero we measured each glyph one fifth of the way down its raster and divided the difference between the widest and narrowest strokes by their mean. This measurement covers straight stems at display size. Curves and other rasterizers may behave differently.
 
-We compared 624,000 adjacent weight pairs against commit 48bd1c92 from weight 100 to 200 across both slopes, 130 characters and sizes 9–32 px at phase zero. Absolute coverage changes above 5% fell from 11,352 to 5,676. Decreases above 5% fell from 149 to 83. At 149 → 150, 243 changes above 5% remain. Across all eight midpoints there are 313, including 13 decreases. The seven targeted regression cases passed.
+Before the diagonal revision we compared 624,000 adjacent weight pairs against commit 48bd1c92 from weight 100 to 200 across both slopes, 130 characters and sizes 9–32 px at phase zero. Absolute coverage changes above 5% fell from 11,352 to 5,676. Decreases above 5% fell from 149 to 83. At 149 → 150, 243 changes above 5% remain. Across all eight midpoints there are 313, including 13 decreases. The seven targeted regression cases passed.
+
+### Diagonal fitting in Thin and Thin Italic
+
+We kept the fitted baseline and top, then interpolated interior point heights from the outline. N uses this rule from 16 px, K and Cyrillic Ж К ж к from 18 px, and A Z z and Cyrillic А from 33 px. Below those sizes the previous instructions preserve the small-size fit. The variable fonts blend these corrections toward ExtraLight through 96 px.
+
+DirectWrite measurements use the middle third of N, projecting row coverage onto the normal to the fitted diagonal. At weight 100, upright N measured 1.422, 0.578 and 2.382 equivalent pixels at 25, 32 and 64 px in ac5173bc. The revised values were 0.785, 0.971 and 1.974. Across 16–96 px and three horizontal phases the largest deviation from the design width was under 3.4% upright and 5.4% italic.
+
+For these ten characters across both slopes, 413 of 48,000 adjacent weight pairs from 100 to 200 changed total coverage by over 5% at 9–32 px, down from 416. Eight decreases remained. For the 149 to 150 transition at 33–96 px, changes over 5% fell from 50 to 14 out of 1,280 pairs. All 14 were increases. These coverage counts use horizontal phase zero.
 
 ### Earlier FontBakery results
 

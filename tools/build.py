@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from fontTools.ttLib import TTFont
 from masters import STYLES, load_master, raise_thin_floor
 from variable import build_variable
-from weight_hints import balance_ve, thin_n
+from weight_hints import DIAGONALS, balance_ve, fit_diagonals, thin_n
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,6 +194,13 @@ def build(output=ROOT, weight_hints="reviewed"):
                         + thin_n(glyph, diagonal=False))
                 glyph.program.fromBytecode(code)
                 font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
+            if weight == 100:
+                cmap = font.getBestCmap()
+                for char, minimum in DIAGONALS.items():
+                    glyph = font["glyf"][cmap[ord(char)]]
+                    code = glyph.program.getBytecode() + fit_diagonals(glyph, minimum)
+                    glyph.program.fromBytecode(code)
+                    font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             if style == "Bold":
                 hint_bold_ve(font)
             if weight >= 400 and not style.endswith("Italic"):

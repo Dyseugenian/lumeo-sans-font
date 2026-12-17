@@ -83,10 +83,14 @@ def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None)
     weights = range(start, 901, 100)
     if sizes_by_weight is not None and not any(sizes_by_weight[w] for w in weights[:-1]):
         return fallback
+    ppems = SIZES
+    if sizes_by_weight:
+        largest = max((px for w in weights[:-1] for px in sizes_by_weight[w]), default=0)
+        ppems = range(SIZES.start, max(SIZES.stop, largest + 1))
     rows = {}
     for weight in weights:
         face = faces[weight]
-        for px in SIZES:
+        for px in ppems:
             face.set_pixel_sizes(0, px)
             face.load_glyph(gid, freetype.FT_LOAD_DEFAULT)
             ys = [y for _, y in face.glyph.outline.points]
@@ -104,7 +108,7 @@ def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None)
     skip = assemble("PUSHB[ ] 0")
     for weight in weights[:-1]:
         sizes = []
-        for px in SIZES:
+        for px in ppems:
             if sizes_by_weight is not None and px not in sizes_by_weight[weight]:
                 # Consecutive excluded sizes can share the same false branch.
                 if not sizes or sizes[-1][1] != skip:
@@ -121,7 +125,7 @@ def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None)
     minimum = f"PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {normalized(start)} GTEQ[ ] AND[ ]" if start > 100 else ""
     gate = assemble(f"""
         MPPEM[ ] PUSHB[ ] {SIZES.start} GTEQ[ ]
-        MPPEM[ ] PUSHB[ ] {SIZES.stop - 1} LTEQ[ ] AND[ ]
+        MPPEM[ ] PUSHB[ ] {ppems.stop - 1} LTEQ[ ] AND[ ]
         PUSHB[ ] {FRACTION} RS[ ] PUSHB[ ] 2 GT[ ] AND[ ]
         PUSHB[ ] {FRACTION} RS[ ] PUSHW[ ] 4094 LT[ ] AND[ ]
         {minimum}
@@ -215,6 +219,30 @@ def balance_ve(glyph):
             PUSHB[ ] 6 10 22 29
             PUSHB[ ] 5 MINDEX[ ] SHPIX[ ]
           ELSE[ ] POP[ ] EIF[ ]
+        EIF[ ]
+    """)
+
+
+# Retain the small-size grid fit where thin crossbars lose contrast or
+# introduce weight jumps. N has no crossbar, but needs its text hints at 15.
+DIAGONALS = {"N": 16, **dict.fromkeys("K\u0416\u041a\u0436\u043a", 18),
+             **dict.fromkeys("AZz\u0410", 33)}
+
+
+def fit_diagonals(glyph, minimum):
+    """Interpolate Y between the fitted baseline and top of a flat glyph."""
+    ys = [y for _, y in glyph.coordinates]
+    if min(ys) != 0 or max(ys) <= 0:
+        raise ValueError("Diagonal fitting requires a flat baseline")
+    low, high = ys.index(0), ys.index(max(ys))
+    points = " ".join(str(i) for i in range(len(ys)) if i not in (low, high))
+    # The autohinter can leave reference points in the twilight zone.
+    # Select the glyph zone for both anchors and every interpolated point.
+    return assemble(f"""
+        MPPEM[ ] PUSHB[ ] {minimum} GTEQ[ ] IF[ ]
+          PUSHB[ ] 1 SZPS[ ] SVTCA[0]
+          PUSHB[ ] {low} SRP1[ ] PUSHB[ ] {high} SRP2[ ]
+          NPUSHB[ ] {points} PUSHB[ ] {len(ys)-2} SLOOP[ ] IP[ ]
         EIF[ ]
     """)
 
