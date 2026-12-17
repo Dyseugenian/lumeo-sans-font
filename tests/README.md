@@ -55,3 +55,12 @@ The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic 
 ## Numeric colon alignment
 
 Run `python tests/colons.py` on Windows. It compares the midpoint between the two dot centers with the fitted height center of the digit one. The tolerance is 0.25 px at 9 through 32 px across 18 styles, four colon variants and three horizontal phases. Each static sample must match its variable instance.
+
+
+## Mixed text and numeric alignment
+
+Run `python tests/contexts.py` on Windows for a diagnostic report in `build/contexts.txt`. It uses HarfBuzz shaping and DirectWrite masks on the 18 static faces and both variable slopes at weights 150 through 850 in steps of 100. Variable labels such as Regular850 denote an intermediate instance.
+
+The pair scan covers all within-script English and Russian letter pairs, digit pairs, numeric separators and a mixed corpus at 15 sizes from 9 to 64 px. It starts each pair at phase zero and rounds the second origin to the nearest third of a pixel. Flags count distinct tested pair placements with shared subpixels at 50% coverage or higher. Review joins such as ff in context. Missing characters and blank masks are listed first when found.
+
+For each integer size from 9 to 64 px, compare operators in compact, spaced and tabular-digit expressions against the median visible midpoint of 0 through 9 at three horizontal phases. Positive offsets are above the digits. The colon uses the mean of its two ink centers. Other symbols use the midpoint of rows reaching 32/255 coverage. Optical asymmetry can be intentional. This report is advisory and does not update the pixel grid.
