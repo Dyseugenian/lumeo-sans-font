@@ -211,7 +211,7 @@ def build(output=ROOT, weight_hints="reviewed"):
                 font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             save(font, static, f"LumeoSans-{style}")
             rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
-        (static / "static.css").write_text("\n".join(rules), encoding="utf-8")
+        (static / "static.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         rules = []
         for base in VARIABLE:
             name = f"LumeoSansVariable-{base}"
@@ -219,7 +219,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             set_version(font)
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
-        (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8")
+        (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         install(static, output, "static")
         install(variable, output, "variable")
 
