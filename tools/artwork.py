@@ -1,8 +1,8 @@
 """Render README specimens on Windows with the dependencies from tests/requirements.txt."""
-from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
-import sys
+import subprocess
+from tempfile import TemporaryDirectory
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -10,9 +10,6 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-from grid import face_for, raster, release
-from instances import factory
 
 BLUE, INK, LIME = "#323ae1", "#141735", "#e3ff92"
 REG = ROOT / "fonts/static/LumeoSans-Regular.ttf"
@@ -105,48 +102,67 @@ def usage():
     save("usage", 1100, 948, "Lumeo Sans — Northern lights / Северное сияние")
 
 
-def pixels(dw, face, text, px, x, y, zoom):
-    # Keep each coverage sample on its original grid. Collapse RGB to grey.
-    masks = defaultdict(int)
-    offset = 0
-    for gid, p in shape(text):
-        origin, phase = divmod(round((offset + p.x_offset)*px*3/font("Regular")[0].face.upem), 3)
-        left, top, stride, data = raster(dw, face, gid, px, phase)
-        for i in range(0, len(data), 3):
-            key = (origin + left + i % stride // 3, top + i // stride)
-            masks[key] = max(masks[key], round(sum(data[i:i+3])/3))
-        offset += p.x_advance
-    groups = defaultdict(list)
-    for (u, v), alpha in masks.items():
-        if alpha:
-            groups[alpha].append(f"M{u} {v}h1v1h-1Z")
-    parts.append(f'<g transform="translate({x} {y}) scale({zoom})" fill="{INK}" shape-rendering="crispEdges">')
-    for alpha, path in sorted(groups.items()):
-        parts.append(f'<path opacity="{alpha/255:.4f}" d="{"".join(path)}"/>')
-    parts.append("</g>")
-
-
-def density():
-    rect(0, 0, 900, 391, "#f8f9ff")
-    for x, name in [(31, "14.4 PT"), (196, "1×   ORIGINAL"), (554, "3×   DETAIL")]:
-        label(x, 41, name, 14, "SemiBold", BLUE, track=1.1)
-    dw = factory()
-    face = face_for(dw, REG)
-    try:
-        for i, dpi in enumerate((100, 75, 50)):
-            px = round(14.4*dpi/72)
-            y = 121 + 108*i
-            rect(30, y-58, 840, 1, "#cdd0e4")
-            label(30, y-4, f"{dpi} DPI", 23, "SemiBold")
-            label(31, y+20, f"{px} px", 16, "Medium", BLUE)
-            pixels(dw, face, "Gate 3   /   Выход 3   ·   08:45", px, 196, y, 1)
-            pixels(dw, face, "Aa Яя 3:8", px, 554, y+round(px*.65), 3)
-    finally:
-        release(face)
-        release(dw)
-    save("density", 900, 391, "Lumeo Sans Regular — 100, 75 and 50 DPI at 14.4 pt")
+def density(browser):
+    # Capture the text once. Copy those exact pixels to the right without
+    # interpolation. One PNG keeps GitHub from snapping individual SVG pixels.
+    html = """<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Lumeo;src:url('REGULAR')}
+@font-face{font-family:Lumeo;font-weight:600;src:url('SEMIBOLD')}
+body{margin:0;overflow:hidden}
+</style>
+<canvas width="760" height="376"></canvas>
+<script>
+const ctx = document.querySelector('canvas').getContext('2d');
+const ink = '#141735', blue = '#323ae1', paper = '#f8f9ff';
+function text(c, s, x, y, px, weight=400, color=ink) {
+    c.fillStyle = color;
+    c.font = weight + ' ' + px + 'px Lumeo';
+    c.fillText(s, x, y);
+}
+Promise.all([document.fonts.load('400 20px Lumeo'), document.fonts.load('600 20px Lumeo')])
+.then(() => {
+    ctx.fillStyle = paper;
+    ctx.fillRect(0,0,760,376);
+    ctx.imageSmoothingEnabled = false;
+    text(ctx,'14.4 PT',26,35,13,600,blue);
+    text(ctx,'ACTUAL SIZE',166,35,13,600,blue);
+    text(ctx,'PIXEL DETAIL',438,35,13,600,blue);
+    for (const [i, px] of [20,15,10].entries()) {
+        const y = 105 + i*106;
+        const scale = 60/px;
+        ctx.fillStyle = '#cdd0e4';
+        ctx.fillRect(26,y-49,708,1);
+        text(ctx,(100-i*25)+' DPI',26,y,22,600);
+        text(ctx,px+' px',27,y+23,15,400,blue);
+        const strip = document.createElement('canvas');
+        strip.width = 245;
+        strip.height = 35;
+        const c = strip.getContext('2d');
+        c.fillStyle = paper;
+        c.fillRect(0,0,245,35);
+        text(c,'Gate  /  Выход',1,24,px);
+        const clock = Math.round(8*px);
+        text(c,'08:45',clock,24,px);
+        ctx.drawImage(strip,165,y-18);
+        ctx.drawImage(strip,clock-1,24-px,Math.ceil(px*3.2),px+2,
+                      435,y-39,Math.ceil(px*3.2)*scale,(px+2)*scale);
+        text(ctx,scale+'×',698,y+5,17,600,blue);
+    }
+});
+</script>"""
+    for placeholder, style in (("REGULAR", "Regular"), ("SEMIBOLD", "SemiBold")):
+        html = html.replace(placeholder, REG.with_name(f"LumeoSans-{style}.ttf").as_uri())
+    with TemporaryDirectory() as tmp:
+        page = Path(tmp) / "density.html"
+        page.write_text(html, encoding="utf8")
+        subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
+                        f"--user-data-dir={tmp}/profile", "--hide-scrollbars",
+                        "--allow-file-access-from-files", "--virtual-time-budget=2000",
+                        "--force-device-scale-factor=1", "--window-size=760,376",
+                        f"--screenshot={ROOT / 'docs/density.png'}", page.as_uri()], check=True)
 
 
 if __name__ == "__main__":
     usage()
-    density()
+    density(r"C:\Program Files\Google\Chrome\Application\chrome.exe")

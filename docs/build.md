@@ -90,4 +90,4 @@ Lumeo Sans is an independent modification of [Inter v4.1](https://github.com/rsm
 
 ## README artwork
 
-On Windows, run `python tools/artwork.py` with the test dependencies after building the fonts. It updates the usage and density SVGs. The cover is separate. The density comparison uses the Regular TTF, HarfBuzz positioning and DirectWrite RGB masks averaged to grayscale before display gamma. Check the SVGs at native size and at README width.
+On Windows, run `python tools/artwork.py` with the test dependencies after building the fonts. It outlines the usage SVG and captures the density PNG with Chrome in a temporary profile. The cover is separate. The comparison renders Regular at 20, 15 and 10 CSS pixels with a device scale factor of one. It enlarges the timestamp pixels without interpolation. Keep this sample as a PNG so the browser scales the whole image together. Inspect it at native size and at narrower README widths.

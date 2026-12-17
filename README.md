@@ -14,9 +14,9 @@ Use proportional digits in running text and **tabular figures** for clocks, pric
 
 ## Small text on screen
 
-[![Lumeo Sans Regular at 100, 75 and 50 DPI. Gate 3 and Выход 3 appear at 20, 15 and 10 pixels, alongside enlarged Latin, Cyrillic and numeric samples.](docs/density.svg)](docs/density.svg)
+[![Lumeo Sans Regular at 100, 75 and 50 DPI. Gate and Выход appear at 20, 15 and 10 pixels alongside magnified timestamps.](docs/density.png)](docs/density.png)
 
-[Open at native size](docs/density.svg) to inspect the pixels. Each row simulates the same 14.4 pt text at a different density. The samples use Windows DirectWrite coverage averaged to grayscale. The right column enlarges each pixel three times. Display scaling and smoothing can change the result on your screen.
+[View at native size](docs/density.png) to inspect the pixels. Chrome rendered the same 14.4 pt label at 20, 15 and 10 px to simulate three screen densities. The enlarged crops show the exact pixels of each timestamp at the same height.
 
 ## Get started
 
