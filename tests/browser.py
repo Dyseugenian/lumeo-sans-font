@@ -17,8 +17,10 @@ from masters import STYLES, slope
 
 FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
 SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ", "Вв B8 88 Восемь"]
+STEM_WEIGHTS = [415, 416, 418, 419, 513, 514, 531, 532]
 CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs
 CHECKS += 2 * 8 * 2 * 24 * 2  # slopes, intervals, adjacent weights, sizes, themes
+CHECKS += len(STEM_WEIGHTS) * 2
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -54,6 +56,16 @@ async function run(){
                           return c.every((v,i)=>v===d[i])})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
         checks++;
       });
+    }
+    if(name === "LumeoSans-Regular"){
+      for(const w of STEM_WEIGHTS)for(const dark of [false,true]){
+        const text = STEM_TEXT;
+        const a = pixels(families[2], w, 9, text, dark);
+        const b = pixels(families[3], w, 9, text, dark);
+        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !a.every((v,i)=>v===b[i]))
+          throw Error("9px stem format mismatch or blank at "+w);
+        checks++;
+      }
     }
     if(weight < 900){
       const text = "N H 123 50% " + strings[3] + " " + strings[4];
@@ -106,6 +118,8 @@ def main():
         def do_GET(self):
             if self.path == key:
                 page = PAGE.replace(b"FACES", json.dumps(FACES).encode())
+                page = page.replace(b"STEM_WEIGHTS", json.dumps(STEM_WEIGHTS).encode())
+                page = page.replace(b"STEM_TEXT", json.dumps("ы ф").encode())
                 content, mime = page.replace(b"SAMPLES", json.dumps(SAMPLES).encode()), "text/html"
             elif self.path[1:] in files:
                 path = files[self.path[1:]]

@@ -17,7 +17,7 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
-Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows twelve character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven specific regression cases. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
+Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and around both ends of the upright 9 px stem adjustments for ы and ф. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 
 ## Review an intentional change
 

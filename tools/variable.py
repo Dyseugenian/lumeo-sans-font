@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import TEXT, WEIGHT, install, normalized, program_for
+from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, install, normalized, program_for
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -123,6 +123,9 @@ def hint(font, base, fonts, folder, mode):
             sizes = None if profile is None else {int(w): v[interpolated[name]] for w, v in profile.items()}
             code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, code,
                                start=start, sizes_by_weight=sizes)
+            char = interpolated[name]
+            if base == "Regular" and char in STEM_WINDOWS:
+                code += align_stem(char, glyph)
         set_bytecode(font["glyf"][name], code)
         longest = max(longest, len(code))
     return longest

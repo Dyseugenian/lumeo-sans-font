@@ -138,3 +138,29 @@ def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None)
     if len(code) > 65535:
         raise ValueError(f"Interpolation exceeds the TrueType program limit for glyph {gid}")
     return code
+
+
+# The right edge rounds up before the left at 9 ppem in DirectWrite.
+# Bounds are half-open F2Dot14 intervals from GETVARIATION. The final
+# contour in each upright glyph is its rectangular vertical stem.
+STEM_WINDOWS = {"ы": (22, 501, 615), "ф": (36, 3704, 4320)}
+
+
+def align_stem(char, glyph):
+    first, low, high = STEM_WINDOWS[char]
+    if (glyph.endPtsOfContours[-2:] != [first - 1, first + 3] or
+            glyph.coordinates[first][0] != glyph.coordinates[first + 1][0] or
+            glyph.coordinates[first][0] >= glyph.coordinates[first + 2][0]):
+        raise ValueError(f"Review the 9 ppem stem in {char}")
+    # Move just the left edge right by one 26.6 unit during the overshoot.
+    return assemble(f"""
+        MPPEM[ ] PUSHB[ ] 9 EQ[ ]
+        PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {low} GTEQ[ ] AND[ ]
+        PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {high} LT[ ] AND[ ]
+        IF[ ]
+          SVTCA[1]
+          PUSHB[ ] {first} 1 SHPIX[ ]
+          PUSHB[ ] {first + 1} 1 SHPIX[ ]
+          SVTCA[0]
+        EIF[ ]
+    """)

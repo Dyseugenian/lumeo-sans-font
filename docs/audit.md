@@ -14,7 +14,7 @@ Version 1.018 adds 13 static styles and two variable fonts. Before the intermedi
 | FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, zero review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,496 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,512 matching canvas pairs in each browser |
 
 The Thin and Thin Italic masters include horizontal adjustments of up to 12 font units to preserve both counters of В, в, B and 8. All 27 previously flagged samples passed at the original thresholds. The audit now fails if any of these characters loses a counter at 9–32 px in either style. Hairline strokes can still be lighter than a full pixel. Use Thin for large text.
 
@@ -26,7 +26,7 @@ The variable fonts store every point delta. With inferred deltas, DirectWrite pl
 
 ### Intermediate weights in DirectWrite
 
-The Windows sweep compared every adjacent integer weight from 100 to 900 in both slopes at 9–32 px. It covered English and Russian letters in both cases, digits, % and ‰ at horizontal phase zero. Each step measures the percentage change in the sum of DirectWrite subpixel coverage values relative to the lighter weight, before gamma correction. This measures ink coverage. Perceived contrast also depends on the display and renderer.
+Before the 9 px stem correction, the Windows sweep compared every adjacent integer weight from 100 to 900 in both slopes at 9–32 px. It covered English and Russian letters in both cases, digits, % and ‰ at horizontal phase zero. Each step measures the percentage change in the sum of DirectWrite subpixel coverage values relative to the lighter weight, before gamma correction. This measures ink coverage. Perceived contrast also depends on the display and renderer.
 
 | Steps | Pairs | Changes over 5% before → after | Decreases over 5% before → after |
 | --- | ---: | ---: | ---: |
@@ -36,9 +36,9 @@ The Windows sweep compared every adjacent integer weight from 100 to 900 in both
 
 The last two rows are subsets of the first. The baseline is the variable build at fab19cdb. The [calibration](build.md#intermediate-weight-hints) selects interpolated vertical hints by character, slope, size and weight interval. The final sweep matched the selected coverage throughout. The new instructions increase the combined WOFF2 size from 1.85 to 2.70 MB.
 
-At weights 400–900 the two remaining decreases above 5% both occur at 9 px in upright text. They affect ы at 418 → 419 (−5.69%) and ф at 531 → 532 (−5.37%). Both were present before calibration.
+A follow-up sweep compared the upright 9 px stems against f8d74556 at every integer weight from 400 through 900 and three horizontal phases. Coverage changes at 418 → 419 for ы fell from −5.69% to +0.14%. At 531 → 532 for ф they went from −5.37% to −0.17%. The preceding increases at 415 → 416 and 513 → 514 also fell below 5%. Neither letter had a decrease exceeding 5% in this range. Increases above 5% remain at weights 511 and 584 for ы and 419 and 592 for ф.
 
-Thin strokes remain sensitive to rounding. Of the 354 remaining changes over 5% at the old switches, 284 occur at 149 → 150. In particular, upright I at 10 px still gains 32.52% coverage there. The regression test records the full switch counts and enforces the 5% limit on seven targeted cases. Browser comparisons check format parity, not the smoothness of every step.
+Thin strokes remain sensitive to rounding. Of the 354 remaining changes over 5% at the old switches, 284 occur at 149 → 150. In particular, upright I at 10 px still gains 32.52% coverage there. The regression test records the full switch counts and enforces the 5% limit on seven midpoint cases and the two stem windows. Browser comparisons check format parity, not the smoothness of every step.
 
 ### Earlier FontBakery results
 
