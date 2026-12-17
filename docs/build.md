@@ -90,4 +90,10 @@ Lumeo Sans is an independent modification of [Inter v4.1](https://github.com/rsm
 
 ## README artwork
 
-On Windows, run `python tools/artwork.py` with the test dependencies after building the fonts. It outlines the usage SVG and captures the density PNG with Chrome in a temporary profile. The cover is separate. The comparison renders Regular at 20, 15 and 10 CSS pixels with a device scale factor of one. It enlarges the timestamp pixels without interpolation. Keep this sample as a PNG so the browser scales the whole image together. Inspect it at native size and at narrower README widths.
+Run `python tools/dev.py artwork` after building the fonts. The local `verify --package` and `check --package` commands also refresh the artwork after tests pass. They use the test dependencies and a temporary Chrome profile. Set `LUMEO_CHROME` to override the browser path.
+
+- Edit [artwork.json](../tools/artwork.json) for the bilingual samples, values and cover copy. Keep the existing row counts and adjust the README alt text if the examples change.
+- Edit [artwork.py](../tools/artwork.py) for layout, colors and typography. It shapes the current static TTFs with HarfBuzz and draws the outlines directly into the cover and usage SVGs.
+- Keep the low-DPI panel as a PNG. Chrome renders Regular at 20, 15 and 10 pixels. Each timestamp crop is enlarged to the same scale without interpolation. Separate SVG pixel rectangles lose strokes when GitHub resizes the image.
+
+Review all three images at native size and README width. Commit updated images with the font changes. The release workflow packages the committed fonts and leaves the README artwork outside the ZIPs.

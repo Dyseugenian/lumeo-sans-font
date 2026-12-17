@@ -1,0 +1,22 @@
+{
+  "cover": {
+    "eyebrow": "OPEN SOURCE TYPEFACE",
+    "name": "Lumeo Sans",
+    "tagline": "Smooth curves. Clear text.",
+    "footer": "Latin    /    Кириллица     •     100–900     •     TTF + WOFF2"
+  },
+  "display": ["Northern lights", "Северное сияние"],
+  "schedule_and_prices": [
+    ["08:05", "Helsinki", "Ticket", "€24.50"],
+    ["12:40", "Таллин", "Багаж", "€12.00"],
+    ["17:15", "Riga", "Discount", "−€3.65"],
+    ["21:30", "Вильнюс", "Итого", "€32.85"]
+  ],
+  "statistics": [
+    ["+12.8%", "Growth   /   Рост"],
+    ["−4.5 °C", "Air   /   Воздух"],
+    ["±0.03", "Error   /   Погрешность"]
+  ],
+  "symbols": "№   #   @   &   ₽   $   £   ‰   ×   ÷   ≈   ≤   ≥   ∑   √   ∞",
+  "density": ["Gate  /  Выход", "08:45"]
+}

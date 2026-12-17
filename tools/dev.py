@@ -56,13 +56,17 @@ def main():
         from probe import main as probe
         return probe(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__, epilog="Use probe --help for glyph metrics and Git comparisons.")
-    parser.add_argument("mode", choices=["verify", "check", "ui"],
-                        help="verify builds then checks, check uses existing files, ui tests the specimen only")
-    parser.add_argument("--package", action="store_true", help="refresh local ZIPs after successful checks")
+    parser.add_argument("mode", choices=["verify", "check", "ui", "artwork"],
+                        help="verify builds then checks, check uses existing files, ui tests the specimen, artwork renders README images")
+    parser.add_argument("--package", action="store_true", help="refresh README images and local ZIPs after successful checks")
     args = parser.parse_args()
-    if sys.platform != "win32" and args.mode != "ui":
+    if args.package and args.mode not in ("verify", "check"):
+        parser.error("--package requires verify or check")
+    if sys.platform != "win32" and args.mode in ("verify", "check"):
         parser.error("Complete checks require Windows DirectWrite")
     LOGS.mkdir(parents=True, exist_ok=True)
+    if args.mode == "artwork":
+        return 0 if run(("artwork", "tools/artwork.py")) else 1
     if args.mode == "verify" and not run(("build", "tools/build.py")):
         return 1
     jobs = [("ui", "tests/browser.py", browser("chrome"), "--specimen")]
@@ -76,6 +80,8 @@ def main():
     if not all(passed):
         return 1
     if args.package:
+        if not run(("artwork", "tools/artwork.py")):
+            return 1
         from build import VERSION
         if not run(("package", "tools/package.py", "v" + VERSION)):
             return 1
