@@ -2,26 +2,13 @@
 
 ## 1.018
 
-- Centered the colon in times and uppercase text, including tabular and square-dot variants.
-
-- Raised the Thin and Thin Italic weight floor for more even strokes at display sizes. Variable weights below 200 follow the new endpoints. Thin spacing and line breaks may change.
-- Corrected uneven diagonals in Thin and Thin Italic, including N, A, K, Z, z, А, Ж, К, ж and к. The variable fonts interpolate these corrections through 96 px.
-- Updated the offline specimen with equal Latin and Cyrillic panels, script swapping, a character map and a Thin preset.
-
-- Rebalanced upright lowercase Cyrillic в in headings at 20–32 px for weights 400–900. The upper opening stays smaller than the lower one in DirectWrite.
-
-- Added Thin, ExtraLight, Light, ExtraBold and Black, and italics for every weight. The family now has 18 static styles.
-- Added two variable fonts, Variable Regular and Variable Italic, with weights from 100 to 900. At the nine named weights they render exactly like the static fonts in DirectWrite at 9–32 px.
-- Smoothed variable weight transitions for English and Russian letters, digits, % and ‰ at 9–32 px. Named weights retain their original hints.
-- Smoothed both increases and decreases in stroke weight for upright ы and ф at 9 px across weights 400–900 in DirectWrite.
-- Carried the Cyrillic, М, 1, 3, % and ‰ drawings and the mark positioning of the current family into the new weights.
-- Closed the wide gap inside ы, Ы, ӹ and Ӹ in all styles. Letter widths are unchanged.
-- Adjusted the left stem of ы and ӹ in Thin Italic and ExtraLight Italic to keep the counter visible at small sizes.
-- Tightened the gap in ы and ӹ in upright weights 400–900 and italics 700–900 so the stem stays closer to the bowl than to х in Выход.
-- Refined the curves and stems of В, в, B and 8 in Thin and Thin Italic, including related accented forms and the tabular eight.
-- Made no other changes to the drawings and spacing of Regular, Italic, Medium, SemiBold and Bold.
-- Release packages now contain 20 desktop fonts, 20 web fonts or all 40. Packaging stops if a style, version or axis range is wrong.
-- Extended the grid, shaping, browser and macOS checks to the whole family and added a comparison between static and variable fonts.
+- The family now includes nine weights from Thin to Black, each with an italic, plus two variable fonts covering weights 100–900.
+- Time separators, math operators and dashes align more closely with digits. Thin horizontal bars and division dots stay visible at small sizes.
+- Adjusted spacing for Latin and Cyrillic pairs such as ff, Ty, Гт and Ту. Text may wrap differently, especially in heavier weights.
+- Refined Cyrillic в, ы and Ы, the counters in В, B and 8, and the diagonals of Thin and Thin Italic. Increased the minimum stroke weight in Thin.
+- Smoothed weight changes in the variable fonts, including ы and ф at 9 px.
+- The offline specimen lets you compare Latin and Cyrillic, explore the character map and try your own text in light and dark modes.
+- Added checks for numeric alignment, overlapping pairs and static versus variable rendering across the family.
 
 ## 1.017
 

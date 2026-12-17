@@ -87,3 +87,7 @@ git archive --format=zip --output=../lumeo-1.013.zip v1.013 lab/1.013
 ## Design source
 
 Lumeo Sans is an independent modification of [Inter v4.1](https://github.com/rsms/inter/releases/tag/v4.1), based on InterVariable.ttf and InterVariable-Italic.ttf (internal version 4.001, git-9221beed3). Changes include letter proportions, spacing, alternate glyphs and TrueType hinting.
+
+## README artwork
+
+On Windows, run `python tools/artwork.py` with the test dependencies after building the fonts. It updates the usage and density SVGs. The cover is separate. The density comparison uses the Regular TTF, HarfBuzz positioning and DirectWrite RGB masks averaged to grayscale before display gamma. Check the SVGs at native size and at README width.
