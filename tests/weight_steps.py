@@ -19,8 +19,6 @@ CASES = {("Regular", 150, "N", 10), ("Italic", 150, "N", 10),
 PROBES = [("в", 13), ("в", 11), ("Г", 17), ("N", 10), ("Э", 13), ("э", 22),
           ("ы", 14), ("I", 10), ("8", 15), ("З", 12), ("М", 16), ("H", 13),
           ("ы", 9), ("ф", 9)]
-# Include the start and end of each overshoot and the surrounding weights.
-STEM_STEPS = {"ы": range(410, 426), "ф": range(508, 539)}
 
 
 def measure(dw, path, steps, pairs):
@@ -71,7 +69,7 @@ def main():
                             drops += change < 0
                             midpoint = label == "midpoints" and (slope, w, c, px) in CASES
                             stem = (label == "sweep" and slope == "Regular" and px == 9
-                                    and w in STEM_STEPS.get(c, ()))
+                                    and c in ("ы", "ф") and 400 < w <= 900)
                             if midpoint or stem:
                                 failed.append(f"{slope} {c} {px}px {w-1} to {w}: {change:+.2f}%")
                         writer.writerow([label, slope, w-1, w, c, px, round(change, 5)])

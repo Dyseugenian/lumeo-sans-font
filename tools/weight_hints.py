@@ -146,21 +146,47 @@ def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None)
 STEM_WINDOWS = {"ы": (22, 501, 615), "ф": (36, 3704, 4320)}
 
 
+# The right edge can also gain a full subpixel across the whole stem at
+# once. Stagger the two endpoints over the preceding one or two weights.
+# Each entry gives the F2Dot14 crossing and (top, bottom) X shifts in
+# 1/64 px, oldest first. Above weight 400 one weight unit spans ~33 ticks.
+EDGE_RAMPS = {
+    "ы": ((3618, ((2, 0),)), (6029, ((1, 0), (2, 0)))),
+    "ф": ((592, ((1, -1), (1, 0))), (6260, ((1, 0), (2, 0)))),
+}
+
+
+def edge_ramp(char, first):
+    branches = []
+    for crossing, shifts in EDGE_RAMPS[char]:
+        for i, pair in enumerate(shifts):
+            high = crossing - 33 * (len(shifts) - i - 1)
+            moves = " ".join(f"PUSHW[ ] {point} {dx} SHPIX[ ]"
+                             for point, dx in enumerate(pair, first + 2) if dx)
+            branches.append(assemble(f"""
+                PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {high - 33} GTEQ[ ]
+                PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {high} LT[ ] AND[ ]
+                IF[ ] {moves} EIF[ ]
+            """))
+    return b"".join(branches)
+
+
 def align_stem(char, glyph):
     first, low, high = STEM_WINDOWS[char]
     if (glyph.endPtsOfContours[-2:] != [first - 1, first + 3] or
             glyph.coordinates[first][0] != glyph.coordinates[first + 1][0] or
+            glyph.coordinates[first + 2][0] != glyph.coordinates[first + 3][0] or
+            glyph.coordinates[first + 2][1] <= glyph.coordinates[first + 3][1] or
             glyph.coordinates[first][0] >= glyph.coordinates[first + 2][0]):
         raise ValueError(f"Review the 9 ppem stem in {char}")
-    # Move just the left edge right by one 26.6 unit during the overshoot.
-    return assemble(f"""
-        MPPEM[ ] PUSHB[ ] 9 EQ[ ]
-        PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {low} GTEQ[ ] AND[ ]
+    # The left edge moves one 26.6 unit during the earlier overshoot.
+    left = assemble(f"""
+        PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {low} GTEQ[ ]
         PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {high} LT[ ] AND[ ]
         IF[ ]
-          SVTCA[1]
           PUSHB[ ] {first} 1 SHPIX[ ]
           PUSHB[ ] {first + 1} 1 SHPIX[ ]
-          SVTCA[0]
         EIF[ ]
     """)
+    return (assemble("MPPEM[ ] PUSHB[ ] 9 EQ[ ] IF[ ] SVTCA[1]") +
+            left + edge_ramp(char, first) + assemble("SVTCA[0] EIF[ ]"))

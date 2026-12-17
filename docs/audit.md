@@ -14,7 +14,7 @@ Version 1.018 adds 13 static styles and two variable fonts. Before the intermedi
 | FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, zero review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,512 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,536 matching canvas pairs in each browser |
 
 The Thin and Thin Italic masters include horizontal adjustments of up to 12 font units to preserve both counters of В, в, B and 8. All 27 previously flagged samples passed at the original thresholds. The audit now fails if any of these characters loses a counter at 9–32 px in either style. Hairline strokes can still be lighter than a full pixel. Use Thin for large text.
 
@@ -36,9 +36,11 @@ Before the 9 px stem correction, the Windows sweep compared every adjacent integ
 
 The last two rows are subsets of the first. The baseline is the variable build at fab19cdb. The [calibration](build.md#intermediate-weight-hints) selects interpolated vertical hints by character, slope, size and weight interval. The final sweep matched the selected coverage throughout. The new instructions increase the combined WOFF2 size from 1.85 to 2.70 MB.
 
-A follow-up sweep compared the upright 9 px stems against f8d74556 at every integer weight from 400 through 900 and three horizontal phases. Coverage changes at 418 → 419 for ы fell from −5.69% to +0.14%. At 531 → 532 for ф they went from −5.37% to −0.17%. The preceding increases at 415 → 416 and 513 → 514 also fell below 5%. Neither letter had a decrease exceeding 5% in this range. Increases above 5% remain at weights 511 and 584 for ы and 419 and 592 for ф.
+A follow-up sweep compared the upright 9 px stems against f8d74556 at every integer weight from 400 through 900 and three horizontal phases. Coverage changes at 418 → 419 for ы fell from −5.69% to +0.14%. At 531 → 532 for ф they went from −5.37% to −0.17%. The preceding increases at 415 → 416 and 513 → 514 also fell below 5%. Neither letter had a decrease exceeding 5% in this range. Four increases still exceeded 5% in that build.
 
-Thin strokes remain sensitive to rounding. Of the 354 remaining changes over 5% at the old switches, 284 occur at 149 → 150. In particular, upright I at 10 px still gains 32.52% coverage there. The regression test records the full switch counts and enforces the 5% limit on seven midpoint cases and the two stem windows. Browser comparisons check format parity, not the smoothness of every step.
+The next adjustment spread the right edge transitions over two or three weights. Compared with 3ccaa59a, the increase at 510 → 511 for ы went from 5.63% to 2.58% and at 583 → 584 from 5.29% to 1.69%. For ф the increase at 418 → 419 went from 6.86% to 2.00% and at 591 → 592 from 5.24% to 1.47%. All 3,000 adjacent pairs for these two upright letters at 9 px across weights 400–900 and three horizontal phases stayed below 5% in absolute value. The largest change was 4.64%.
+
+Thin strokes remain sensitive to rounding. Of the 354 remaining changes over 5% at the old switches, 284 occur at 149 → 150. In particular, upright I at 10 px still gains 32.52% coverage there. The regression test records the full switch counts and enforces the 5% limit on seven midpoint cases and every integer step at phase zero for upright ы and ф at 9 px from weight 400 to 900. Browser comparisons check format parity, not the smoothness of every step.
 
 ### Earlier FontBakery results
 
