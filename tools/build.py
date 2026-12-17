@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from fontTools.ttLib import TTFont
 from masters import STYLES, load_master
 from variable import build_variable
+from weight_hints import balance_ve
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,6 +184,11 @@ def build(output=ROOT, weight_hints="reviewed"):
             hint_m(font)
             if style == "Bold":
                 hint_bold_ve(font)
+            if weight >= 400 and not style.endswith("Italic"):
+                glyph = font["glyf"]["uni0432"]
+                code = glyph.program.getBytecode() + balance_ve(glyph)
+                glyph.program.fromBytecode(code)
+                font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             save(font, static, f"LumeoSans-{style}")
             rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
         (static / "static.css").write_text("\n".join(rules), encoding="utf-8")

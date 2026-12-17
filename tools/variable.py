@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, install, normalized, program_for
+from weight_hints import STEM_WINDOWS, TEXT, WEIGHT, align_stem, balance_ve, install, normalized, program_for
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -126,6 +126,10 @@ def hint(font, base, fonts, folder, mode):
             char = interpolated[name]
             if base == "Regular" and char in STEM_WINDOWS:
                 code += align_stem(char, glyph)
+        if base == "Regular" and name == "uni0432":
+            # Also cover shared and interpolated hints. Already balanced
+            # static branches have no excess left for this pass to move.
+            code += between(400, 950) + IF + balance_ve(font["glyf"][name]) + EIF
         set_bytecode(font["glyf"][name], code)
         longest = max(longest, len(code))
     return longest

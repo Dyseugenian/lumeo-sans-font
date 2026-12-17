@@ -2,6 +2,8 @@
 
 ## 1.018
 
+- Rebalanced upright lowercase Cyrillic в in headings at 20–32 px for weights 400–900. The upper opening stays smaller than the lower one in DirectWrite.
+
 - Added Thin, ExtraLight, Light, ExtraBold and Black, and italics for every weight. The family now has 18 static styles.
 - Added two variable fonts, Variable Regular and Variable Italic, with weights from 100 to 900. At the nine named weights they render exactly like the static fonts in DirectWrite at 9–32 px.
 - Smoothed variable weight transitions for English and Russian letters, digits, % and ‰ at 9–32 px. Named weights retain their original hints.

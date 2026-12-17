@@ -2,19 +2,22 @@
 
 ## 1.018: full family
 
-Version 1.018 adds 13 static styles and two variable fonts. Before the intermediate weight adjustment, a build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records, checksums and the gap inside ы, Ы, ӹ and Ӹ.
+Version 1.018 adds 13 static styles and two variable fonts. Before the intermediate weight adjustment, a build from a folder holding only `sources` and `tools` reproduced all 40 font files and both stylesheets byte for byte on Windows. Regular, Italic, Medium, SemiBold and Bold differ from 1.017 only in their version records, checksums the gap inside ы, Ы, ӹ and Ӹ and upright lowercase в hinting.
 
 | Check | Scope | Result |
 | --- | --- | --- |
 | Static against variable, DirectWrite | 128 characters × 18 styles × 24 integer sizes × three horizontal phases | 165,888 identical masks and origins |
-| Static against variable, all glyphs | Every glyph in 18 styles at 9–32 px, phase 0 | 1,271,376 identical pairs |
+| Static against variable, all glyphs before the stem and в revisions | Every glyph in 18 styles at 9–32 px, phase 0 | 1,271,376 identical pairs |
+| Upright в counter proportions | All integer weights 400–900, 20–32 px, three phases | 19,539 comparisons passed |
 | DirectWrite alignment | English, Russian and digits, 9–32 px, 18 styles | 165,888 samples passed |
 | Intermediate weights | 4,992,000 adjacent pairs, phase 0 | No blank glyphs. See coverage changes below |
 | HarfBuzz | 129,042 word and pair runs | Static and variable shaping match. The five earlier styles are unchanged |
 | FreeType | 128 characters × 18 styles × 24 sizes | 55,296 nonblank samples, zero review flags |
 | Base drawings | 739 accented letters and lookalikes per style | No differences from the base letter |
 | OpenType Sanitizer | TTF and WOFF2 | All 40 files passed |
-| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 14,536 matching canvas pairs in each browser |
+| Chrome and Firefox on Windows | Static and variable, TTF and WOFF2, two backgrounds | 17,128 matching canvas pairs in each browser |
+
+The 27 px Bold rendering of в in Свет в мастерской had a larger upper counter. DirectWrite masks at the three tested phases matched from 1.014 through c9e56f3e. The new hint moves the crossbar upward where needed. At phase zero the estimated upper and lower white areas changed from 19.75 and 16.64 to 15.69 and 20.05 square pixels. The weight sweep for в at 20–32 px from 399 through 900 stayed below 5% per step at phase zero.
 
 The Thin and Thin Italic masters include horizontal adjustments of up to 12 font units to preserve both counters of В, в, B and 8. All 27 previously flagged samples passed at the original thresholds. The audit now fails if any of these characters loses a counter at 9–32 px in either style. Hairline strokes can still be lighter than a full pixel. Use Thin for large text.
 

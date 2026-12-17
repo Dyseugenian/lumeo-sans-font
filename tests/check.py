@@ -94,7 +94,7 @@ for base in VARIABLE:
 
 if sys.platform == "win32":
     import subprocess
-    for test in ("grid.py", "instances.py"):
+    for test in ("grid.py", "instances.py", "ve_counters.py"):
         subprocess.run([sys.executable, str(ROOT / "tests" / test)], check=True)
 else:
     print("SKIP: DirectWrite grid tests require Windows")

@@ -190,3 +190,30 @@ def align_stem(char, glyph):
     """)
     return (assemble("MPPEM[ ] PUSHB[ ] 9 EQ[ ] IF[ ] SVTCA[1]") +
             left + edge_ramp(char, first) + assemble("SVTCA[0] EIF[ ]"))
+
+
+def balance_ve(glyph):
+    """Keep the upper counter of upright Cyrillic ve slightly smaller."""
+    if list(glyph.endPtsOfContours) != [16, 25, 34]:
+        raise ValueError("Review U+0432 counter points")
+    # Compare the fitted vertical spans (34-26) and (25-17) in 26.6 px.
+    # Move the crossbar by half the excess plus 3/16 px and ease the two bends with it.
+    return assemble("""
+        MPPEM[ ] PUSHB[ ] 20 GTEQ[ ] MPPEM[ ] PUSHB[ ] 32 LTEQ[ ] AND[ ]
+        IF[ ]
+          SVTCA[0] PUSHB[ ] 1 SZPS[ ]
+          PUSHB[ ] 34 GC[0] PUSHB[ ] 26 GC[0] SUB[ ]
+          PUSHB[ ] 25 GC[0] PUSHB[ ] 17 GC[0] SUB[ ] SUB[ ]
+          PUSHB[ ] 24 ADD[ ] DUP[ ] PUSHB[ ] 0 GT[ ]
+          IF[ ]
+            PUSHB[ ] 128 DIV[ ]
+            PUSHB[ ] 9 SLOOP[ ]
+            NPUSHB[ ] 7 8 9 23 24 25 26 27 28
+            PUSHB[ ] 10 CINDEX[ ] SHPIX[ ]
+            PUSHB[ ] 128 DIV[ ]
+            PUSHB[ ] 4 SLOOP[ ]
+            PUSHB[ ] 6 10 22 29
+            PUSHB[ ] 5 MINDEX[ ] SHPIX[ ]
+          ELSE[ ] POP[ ] EIF[ ]
+        EIF[ ]
+    """)
