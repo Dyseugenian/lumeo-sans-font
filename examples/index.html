@@ -19,6 +19,10 @@ label{display:flex;align-items:center;gap:8px;font-size:14px}
 input{accent-color:var(--accent);margin:0}input[type=range]{width:clamp(84px,11vw,170px)}
 output{font-variant-numeric:tabular-nums;min-width:3ch;font-weight:600}
 button,a{color:var(--accent)}button{border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px;font-weight:500;font-family:inherit;padding:8px 13px;cursor:pointer}
+#presets{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin-top:5px}
+#presets button{padding:5px 4px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:5px;background:transparent;border-color:transparent}
+#presets button:hover{background:var(--panel);border-color:var(--line)}
+#presets button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 h2,summary{font-weight:600;font-size:20px;margin:0 0 16px;letter-spacing:-.012em}
 h3,small,header span{font-size:14px;font-weight:550;color:var(--accent);margin:0 0 8px}
 section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:100px}
@@ -43,7 +47,10 @@ footer{padding:22px 0;font-size:14px}
 <header><h1>Lumeo Sans</h1><span id="status">Loading fonts…</span></header>
 </div>
 <aside><nav aria-label="Specimen controls">
+<div>
 <label>Weight <input id="weight" type="range" min="100" max="900" value="400"><output id="weightValue"></output></label>
+<div id="presets" role="group" aria-label="Weight presets"></div>
+</div>
 <label>Size <input id="size" type="range" min="9" max="96" value="32"><output id="sizeValue"></output></label>
 <label><input id="italic" type="checkbox"> Italic</label>
 <label><input id="dark" type="checkbox"> Dark</label>
@@ -99,12 +106,19 @@ for (const px of [9,10,11,12,14,16,18,24,32]) {
     '<div class="row sample" style="font-size:'+px+'px"><small>'+px+' px</small><span>Files and photos · 13:45</span><span lang="ru">Файлы и фотографии · 13:45</span></div>')
 }
 for (let w=100; w<=900; w+=100) {
+  const button = document.createElement('button')
+  button.textContent = w
+  button.onclick = () => { el('weight').value = w; update() }
+  el('presets').append(button)
   el('static').insertAdjacentHTML('beforeend',
     '<div class="row" style="font-weight:'+w+'"><small>'+w+'</small><span>Daylight 123<i>Daylight 123</i></span><span lang="ru">Дневной свет 123<i>Дневной свет 123</i></span></div>')
 }
 function update() {
   const italic = el('italic').checked
   root.style.setProperty('--weight', el('weightValue').value = el('weight').value)
+  for (const button of el('presets').children) {
+    button.setAttribute('aria-pressed', button.textContent === el('weight').value)
+  }
   root.style.setProperty('--size', el('sizeValue').value = el('size').value+'px')
   root.style.setProperty('--style', italic ? 'italic' : 'normal')
   root.classList.toggle('dark', el('dark').checked)
