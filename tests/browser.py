@@ -27,6 +27,14 @@ async function run(){
   const canvas = document.createElement("canvas");
   canvas.width = 850; canvas.height = 60;
   const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  // Compare all four channels together without a callback per byte.
+  function identical(a,b){
+    if(a.byteLength!==b.byteLength) return false;
+    const left=new Uint32Array(a.buffer,a.byteOffset,a.byteLength/4);
+    const right=new Uint32Array(b.buffer,b.byteOffset,b.byteLength/4);
+    for(let i=0;i<left.length;i++) if(left[i]!==right[i]) return false;
+    return true;
+  }
   const strings = SAMPLES;
   let checks=0;
   const pixels = (family, weight, px, text, dark, x=6) => {
@@ -54,7 +62,7 @@ async function run(){
         // advance, so repeat that case with the origin moved off the tie.
         const same = k ? [6,6.02] : [6];
         if(!same.some(x=>{const c=x===6?a:pixels(families[0],weight,px,text,dark,x), d=x===6?b:pixels(families[k+1],weight,px,text,dark,x);
-                          return c.every((v,i)=>v===d[i])})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
+                          return identical(c,d)})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
         checks++;
       });
     }
@@ -63,7 +71,7 @@ async function run(){
         const text = STEM_TEXT;
         const a = pixels(families[2], w, 9, text, dark);
         const b = pixels(families[3], w, 9, text, dark);
-        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !a.every((v,i)=>v===b[i]))
+        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !identical(a,b))
           throw Error("9px stem format mismatch or blank at "+w);
         checks++;
       }
@@ -73,7 +81,7 @@ async function run(){
       for(const w of [weight+49, weight+50])for(let px=9;px<=32;px++)for(const dark of [false,true]){
         const a = pixels(families[2], w, px, text, dark);
         const b = pixels(families[3], w, px, text, dark);
-        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !a.every((v,i)=>v===b[i]))
+        if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !identical(a,b))
           throw Error(variable+" format mismatch or blank at "+w+" "+px+"px");
         checks++;
       }
