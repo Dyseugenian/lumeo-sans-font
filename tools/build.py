@@ -7,6 +7,7 @@ from fontTools.ttLib import TTFont
 from masters import STYLES, load_master, raise_thin_floor
 from symbols import build_symbols
 from variable import build_variable
+from mono_hints import apply_regular
 from weight_hints import DIAGONALS, balance_ve, center_numeric_symbols, fit_diagonals, thin_n
 from fontTools.ttLib.tables.ttProgram import Program
 
@@ -219,9 +220,15 @@ def build(output=ROOT, weight_hints="reviewed"):
             name = f"LumeoSansVariable-{base}"
             font = build_variable(base, static, weight_hints)
             set_version(font)
+            if base == "Regular":
+                apply_regular(font, variable=True)
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
+        # Keep the monochrome pass out of variable master interpolation.
+        regular = TTFont(static / "LumeoSans-Regular.ttf", recalcTimestamp=False, lazy=False)
+        apply_regular(regular, variable=False)
+        save(regular, static, "LumeoSans-Regular")
         install(static, output, "static")
         install(variable, output, "variable")
 
