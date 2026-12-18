@@ -1,4 +1,7 @@
 """Targeted 1-bit grid fitting for the upright Regular master."""
+import json
+from pathlib import Path
+
 from fontTools.ttLib.tables.ttProgram import Program
 
 from weight_hints import WEIGHT, assemble
@@ -58,6 +61,50 @@ def corrections():
     }
 
 
+
+def alphabet(font):
+    """Fit upright outlines without moving either advance-width phantom point.
+
+    The reviewed profile stores horizontal offsets in 1/64 px at 9..24 ppem.
+    Offsets were selected within half a pixel using DirectWrite masks, matching
+    strokes, reflected diagonals, connected regions and adjacent-size ink area.
+    Zero retains the existing grid fit. Keep both scripts in the same profile.
+    """
+    path = Path(__file__).resolve().parents[1] / "sources/hinting/mono-regular.json"
+    profile = json.loads(path.read_text(encoding="utf8"))
+    rules = {}
+    for char, offsets in profile.items():
+        glyph = font["glyf"][font.getBestCmap()[ord(char)]]
+        if len(offsets) != 16 or any(abs(k) > 32 for k in offsets) or glyph.isComposite():
+            raise ValueError(f"Invalid monochrome profile for {char}")
+        count = len(glyph.coordinates)
+        points = " ".join(map(str, range(count)))
+        rules[char] = {
+            size: f"PUSH[] {count} SLOOP[] PUSH[] {points} {offset} SHPIX[]"
+            for size, offset in enumerate(offsets, 9) if offset
+        }
+
+    # A translation cannot separate these terminals or fit all three stems.
+    rules["s"].update(dict.fromkeys((10, 11), "SVTCA[0] " + move(range(4, 7), -.65)))
+    rules["ш"].update({
+        15: edge((3, 4), 5) + " " + edge((7, 8), 9),
+        16: edge((5, 6), 8) + " " + edge((7, 8), 10),
+    })
+    rules["щ"].update({
+        15: edge((1, 2), 3) + " " + edge((7, 8), 9),
+        16: edge((3, 4), 5),
+    })
+    rules["р"][21] = edge((2, 3), 3.75) + " SVTCA[0] " + move((31, 32), -.15)
+    rules["L"].update({18: edge((0, 1), 1), 24: edge((2, 3), 4)})
+    # Keep the bars of I centered on a one- or two-pixel stem.
+    small = " ".join((edge((0, 1, 4, 5), 0), edge((6, 7, 10, 11), 3),
+                      edge((2, 3), 1), edge((8, 9), 2)))
+    rules["I"] = dict.fromkeys(range(9, 15), small)
+    rules["I"][18] = edge((0, 1, 4, 5), 0) + " " + edge((2, 3), 1)
+    rules["I"].update(dict.fromkeys((23, 24), edge((6, 7, 10, 11), 5)))
+    return rules
+
+
 def program(sizes, variable):
     # Reject rotated, stretched, grayscale and subpixel rendering. Older
     # rasterizers may not report the extra GETINFO flags.
@@ -72,7 +119,7 @@ def program(sizes, variable):
 
 def apply_regular(font, *, variable):
     cmap = font.getBestCmap()
-    for char, sizes in corrections().items():
+    for char, sizes in (corrections() | alphabet(font)).items():
         glyph = font["glyf"][cmap[ord(char)]]
         if not hasattr(glyph, "program"):
             glyph.program = Program()

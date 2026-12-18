@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from build import STYLES, VARIABLE, VERSION, hint_m
 from masters import WEIGHTS
+from mono_hints import alphabet, program
 
 desktop = ROOT / "fonts/static"
 web = ROOT / "web/static"
@@ -51,8 +52,14 @@ for style, weight in STYLES.items():
         assert a.getCoordinates(ttf["glyf"]) == b.getCoordinates(woff["glyf"]), (name, glyph)
         assert getattr(a, "program", None) == getattr(b, "program", None), (name, glyph)
     hint_m(ttf)
-    for glyph in ("M", "uni041C", "uni043C"):
-        assert ttf["glyf"][glyph].program.getBytecode() == woff["glyf"][glyph].program.getBytecode()
+    # Reconstruct both build stages for the three independently checked M forms.
+    profile = alphabet(ttf) if style == "Regular" else {}
+    for char in "MМм":
+        glyph = ttf.getBestCmap()[ord(char)]
+        expected_code = ttf["glyf"][glyph].program.getBytecode()
+        if char in profile:
+            expected_code += program(profile[char], variable=False)
+        assert expected_code == woff["glyf"][glyph].program.getBytecode(), (name, glyph)
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
 
 assert len(expected) == 18
