@@ -5,6 +5,10 @@ import struct
 
 import freetype
 from fontTools.ttLib.tables.ttProgram import Program
+from install_freetype import VERSION as FREETYPE_VERSION
+
+if ".".join(map(str, freetype.version())) != FREETYPE_VERSION:
+    raise RuntimeError("Run python tools/install_freetype.py in the project virtualenv")
 
 # The shared fpgm defines functions 0..139. The prep program leaves the signed
 # F2Dot14 weight in storage slot 147. Use fresh slots for the fraction and Y data.

@@ -35,7 +35,7 @@ To check another set of static fonts, use `python tests/grid.py --fonts PATH`. A
 
 ## Quality checks
 
-Install `python -m pip install -r tests/requirements.txt` from the project root. Run `python tests/audit.py` for all styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
+Follow the [isolated setup](../docs/build.md) including the native FreeType step. Run `python tests/audit.py` for all styles. The optional `--baseline DIRECTORY` compares HarfBuzz glyph IDs, advances and offsets with another set of TTFs. The committed shaping fingerprints cover all same-script English and Russian letter pairs, digit pairs and a small mixed-language corpus. Inspect differences before changing tests/shaping.json.
 
 The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tabular figures, matching point topology within each slope and Windows clipping bounds, and renders 55,296 FreeType samples. It also shapes every pair and word with the variable font at each named weight and expects the same glyphs, advances and offsets as the static face. Inspect build/audit.json for potential counter closure, missing intermediate shades, density reversals, uneven stems and horizontal ink offsets. These measurements flag shapes for inspection and cannot certify optical quality.
 
@@ -48,7 +48,7 @@ The audit also compares 739 accented letters and lookalikes per style with their
 
 See the [audit results](../docs/audit.md) for the source migration.
 
-For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) in a separate Python 3.12 environment with `python -m pip install diffenator2==0.5.0`. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in every static style.
+For an optional word-level comparison, install [Diffenator2](https://github.com/googlefonts/diffenator2) only in a separately audited environment with compatible, patched dependencies. Run `python tests/words.py PATH_TO_BASELINE_TTFS` from the repository root. It compares 29 words at six sizes in every static style.
 
 The FreeType audit requires a closed counter in ы at 9–32 px for Thin Italic and ExtraLight Italic. Thin and Thin Italic also require two enclosed counters in В, в, B and 8 at each size. At least one of the three relative coverage thresholds must preserve the expected count.
 

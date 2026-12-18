@@ -33,7 +33,8 @@ def run(step):
     start = monotonic()
     with log.open("w", encoding="utf8") as out:
         result = subprocess.run([sys.executable, "-X", "utf8", "-u", *args], cwd=ROOT,
-                                env={**os.environ, "PYTHONUTF8": "1", "PYTHONOPTIMIZE": "0"},
+                                env={**os.environ, "PYTHONUTF8": "1", "PYTHONOPTIMIZE": "0",
+                                     "PYTHONPATH": "", "PYTHONNOUSERSITE": "1"},
                                 stdout=out, stderr=subprocess.STDOUT)
     elapsed = round(monotonic() - start, 1)
     if result.returncode:
@@ -65,6 +66,8 @@ def main():
     if sys.platform != "win32" and args.mode in ("verify", "check"):
         parser.error("Complete checks require Windows DirectWrite")
     LOGS.mkdir(parents=True, exist_ok=True)
+    if args.package and not run(("security", "tools/security.py")):
+        return 1
     if args.mode == "artwork":
         return 0 if run(("artwork", "tools/artwork.py")) else 1
     if args.mode == "verify" and not run(("build", "tools/build.py")):

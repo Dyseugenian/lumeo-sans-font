@@ -1,3 +1,9 @@
-fonttools==4.69.1
-brotli==1.2.1
-freetype-py==2.3.0
+--require-hashes
+--only-binary=:all:
+-r package.txt
+freetype-py==2.3.0 \
+    --hash=sha256:c8f17c3ac35dc7cc9571ac37a00a6daa428a1a6d0fe6926a77d16066865ed5ef \
+    --hash=sha256:3a552265b06c2cb3fa54f86ed6fcbf045d8dc8176f9475bedddf9a1b31f5402f
+cmake==4.5.1 \
+    --hash=sha256:05f9049726eea26e73392069898c454035e0e27b81a0b17bbaab92250e38fe08 \
+    --hash=sha256:0ed06e4d5cee956328663a33ad6b76f0ec36a8df611dba8b212c282776263fdb

@@ -16,6 +16,11 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from masters import SLOPES, STYLES, slope
+from install_freetype import VERSION as FREETYPE_VERSION
+
+if '.'.join(map(str, freetype.version())) != FREETYPE_VERSION:
+    raise RuntimeError('Run python tools/install_freetype.py in the project virtualenv')
+
 LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 CYR = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 DIGITS = "0123456789"

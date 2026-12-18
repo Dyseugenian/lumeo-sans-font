@@ -7,8 +7,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from fontTools.ttLib import TTFont
 
-from build import VARIABLE
-from masters import STYLES
+from masters import SLOPES, STYLES
+
+VARIABLE = tuple(SLOPES)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/release"

@@ -3,12 +3,22 @@
 Run these commands from the repository root. Use Python 3.12. The build reads only the [source files](../sources/) and generates the desktop and web packages. To stage them in an empty directory use `python tools/build.py --output build/clean`.
 
 ```sh
-python -m pip install -r tests/requirements.txt
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# On Linux instead run source .venv/bin/activate
+python -I -m pip --isolated install --require-hashes --only-binary=:all: -r tests/fontbakery.txt
+python -I tools/install_freetype.py
+python -E -s tools/security.py
 python tools/build.py
 python tests/check.py
 python tests/weight_steps.py  # Windows
 python tests/audit.py
 ```
+
+Use 64-bit CPython 3.12 on Windows or Linux x86-64 with a C compiler (Visual Studio C++ or GCC). The full lock includes FontBakery and NumPy for the optional weight fitter. For build and rendering tests alone use tests/requirements.txt. Both environments require the native setup step. FontBakery 1.1 needs the 2.3.0 Python binding. Its stock binary is vulnerable. The installer verifies the upstream tarball before compiling FreeType 2.14.3 inside the virtual environment. An offline source archive can be passed as its only argument. Repeat this step whenever reinstalling the binding.
+
+Use the full environment for release preparation. The security check sends public package names and versions to OSV, verifies the exact installed set and checks the loaded FreeType version and workflow pins. Advisory lookup failure blocks packaging with dev.py. GitHub publication requires this check and the platform tests. The packaging job uses only the smaller tools/package.txt lock and the tested font files. Review hashes against upstream wheels before updating any pin. Update the native source digest and repeat the raster comparison on every FreeType upgrade.
 
 The build writes 18 static faces and two variable fonts, each as TTF and WOFF2, with one version number. The checks compare desktop and web coverage, outlines, advances, hint programs and layout data. They also verify style names, style linking, the variable axis range and the M instructions. Rendering varies with the application and display settings.
 
@@ -16,7 +26,7 @@ On Windows the suite runs [165,888 DirectWrite grid checks](../tests/README.md) 
 
 ## Local Windows workflow
 
-Use the same Python environment as the build above. Run from the repository root.
+Use the same Python environment as the build above. On Windows, ./tools/dev.ps1 selects the local .venv automatically. Run from the repository root.
 
 | Command | Purpose |
 | --- | --- |
@@ -54,7 +64,7 @@ Open [examples/index.html](../examples/index.html) from a checkout or the extrac
 
 ## Intermediate weight hints
 
-The static files built during the same run supply the fitted vertical coordinates. FreeType reads them at each integer size from 9 to 32 px. The Windows reference build uses freetype-py 2.3.0 with FreeType 2.12.0. A different FreeType library can affect the compiled instructions. The font itself needs no external library at runtime.
+The static files built during the same run supply the fitted vertical coordinates. FreeType reads them at each integer size from 9 to 32 px. The Windows reference build uses freetype-py 2.3.0 with FreeType 2.14.3. A different FreeType library can affect the compiled instructions. The font itself needs no external library at runtime.
 
 At intermediate weights, the variable program can interpolate between the fitted Y coordinates of adjacent masters. Horizontal positions follow the variation outlines except for upright N at 10 px and the stems of ы and ф at 9 px. SHPIX moves the left edge right by 1/64 px during a temporary overshoot. At four other crossings, it shifts the right edge endpoints by up to 2/64 px to spread a subpixel increase over two or three weight steps. Recheck the normalized bounds in tools/weight_hints.py after changing either stem. The original hint programs remain active at named weights and outside the size range. The Latin capital I keeps its original instructions below weight 300. The reviewed selection in [weight-sizes.json](../sources/hinting/weight-sizes.json) lists the enabled sizes for each character by slope and lower master weight.
 
@@ -63,7 +73,6 @@ After changing outlines or hint programs, compare both strategies in Windows Dir
 ```sh
 python tools/build.py --weight-hints original --output build/original
 python tools/build.py --weight-hints blended --output build/blended
-python -m pip install numpy
 python tests/fit_weights.py build/original/fonts/variable build/blended/fonts/variable
 ```
 
