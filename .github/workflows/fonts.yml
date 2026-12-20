@@ -62,6 +62,7 @@ jobs:
       - run: python -E -s tools/security.py
       - run: python -m fontbakery check-universal -l WARN fonts/static/*.ttf
       - run: python -m fontbakery check-universal -l WARN fonts/variable/*.ttf
+      - run: python tests/core_warnings.py
 
   release:
     needs: [directwrite, coretext, fontbakery]

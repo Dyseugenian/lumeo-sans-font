@@ -96,7 +96,9 @@ def yeru_checks(font, style, errors):
             name = cmap[ord(char)]
             sides = [[x - y * slant for x, y in c] for c in contours(font, name)]
             return [(min(c), max(c)) for c in sides], font["hmtx"][name][0]
-        (bowl, stem), width = extents(ch)
+        (bowl, counter, stem), width = extents(ch)
+        if not bowl[0] < counter[0] < counter[1] < bowl[1]:
+            errors.append(f"{style} {ch} counter exceeds the bowl")
         other, other_width = extents(neighbour)
         inside = stem[0] - bowl[1]
         before = other_width - max(b for _, b in other) + bowl[0]

@@ -9,6 +9,7 @@ from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
 from compact import compact
+from core_outlines import resolve
 from export_glyphs import prune
 from weight_hints import balance_ve, center_numeric_symbols
 from fontTools.ttLib.tables.ttProgram import Program
@@ -195,6 +196,7 @@ def build(output=ROOT, weight_hints="reviewed"):
                 font["OS/2"].usWeightClass = weight
             set_version(font)
             build_symbols(font)
+            resolve(font, style.endswith("Italic"))
             center_numeric_symbols(font)
             hint_m(font)
             if style == "Bold":

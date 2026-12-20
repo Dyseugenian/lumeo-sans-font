@@ -11,6 +11,7 @@ from fontTools.varLib.models import VariationModel
 
 from weight_hints import (NUMERIC_SYMBOLS, assemble, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
                           balance_ve, install, normalized, program_for)
+from core_outlines import drawings
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -105,19 +106,24 @@ def hint(font, base, fonts, folder, mode):
           PUSH[] 128 DIV[] PUSH[] {normalized(200)} ADD[] WS[]
         EIF[]
     """))
-    if mode != "original":
-        install(font)
-        faces = {STYLES[style]: freetype.Face(str(folder / f"LumeoSans-{style}.ttf"))
-                 for style in fonts}
+    install(font)
+    faces = {STYLES[style]: freetype.Face(str(folder / f"LumeoSans-{style}.ttf"))
+             for style in fonts}
     cmap = font.getBestCmap()
     interpolated = {cmap[ord(c)]: c for c in TEXT}
     profile = None
     if mode == "reviewed":
         profile = json.loads((SOURCES / "hinting/weight-sizes.json").read_text(encoding="utf8"))[base]
+    joined = drawings(font)
     longest = 0
     for name in font.getGlyphOrder():
         branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if s in fonts and name in names]
-        if name in NUMERIC_SYMBOLS or name in {
+        if name in joined and name != "plusminus":
+            glyph = font["glyf"][name]
+            code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, None)
+            if base == "Regular" and interpolated.get(name) in STEM_WINDOWS:
+                code += align_stem(joined[name], glyph)
+        elif name in NUMERIC_SYMBOLS or name in {
                 "plusminus", "circleplus", "circlemultiply", "uni2296", "uni2298"}:
             # Derived symbols share current programs. Old master instructions
             # can refer to points that no longer exist on the smaller rings.
@@ -130,7 +136,7 @@ def hint(font, base, fonts, folder, mode):
             if branches or len(shared) != 1:
                 raise ValueError(f"{base} {name}: no variable hint program")
             code = shared.pop()
-        if mode != "original" and name in interpolated:
+        if mode != "original" and name in interpolated and name not in joined:
             glyph = font["glyf"][name]
             # I already shares a program from ExtraLight to Light. Blending its
             # serifs there amplified the stem coverage step at 10 ppem.

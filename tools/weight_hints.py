@@ -127,6 +127,9 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None)
 
     # Allow two units of rounding error when a rasterizer normalizes a master.
     minimum = f"PUSHB[ ] {WEIGHT} RS[ ] PUSHW[ ] {normalized(start)} GTEQ[ ] AND[ ]" if start > 100 else ""
+    # Rebuilt outlines have no compatible legacy program. Interpolate
+    # throughout the interval including its endpoints for these glyphs.
+    at_masters = fallback is None
     gate = assemble(f"""
         MPPEM[ ] PUSHB[ ] {SIZES.start} GTEQ[ ]
         MPPEM[ ] PUSHB[ ] {ppems.stop - 1} LTEQ[ ] AND[ ]
@@ -135,6 +138,12 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None)
         {minimum}
         IF[ ]
     """)
+    if at_masters:
+        gate = assemble(f"""
+            MPPEM[] PUSH[] {SIZES.start} GTEQ[]
+            MPPEM[] PUSH[] {ppems.stop} LT[] AND[] IF[]
+        """)
+        fallback = b""
     # PUSHB point, slot, RS, SCFS. Leave horizontal positioning to the rasterizer.
     apply = b"".join(bytes((0xB1, i, FIRST_Y + unique.index(track), 0x43, 0x48))
                      for i, track in enumerate(tracks))
@@ -272,8 +281,22 @@ def fit_division_dots(count):
 def fit_bars(base, ys):
     """Keep a centered hairline visible even when split across two pixel rows."""
     bars = {"minus": (0,), "equal": (0, 4), "equivalent": (0, 4, 8), "endash": (0,), "emdash": (0,),
-            "divide": (0,), "plus": (4,), "plusminus": (0, 4)}
+            "divide": (0,)}
     code = b""
+    if base in ("plus", "plusminus"):
+        offset = 4 if base == "plusminus" else 0
+        if offset:
+            code += fit_bars("minus", ys)
+        # Four corners and four new junctions share two fitted levels.
+        for lo, hi in ((1, 4), (2, 3), (9, 8), (10, 7)):
+            a, b = offset+lo, offset+hi
+            code += assemble(f"""
+                PUSH[] {b} {a} 48 {b} GC[0] PUSH[] {a} GC[0] SUB[]
+                SUB[] PUSH[] 0 MAX[] PUSH[] 32 MUL[]
+                DUP[] PUSH[] 4 MINDEX[] SWAP[] SHPIX[]
+                NEG[] SHPIX[]
+            """)
+        return code
     for start in bars.get(base, ()):
         bottom, low, high, top = sorted(range(start, start + 4), key=ys.__getitem__)
         assert ys[bottom] == ys[low] < ys[high] == ys[top]
@@ -295,7 +318,7 @@ def separate_plusminus():
         MPPEM[ ] PUSHB[ ] 18 LTEQ[ ] IF[ ]
         PUSHB[ ] 0 1 2 3 1 GC[0] DUP[ ] PUSHB[ ] 24 ADD[ ] FLOOR[ ]
         SWAP[ ] SUB[ ] PUSHB[ ] 4 SLOOP[ ] SHPIX[ ]
-        PUSHB[ ] 8 11 1 GC[0] PUSHB[ ] 64 ADD[ ] PUSHB[ ] 8 GC[0]
+        PUSHB[ ] 4 15 1 GC[0] PUSHB[ ] 64 ADD[ ] PUSHB[ ] 4 GC[0]
         SUB[ ] PUSHB[ ] 0 MAX[ ] PUSHB[ ] 2 SLOOP[ ] SHPIX[ ]
         EIF[ ]
     """)
@@ -320,8 +343,8 @@ def center_numeric_symbols(font):
         # Some italic extrema change indices between masters. Read both
         # candidates so the variable program stays identical at every weight.
         base = name.split(".")[0]
-        low = {"multiply": (0, 4), "approxequal": (45, 47)}.get(base, (ys.index(min(ys)),))
-        high = {"multiply": (2, 6)}.get(base, (ys.index(max(ys)),))
+        low = {"multiply": (0, 2), "approxequal": (45, 47)}.get(base, (ys.index(min(ys)),))
+        high = {"multiply": (6, 8)}.get(base, (ys.index(max(ys)),))
         if base == "divide" and len(ys) == 30:
             high = (23, 24)
 

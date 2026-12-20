@@ -14,7 +14,10 @@ python tools/build.py
 python tests/check.py
 python tests/weight_steps.py  # Windows
 python tests/audit.py
+python tests/core_warnings.py  # Full FontBakery environment
 ```
+
+The core check covers 192 English and Russian letters, digits, ASCII punctuation and common symbols. It fails if any are missing or named by the contour count, overlapping segments, alternate caron or math width checks. FontBakery evaluates contour counts only on static fonts. The universal checks still report findings for the entire family. See `build/core-characters.json` for affected characters and `build/core-warnings.json` for the full output of the four checks.
 
 Use 64-bit CPython 3.12 on Windows or Linux x86-64 with a C compiler (Visual Studio C++ or GCC). The full lock includes FontBakery and NumPy for the optional weight fitter. For build and rendering tests alone use tests/requirements.txt. Both environments require the native setup step. FontBakery 1.1 needs the 2.3.0 Python binding. Its stock binary is vulnerable. The installer verifies the upstream tarball before compiling FreeType 2.14.3 inside the virtual environment. An offline source archive can be passed as its only argument. Repeat this step whenever reinstalling the binding.
 

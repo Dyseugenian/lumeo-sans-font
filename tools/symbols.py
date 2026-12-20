@@ -6,7 +6,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
 
 from masters import SOURCES
-from weight_hints import assemble, fit_bars, separate_plusminus
+from weight_hints import assemble, fit_bars
 
 
 def build_symbols(font):
@@ -60,8 +60,7 @@ def build_symbols(font):
     metrics["plusminus"] = metrics["plusminus"][0], pm.xMin
     # Replace the old autohint, which could round both pieces onto one row.
     pm.program = Program()
-    pm.program.fromBytecode(assemble("SVTCA[0]") + fit_bars("plusminus", [y for _, y in pm.coordinates])
-                            + separate_plusminus())
+    pm.program.fromBytecode(b"")  # Refit after joining the two arms.
     for name in ("plusminus.tf", "plusminus.case", "plusminus.case.tf"):
         glyf[name].recalcBounds(glyf)
         metrics[name] = metrics[name][0], glyf[name].xMin
