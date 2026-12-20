@@ -36,6 +36,33 @@ def rate(c):
     return .025
 
 
+def tracking(c, weight):
+    # Tighten the advance only, preserving outlines, marks and hinting.
+    if c in "ilIjftkryTТгдктуыфwУ":
+        return 0
+    if c in "HMNUJadhmnquИЙЛМНПЧШЫЯаийлмнпчшя":
+        units = 35
+    elif c in "AKRVWXYvxАЖКХЦЩжхцщ":
+        units = 8
+    else:
+        units = 25
+    # Heavy stems already leave less white space between letters.
+    return round(units * min(1, (950 - weight) / 500))
+
+
+SHARED_FORMS = tuple(zip("ABCEHKMOPTXaceopxy", "АВСЕНКМОРТХасеорху"))
+
+
+def align_advances(cmap, metrics):
+    # Keep script changes invisible in the text rhythm. Prefer the larger
+    # advance for differing designs such as light K/К to protect clearance.
+    for latin, cyrillic in SHARED_FORMS:
+        names = [cmap[ord(c)] for c in (latin, cyrillic)]
+        advance = max(metrics[name][0] for name in names)
+        for name in names:
+            metrics[name] = advance, metrics[name][1]
+
+
 def compact(font, weight):
     cmap, glyf, metrics = font.getBestCmap(), font["glyf"], font["hmtx"]
     slant = math.tan(math.radians(-font["post"].italicAngle))
@@ -111,7 +138,8 @@ def compact(font, weight):
                 dx = shifts[i] if i < len(shifts) else (0 if char == "Ё" else reduction // 2)
                 g.coordinates[i] = x-dx, y
             g.recalcBounds(glyf)
-            metrics[target] = metrics[target][0]-reduction, g.xMin
+            advance = metrics[target][0] - reduction - tracking(base, weight)
+            metrics[target] = advance, g.xMin
             changed[target] = reduction
     # Recenter combining marks, leaving pair positioning (kerning) intact.
     for lookup in font["GPOS"].table.LookupList.Lookup:
@@ -130,6 +158,7 @@ def compact(font, weight):
         if code in cmap:
             name = cmap[code]
             metrics[name] = round(metrics[name][0] * 512 / 567), metrics[name][1]
+    align_advances(cmap, metrics)
     font["OS/2"].recalcAvgCharWidth(font)
     return originals
 

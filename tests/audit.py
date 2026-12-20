@@ -74,6 +74,19 @@ def base_checks(font, style, errors):
     return len(cases)
 
 
+def script_checks(font, style, errors):
+    """Shared forms must keep the same advance, baseline and height."""
+    cmap = font.getBestCmap()
+    for pair in "AА BВ CС EЕ HН KК MМ OО PР TТ XХ aа cс eе oо pр xх yу".split():
+        metrics = []
+        for ch in pair:
+            name = cmap[ord(ch)]
+            glyph = font["glyf"][name]
+            metrics.append((font["hmtx"][name][0], glyph.yMin, glyph.yMax))
+        if metrics[0] != metrics[1]:
+            errors.append(f"{style} {pair} script metrics differ: {metrics}")
+
+
 def yeru_checks(font, style, errors):
     """Keep the two parts of ы and Ы closer to each other than to the next letter."""
     cmap = font.getBestCmap()
@@ -187,6 +200,7 @@ def audit(folder, baseline):
         with TTFont(path) as font:
             os2 = font["OS/2"]
             totals["base_shapes"] += base_checks(font, style, errors)
+            script_checks(font, style, errors)
             yeru_checks(font, style, errors)
             for cp in (0x323, 0x20DD, 0x20DE):
                 name = font.getBestCmap()[cp]

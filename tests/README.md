@@ -70,3 +70,7 @@ For each integer size from 9 to 64 px, compare operators in compact, spaced and 
 ## Compact spacing comparison
 
 On Windows run `python tests/compact_compare.py build/precompact/fonts/static` with the original static TTFs from commit `7133251b` in that directory. This optional baseline check compares vertical coordinates, gray and RGB coverage at three phases from 9 to 18 px, and individual Regular monochrome letter masks at 9–24 px. It flags newly lost intermediate edge values, letter ink changes over 16% in either direction, and any change to the selected digits and symbols. The ink limit detects large changes. Review readability separately in text. Use `tests/contexts.py` to check pair contacts separately.
+
+### Spacing changes
+
+Run `python tests/compact_compare.py PATH --spacing-only` with the previous static TTF directory. This requires identical regular space and nonbreaking space metrics and exact grayscale and RGB masks at matched origins from 9 to 18 px. Word layout can shift glyphs to other pixel phases. The text audit also checks that 18 Latin and Cyrillic pairs share advances and vertical bounds across the family.
