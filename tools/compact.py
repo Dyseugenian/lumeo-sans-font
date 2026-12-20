@@ -53,6 +53,40 @@ def tracking(c, weight):
 SHARED_FORMS = tuple(zip("ABCEHKMOPTXaceopxy", "АВСЕНКМОРТХасеорху"))
 
 
+# Leftward movement in design units at fixed advances. Upright positions
+# were sampled at three subpixel origins in grayscale and RGB at 9–18 px.
+# Zero keeps the existing phase where centering made strokes less stable.
+BALANCE = {
+    400: {5: "hnm", 7: "ш", 8: "MМ", 10: "OО", 12: "oо",
+          13: "н", 14: "Uи", 18: "мп"},
+    500: {6: "hn", 7: "И", 10: "oо", 11: "OО", 13: "н",
+          15: "MМ", 16: "Umпш"},
+    600: {2: "ип", 4: "U", 8: "HНП", 9: "OОnн", 11: "м", 12: "Иhmш"},
+    700: {4: "nm", 6: "OО", 9: "HНПMМUИШимн"},
+    800: {2: "И", 3: "п", 4: "Шн", 5: "HНПMМUhnmиш"},
+}
+
+
+def optical_fit(c, weight, italic, shifts):
+    if weight < 400 or c not in "HMNUOМНОПИШhnmuoимнопш":
+        return 0
+    # Widen the middle upright of ш equally on each side. Limit the change
+    # on Black to protect both counters. Preserve upright Bold at 14 px.
+    if c == "ш" and (italic or weight != 700):
+        assert len(shifts) == 12
+        correction = min(5, (weight - 200) // 100)
+        for index in (3, 4):
+            shifts[index] += correction
+        for index in (5, 6):
+            shifts[index] -= correction
+    if italic:
+        # Preserve clearance in Tu at Black Italic, 32 ppem.
+        if c == "u" and weight == 900:
+            return 0
+        return round(tracking(c, weight) / 2)
+    return next((dx for dx, chars in BALANCE.get(weight, {}).items() if c in chars), 0)
+
+
 def align_advances(cmap, metrics):
     # Keep script changes invisible in the text rhythm. Prefer the larger
     # advance for differing designs such as light K/К to protect clearance.
@@ -114,7 +148,8 @@ def compact(font, weight):
             shifts, reduction = [0] * len(xs), 0
         if weight == 900 and c in "wУ":
             reduction -= 8
-        plans[c] = shifts, reduction
+        dx = optical_fit(c, weight, slant, shifts)
+        plans[c] = shifts, reduction, dx
     changed = {}
     for code, name in cmap.items():
         char = chr(code)
@@ -122,7 +157,7 @@ def compact(font, weight):
         base = RELATED.get(root, root)
         if base not in plans or name in changed:
             continue
-        shifts, reduction = plans[base]
+        shifts, reduction, movement = plans[base]
         if not reduction:
             continue
         for target in (name, name + ".ss07"):
@@ -136,11 +171,11 @@ def compact(font, weight):
                 originals[char] = [x for x, y in g.coordinates[:len(shifts) if char == "Ё" else None]]
             for i, (x, y) in enumerate(g.coordinates):
                 dx = shifts[i] if i < len(shifts) else (0 if char == "Ё" else reduction // 2)
-                g.coordinates[i] = x-dx, y
+                g.coordinates[i] = x-dx-movement, y
             g.recalcBounds(glyf)
             advance = metrics[target][0] - reduction - tracking(base, weight)
             metrics[target] = advance, g.xMin
-            changed[target] = reduction
+            changed[target] = reduction // 2 + movement
     # Recenter combining marks, leaving pair positioning (kerning) intact.
     for lookup in font["GPOS"].table.LookupList.Lookup:
         for subtable in lookup.SubTable:
@@ -153,7 +188,7 @@ def compact(font, weight):
                     records[index] = deepcopy(records[index])
                     for anchor in records[index].BaseAnchor:
                         if anchor:
-                            anchor.XCoordinate -= changed[name] // 2
+                            anchor.XCoordinate -= changed[name]
     for code in (32, 160):
         if code in cmap:
             name = cmap[code]

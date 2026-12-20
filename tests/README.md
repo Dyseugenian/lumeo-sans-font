@@ -74,3 +74,5 @@ On Windows run `python tests/compact_compare.py build/precompact/fonts/static` w
 ### Spacing changes
 
 Run `python tests/compact_compare.py PATH --spacing-only` with the previous static TTF directory. This requires identical regular space and nonbreaking space metrics and exact grayscale and RGB masks at matched origins from 9 to 18 px. Word layout can shift glyphs to other pixel phases. The text audit also checks that 18 Latin and Cyrillic pairs share advances and vertical bounds across the family.
+
+Run `python tests/optical.py PATH` with the previous `fonts` directory for fixed-width optical adjustments. It checks every static advance and measures how much the ink of changed core letters varies across sizes from 9 to 18 px and three horizontal positions, normalized by the square of the font size. The reported value is the root mean square of relative deviations from each glyph's mean. Lower values indicate more consistent apparent weight across sizes and subpixel positions. Use alongside `compact_compare.py` for individual ink bounds, digits, symbols and monochrome checks.
