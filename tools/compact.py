@@ -1,0 +1,151 @@
+"""Optical width and spacing adjustments for Latin and Cyrillic text."""
+from copy import deepcopy
+import math
+import unicodedata
+from weight_hints import WEIGHT, assemble
+
+LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+           "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+           "абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
+RELATED = dict(zip("ΜϺӍӎᴍҘҗΑΗ", "MMMммЗжAH"))
+
+
+# Eighths of the normal adjustment for small upright strokes sensitive to
+# the horizontal pixel phase. Reviewed at 9–18 ppem in gray and RGB modes.
+STROKE_FIT = {
+    200: ("ФЩJLTftГТЦЧШЪгжийнчь", "FHnruИЙНПдптцш", "NY", "hл",
+          "UmЫ", "k", "BEPRbpБЕЁКЛРЬЯкръя", "м"),
+    300: ("LfrГпт", "TТч", "dqн", "hkЧ", "t", "uЛ", "г", "MМдклъ"),
+    400: ("r", "", "п", "", "г", "HНП", "ч", "ft"),
+    500: ("", "", "", "", "п", "", "HНн", "ш"),
+    600: ("", "", "", "", "", "L", "Г", "Ш"),
+}
+
+
+def rate(c):
+    if c in "ilIj":
+        return 0
+    if c in "MWМЖШЩЮmwжшщю":
+        return .036
+    if c in "COGQСОЭaoecsаоесэ":
+        return .028
+    if c in "HNUИНПЦhnuнпц":
+        return .022
+    if c in "frtгт":
+        return .018
+    return .025
+
+
+def compact(font, weight):
+    cmap, glyf, metrics = font.getBestCmap(), font["glyf"], font["hmtx"]
+    slant = math.tan(math.radians(-font["post"].italicAngle))
+    originals = {}
+    plans = {}
+    # Use the same horizontal displacements on base letters and accents.
+    for c in LETTERS:
+        name = cmap[ord(c)]
+        g = glyf[name]
+        xs = [x - slant*y for x, y in g.coordinates]
+        lo, hi = min(xs), max(xs)
+        width = hi - lo
+        shrink = round(width * rate(c))
+        inset = 6 if shrink else 0
+        # Keep the outer vertical strokes intact and move their inside edges
+        # with them. Leave enough room for the inner strokes on heavy faces.
+        margin = min(width * .24, 95 + .28 * weight)
+        center = (lo + hi) / 2
+        middle = min(margin / 2, width * .105) if c in "mЖжШшЩщФф" else 0
+        span = width / 2 - margin - middle
+
+        def offset(x):
+            distance = max(0, abs(x - center) - middle)
+            ratio = .5 + math.copysign(.5 * min(1, distance / span), x - center)
+            return inset + round(shrink * ratio)
+
+        shifts = [offset(x) for x in xs]
+        reduction = shrink + 2 * inset
+        # At 10 ppem the light italic bowls need the original pixel phase.
+        if (weight == 200 and (c == "щ" or (slant and c == "в"))) or (not slant and c in "ыф"):
+            # Preserve the thin descender and 9 ppem variable stem ramps.
+            shifts = [0] * len(xs)
+            reduction = 0
+        elif weight == 200 and slant and c == "ы":
+            shifts = [round(dx / 4) for dx in shifts]
+            reduction = round(reduction / 4)
+        elif not slant:
+            for step, letters in enumerate(STROKE_FIT.get(weight, ())):
+                if c in letters:
+                    shifts = [round(dx * step / 8) for dx in shifts]
+                    # Keep a modest spacing reduction even on protected shapes.
+                    reduction = round(shrink * step / 8) + 8 + round(4 * step / 8)
+                    break
+        # Avoid weight steps at the plateau exit and preserve the clearance
+        # around overhanging f/t terminals (ff, tf, ft and Tt).
+        if not slant and weight <= 300 and c in "HНПJNв":
+            shifts, reduction = [0] * len(xs), 8
+        if c in "ft" or (weight == 700 and c in "TТ"):
+            shifts, reduction = [0] * len(xs), 0
+        if weight == 900 and c in "wУ":
+            reduction -= 8
+        plans[c] = shifts, reduction
+    changed = {}
+    for code, name in cmap.items():
+        char = chr(code)
+        root = unicodedata.normalize("NFD", char)[0]
+        base = RELATED.get(root, root)
+        if base not in plans or name in changed:
+            continue
+        shifts, reduction = plans[base]
+        if not reduction:
+            continue
+        for target in (name, name + ".ss07"):
+            if target not in glyf or target in changed:
+                continue
+            g = glyf[target]
+            if g.numberOfContours <= 0 or len(g.coordinates) < len(shifts):
+                continue
+            # The diaeresis of uppercase Ё already has independent X hints.
+            if char in LETTERS and target == name:
+                originals[char] = [x for x, y in g.coordinates[:len(shifts) if char == "Ё" else None]]
+            for i, (x, y) in enumerate(g.coordinates):
+                dx = shifts[i] if i < len(shifts) else (0 if char == "Ё" else reduction // 2)
+                g.coordinates[i] = x-dx, y
+            g.recalcBounds(glyf)
+            metrics[target] = metrics[target][0]-reduction, g.xMin
+            changed[target] = reduction
+    # Recenter combining marks, leaving pair positioning (kerning) intact.
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for subtable in lookup.SubTable:
+            sub = getattr(subtable, "ExtSubTable", subtable)
+            if not hasattr(sub, "BaseArray"):
+                continue
+            records = sub.BaseArray.BaseRecord
+            for index, name in enumerate(sub.BaseCoverage.glyphs):
+                if name in changed:
+                    records[index] = deepcopy(records[index])
+                    for anchor in records[index].BaseAnchor:
+                        if anchor:
+                            anchor.XCoordinate -= changed[name] // 2
+    for code in (32, 160):
+        if code in cmap:
+            name = cmap[code]
+            metrics[name] = round(metrics[name][0] * 512 / 567), metrics[name][1]
+    font["OS/2"].recalcAvgCharWidth(font)
+    return originals
+
+
+def restore(font, originals, variable):
+    # Preserve the reviewed monochrome grid before applying size-specific
+    # corrections. Scale design coordinates to 26.6 at 2048 units per em.
+    assert font["head"].unitsPerEm == 2048
+    guard = ("PUSH[] 1 GETINFO[] PUSH[] 40 GTEQ[] PUSH[] 7398 GETINFO[] NOT[] AND[] "
+             "MPPEM[] PUSH[] 9 GTEQ[] AND[] MPPEM[] PUSH[] 24 LTEQ[] AND[]")
+    if variable:
+        guard += f" PUSH[] {WEIGHT} RS[] PUSH[] 0 EQ[] AND[]"
+    for char, xs in originals.items():
+        g = font["glyf"][font.getBestCmap()[ord(char)]]
+        body = " ".join(f"PUSH[] {i} {2*x} MPPEM[] MUL[] SCFS[]" for i, x in enumerate(xs))
+        code = g.program.getBytecode() + assemble(f"{guard} IF[] SVTCA[1] {body} EIF[]")
+        g.program.fromBytecode(code)
+        limits = font["maxp"]
+        limits.maxSizeOfInstructions = max(limits.maxSizeOfInstructions, len(code))

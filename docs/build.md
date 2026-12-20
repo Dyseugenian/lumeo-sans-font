@@ -58,6 +58,12 @@ The public weight range remains 100–900. Thin retains its own style name and w
 
 The variable build places ExtraLight at the light endpoint and uses the OpenType `avar` table to map every weight from 100 through 200 to that endpoint. Above 200, the design interpolates toward Light. The hint program converts the remapped coordinates back to the scale used by the existing hint rules. Run `tests/thin.py` on Windows to compare the entire interval against static ExtraLight.
 
+## Compact spacing
+
+[compact.py](../tools/compact.py) adjusts horizontal coordinates in the unslanted design space before variable interpolation. It moves the edges of outside stems together, recenters combining-mark anchors and keeps the original vertical coordinates and kerning. The lightest faces, narrow stems and overhanging terminals have individual exceptions. Word spaces follow the original weight-specific widths at a ratio of 512/567.
+
+The Regular master also supplies the original horizontal positions for the 9–24 px monochrome instructions. Those instructions run before the separately reviewed grid corrections and leave the new advances intact. Recheck the spacing in words even when the isolated monochrome letters are identical.
+
 ## Local preview
 
 Open [examples/index.html](../examples/index.html) from a checkout or the extracted Complete archive. Both stylesheets load the current WOFF2 files directly. Refresh the page after a build. Use **Thin · 64 px** to inspect the light endpoint or **Swap scripts** to change the reading order. The controls are in English. If Unicode coverage changes, update the character map ranges in the same file.
