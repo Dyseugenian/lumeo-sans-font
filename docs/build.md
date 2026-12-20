@@ -83,6 +83,8 @@ At intermediate weights, the variable program can interpolate between the fitted
 
 For joined `+` and `≠` contours, [operator-bars.json](../sources/hinting/operator-bars.json) records intermediate bar positions separately for each slope. Each anchor is keyed by weight and ppem. The first number is the fade radius in weight units (25 or 50). The remaining numbers are bar edges from bottom to top in 1/64 px. The targets come from the earlier overlapping outlines and were screened against DirectWrite rendering at neighboring weights. At the listed `size`, each `shifts` pair adds a lower and upper edge adjustment in 1/64 px starting at the keyed weight. The upper bar of `≠` mirrors these changes. Keep shifts within ±8 units and return to zero before the next named weight.
 
+The `steps` arrays cover the remaining transitions. Each entry stores the first integer weight, axis (0 for Y or 1 for X), and two edge offsets in 1/64 px. Vertical corrections move the bottom and top edges of each bar by up to 6 units. Horizontal corrections move the left and right sides of the stem or slash by up to 3 units. Zero offsets end the correction. The positions were selected using adjacent DirectWrite coverage changes in RGB and grayscale, with a penalty for larger and more frequent adjustments. Named weights stay fixed.
+
 After editing these values, run `python tests/operators.py` on Windows. Check the 12 and 13 px plus and the 20 px not-equal sign at weight 350 in both slopes. Also compare adjacent integer weights in grayscale and RGB when changing a transition.
 
 After changing outlines or hint programs, compare both strategies in Windows DirectWrite. NumPy is needed only for calibration. These optional commands write to the ignored build folder.

@@ -103,6 +103,47 @@ def fit_operator_edges(edges, size, shifts):
             + select(entries) + assemble("EIF[]"))
 
 
+def operator_steps(edges, steps):
+    """Apply one small correction per transition, sharing one move program."""
+    # Leaves push the two edge shifts (biased for PUSHB) and the axis.
+    neutral = assemble("PUSH[] 8 8 0")
+    sizes = []
+    for px in SIZES:
+        choices = [(0, neutral)]
+        for w, axis, a, b in steps.get(str(px), ()):
+            limit = 3 if axis else 6
+            if (axis not in (0, 1) or max(abs(a), abs(b)) > limit or
+                    not 200 < w <= 900 or w - .5 <= choices[-1][0]):
+                raise ValueError(f"Invalid operator adjustment at {px}px, {w}")
+            choices.append((w - .5, assemble(f"PUSH[] {a+8} {b+8} {axis}")))
+        if choices[-1][1] != neutral:
+            raise ValueError("Operator adjustment must return to zero")
+        sizes.append((px, select(choices, size=False)))
+
+    def move(points, horizontal=False):
+        # The same correction applies to both junctions and outside corners.
+        code = "PUSH[] 8 SUB[] "
+        for i in points:
+            if horizontal:
+                code += f"DUP[] PUSH[] {i} SWAP[] SHPIX[] "
+            else:
+                code += f"DUP[] PUSH[] {i} DUP[] GC[0] ROLL[] ADD[] SCFS[] "
+        return assemble(code + "POP[]")
+
+    left, right = ((0, 1, 4, 5), (6, 7, 10, 11)) if len(edges) == 2 else (
+        (0, 1, 4, 5, 8, 9), (10, 11, 14, 15, 18, 19))
+    horizontal = assemble("SVTCA[1]") + move(right, True) + move(left, True)
+    vertical = assemble("SVTCA[0]")
+    if len(edges) == 4:
+        # Mirror lower bar offsets across the centre of the diagonal.
+        vertical += assemble("DUP[] PUSH[] 16 SWAP[] SUB[]") + move(edges[2])
+        vertical += assemble("PUSH[] 2 CINDEX[] PUSH[] 16 SWAP[] SUB[]") + move(edges[3])
+    vertical += move(edges[1]) + move(edges[0])
+    return (assemble(f"MPPEM[] PUSH[] {SIZES.start} GTEQ[] MPPEM[] PUSH[] {SIZES.stop} LT[] AND[] IF[]")
+            + select(sizes, size=True) + assemble("IF[]") + horizontal
+            + assemble("ELSE[]") + vertical + assemble("EIF[] EIF[]"))
+
+
 def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None, bars=None):
     """Keep original programs at named weights and outside the tested sizes."""
     weights = range(start, 901, 100)
@@ -209,6 +250,7 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None,
             + apply + b"\x1b" + fallback + b"\x59")
     if bars:
         code += fit_operator_edges(edges, bars["size"], bars["shifts"])
+        code += operator_steps(edges, bars["steps"])
     if len(code) > 65535:
         raise ValueError(f"Interpolation exceeds the TrueType program limit for glyph {gid}")
     return code

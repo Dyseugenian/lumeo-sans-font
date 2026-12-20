@@ -1,4 +1,4 @@
-"""Check the hinted operator bars in DirectWrite at the Light/Regular midpoint."""
+"""Check the hinted operator bars in DirectWrite across the variable weight axis."""
 from fontTools.ttLib import TTFont
 
 from grid import ROOT, release
@@ -6,7 +6,33 @@ from instances import factory, instance
 from monochrome import mask
 
 
+def transitions(dw, path, ids, slope):
+    """Track single-weight jumps across the full changing part of the axis."""
+    # Bound the peak and frequency separately so a jump cannot simply move
+    # to the next weight. Leave a little room for Windows rasterizer rounding.
+    for mode, limit, peak in (("rgb", 210, .18), ("gray", 440, .32)):
+        previous = None
+        changes = []
+        for weight in range(200, 901):
+            face = instance(dw, path, weight)
+            try:
+                coverage = {(ch, px): sum(mask(dw, face, gid, px, mode)[3])
+                            for ch, gid in ids.items() for px in range(9, 33)}
+            finally:
+                release(face)
+            if previous:
+                for key, ink in coverage.items():
+                    change = abs(ink / previous[key] - 1)
+                    if change > .05:
+                        changes.append((change, weight, key))
+            previous = coverage
+        worst = max(changes, default=(0, None, None))
+        print(f"{slope} {mode}: {len(changes)} jumps over 5%, peak {worst[0]:.2%}")
+        yield mode, len(changes), worst, limit, peak
+
+
 def main():
+    totals = {}
     dw = factory()
     try:
         for slope in ("Regular", "Italic"):
@@ -33,6 +59,10 @@ def main():
                                            if top+i not in rows) < .30*max(ink), tag
             finally:
                 release(face)
+            for mode, count, worst, limit, peak in transitions(dw, path, ids, slope):
+                totals[mode] = totals.get(mode, 0) + count
+                assert worst[0] <= peak, (slope, mode, worst)
+                assert totals[mode] <= limit, (mode, totals[mode], limit)
     finally:
         release(dw)
     print("DirectWrite: 36 variable operator bar comparisons passed")
