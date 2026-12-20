@@ -85,6 +85,8 @@ For joined `+` and `≠` contours, [operator-bars.json](../sources/hinting/opera
 
 The `steps` arrays cover the remaining transitions. Each entry stores the first integer weight, axis (0 for Y or 1 for X), and two edge offsets in 1/64 px. Vertical corrections move the bottom and top edges of each bar by up to 6 units. Horizontal corrections move the left and right sides of the stem or slash by up to 3 units. Zero offsets end the correction. The positions were selected using adjacent DirectWrite coverage changes in RGB and grayscale, with a penalty for larger and more frequent adjustments. Named weights stay fixed.
 
+The `transitions` arrays fine-tune individual corners after the edge adjustments. Each row starts with the first integer weight followed by zero or more moves. A move contains the axis, a signed displacement in 1/64 px and the point indices. A weight alone resets the correction. The compiler checks point indices, bounds each move to 1/8 px and rejects corrections that affect named weights. The DirectWrite test allows at most 5% change in total coverage between adjacent integer weights from 200 through 900 at 9–32 px, in both slopes and both rendering modes at three horizontal phases.
+
 After editing these values, run `python tests/operators.py` on Windows. Check the 12 and 13 px plus and the 20 px not-equal sign at weight 350 in both slopes. Also compare adjacent integer weights in grayscale and RGB when changing a transition.
 
 After changing outlines or hint programs, compare both strategies in Windows DirectWrite. NumPy is needed only for calibration. These optional commands write to the ignored build folder.

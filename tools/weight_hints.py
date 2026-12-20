@@ -144,6 +144,37 @@ def operator_steps(edges, steps):
             + assemble("ELSE[]") + vertical + assemble("EIF[] EIF[]"))
 
 
+def operator_transitions(count, profile):
+    """Adjust individual corners at the remaining pixel rounding boundaries."""
+    sizes = []
+    for px in SIZES:
+        choices = [(0, b"")]
+        for weight, *moves in profile.get(str(px), []):
+            if not 200 < weight <= 900 or weight - .5 <= choices[-1][0]:
+                raise ValueError(f"Invalid operator weight at {px}px")
+            code = b""
+            touched = set()
+            for axis, delta, *points in moves:
+                if axis not in (0, 1) or not 0 < abs(delta) <= 8 or not points:
+                    raise ValueError(f"Invalid edge correction at {px}px, {weight}")
+                code += assemble(f"SVTCA[{axis}]")
+                for i in points:
+                    if not 0 <= i < count or i in touched:
+                        raise ValueError(f"Invalid operator point {i}")
+                    touched.add(i)
+                    if axis:
+                        code += assemble(f"PUSH[] {i} {delta} SHPIX[]")
+                    else:
+                        code += assemble(f"PUSH[] {i} {i} GC[0] PUSH[] {delta} ADD[] SCFS[]")
+            choices.append((weight - .5, code))
+        for w in WEIGHTS:
+            if next(code for boundary, code in reversed(choices) if boundary <= w):
+                raise ValueError(f"Operator adjustment affects named weight {w}")
+        sizes.append((px, select(choices)))
+    return (assemble(f"MPPEM[] PUSH[] {SIZES.start} GTEQ[] MPPEM[] PUSH[] {SIZES.stop} LT[] AND[] IF[]")
+            + select(sizes, size=True) + assemble("EIF[]"))
+
+
 def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None, bars=None):
     """Keep original programs at named weights and outside the tested sizes."""
     weights = range(start, 901, 100)
@@ -251,6 +282,7 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None,
     if bars:
         code += fit_operator_edges(edges, bars["size"], bars["shifts"])
         code += operator_steps(edges, bars["steps"])
+        code += operator_transitions(count, bars["transitions"])
     if len(code) > 65535:
         raise ValueError(f"Interpolation exceeds the TrueType program limit for glyph {gid}")
     return code

@@ -8,31 +8,30 @@ from monochrome import mask
 
 def transitions(dw, path, ids, slope):
     """Track single-weight jumps across the full changing part of the axis."""
-    # Bound the peak and frequency separately so a jump cannot simply move
-    # to the next weight. Leave a little room for Windows rasterizer rounding.
-    for mode, limit, peak in (("rgb", 210, .18), ("gray", 440, .32)):
+    for mode in ("rgb", "gray"):
         previous = None
-        changes = []
+        worst = (0, 0, ())
+        changes = 0
         for weight in range(200, 901):
             face = instance(dw, path, weight)
             try:
-                coverage = {(ch, px): sum(mask(dw, face, gid, px, mode)[3])
-                            for ch, gid in ids.items() for px in range(9, 33)}
+                coverage = {(ch, px, phase): sum(mask(dw, face, gid, px, mode, phase)[3])
+                            for ch, gid in ids.items() for px in range(9, 33) for phase in range(3)}
             finally:
                 release(face)
             if previous:
                 for key, ink in coverage.items():
-                    change = abs(ink / previous[key] - 1)
-                    if change > .05:
-                        changes.append((change, weight, key))
+                    delta = abs(ink - previous[key])
+                    # An exact 5% step is allowed. Compare integers at the boundary.
+                    if 20 * delta > previous[key]:
+                        changes += 1
+                    worst = max(worst, (delta / previous[key], weight, key))
             previous = coverage
-        worst = max(changes, default=(0, None, None))
-        print(f"{slope} {mode}: {len(changes)} jumps over 5%, peak {worst[0]:.2%}")
-        yield mode, len(changes), worst, limit, peak
+        print(f"{slope} {mode}: {changes} jumps over 5%, peak {worst[0]:.4%}")
+        assert not changes, (slope, mode, changes, worst)
 
 
 def main():
-    totals = {}
     dw = factory()
     try:
         for slope in ("Regular", "Italic"):
@@ -59,10 +58,7 @@ def main():
                                            if top+i not in rows) < .30*max(ink), tag
             finally:
                 release(face)
-            for mode, count, worst, limit, peak in transitions(dw, path, ids, slope):
-                totals[mode] = totals.get(mode, 0) + count
-                assert worst[0] <= peak, (slope, mode, worst)
-                assert totals[mode] <= limit, (mode, totals[mode], limit)
+            transitions(dw, path, ids, slope)
     finally:
         release(dw)
     print("DirectWrite: 36 variable operator bar comparisons passed")
