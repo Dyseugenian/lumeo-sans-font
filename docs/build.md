@@ -60,9 +60,9 @@ The variable build places ExtraLight at the light endpoint and uses the OpenType
 
 ## Compact spacing
 
-[compact.py](../tools/compact.py) adjusts horizontal coordinates in the unslanted design space before variable interpolation. It moves the edges of outside stems together, recenters combining-mark anchors and keeps the original vertical coordinates and kerning. The lightest faces, narrow stems and overhanging terminals have individual exceptions. Word spaces follow the original weight-specific widths at a ratio of 512/567.
+[compact.py](../tools/compact.py) adjusts horizontal advances before variable interpolation. Four spacing groups cover the English and Russian alphabets, with smaller reductions at heavier weights. Shared forms in both scripts take the wider of their two advances. Ordinary and nonbreaking spaces retain the previous weight-specific ratio of 512/567.
 
-The Regular master also supplies the original horizontal positions for the 9–24 px monochrome instructions. Those instructions run before the separately reviewed grid corrections and leave the new advances intact. Recheck the spacing in words even when the isolated monochrome letters are identical.
+Outlines, left sidebearings, mark anchors and kerning stay in the original coordinate system. Matching isolated glyphs can still land on different subpixels in running text. Check both letter clearance and paragraphs after changing advances.
 
 ## Local preview
 

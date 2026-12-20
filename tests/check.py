@@ -9,8 +9,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from build import STYLES, VARIABLE, VERSION, hint_m
-from masters import WEIGHTS, load_master
-from compact import compact, restore
+from masters import WEIGHTS
 from mono_hints import alphabet, program
 
 desktop = ROOT / "fonts/static"
@@ -59,9 +58,6 @@ for style, weight in STYLES.items():
                     assert thin.getTableData(tag) == extra.getTableData(tag), (name, ext, tag)
     hint_m(ttf)
     # Reconstruct the full hint sequence for the three M forms.
-    if style == "Regular":
-        original = compact(load_master(style), weight)
-        restore(ttf, {c: original[c] for c in "MМм"}, variable=False)
     profile = alphabet(ttf) if style == "Regular" else {}
     for char in "MМм":
         glyph = ttf.getBestCmap()[ord(char)]

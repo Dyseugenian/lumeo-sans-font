@@ -10,7 +10,7 @@ from instances import factory
 from monochrome import mask
 
 
-def compare(dw, baseline, style, spacing_only=False):
+def compare(dw, baseline, style, spacing_only=False, exact_masks=False):
     filename = f"LumeoSans-{style}.ttf"
     old, new = baseline / filename, ROOT / "fonts/static" / filename
     with TTFont(old) as a, TTFont(new) as b:
@@ -42,7 +42,7 @@ def compare(dw, baseline, style, spacing_only=False):
                     for phase in range(3):
                         key = gid, px, mode, phase
                         a, b = (mask(dw, face, *key) for face in (left, right))
-                        if spacing_only:
+                        if spacing_only or exact_masks:
                             assert a == b, (style, char, px, mode, phase, "raster changed")
                         if not char.isalpha():
                             assert a == b, (style, char, px, mode, phase)
@@ -64,13 +64,16 @@ def main():
     parser.add_argument("baseline", type=Path, help="Pre-compact fonts/static directory")
     parser.add_argument("--spacing-only", action="store_true",
                         help="Require identical glyph masks and space advances")
+    parser.add_argument("--exact-masks", action="store_true",
+                        help="Require exact AA pixels when comparing different advance widths")
     args = parser.parse_args()
     ratios = []
     exact = mono = 0
     dw = factory()
     try:
         for style in STYLES:
-            values, numeric, letters = compare(dw, args.baseline, style, args.spacing_only)
+            values, numeric, letters = compare(
+                dw, args.baseline, style, args.spacing_only, args.exact_masks)
             ratios.extend(values)
             exact += numeric
             mono += letters
