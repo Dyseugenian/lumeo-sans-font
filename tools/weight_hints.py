@@ -82,7 +82,28 @@ def install(font):
     limits.maxStorage = 256
 
 
-def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None):
+def fit_operator_edges(edges, size, shifts):
+    """Keep both sides of a bar together as they round to the pixel grid."""
+    entries = [(0, b"")]
+    for key, pair in shifts.items():
+        weight = int(key)
+        if not 300 < weight <= 400 or any(abs(v) > 8 for v in pair):
+            raise ValueError("Operator shift outside the reviewed interval")
+        # Reflect the lower bar correction about the centre of the slash.
+        shifts_y = pair if len(edges) == 2 else pair + [-v for v in reversed(pair)]
+        body = b""
+        for edge, dy in zip(edges, shifts_y, strict=True):
+            if dy:
+                body += assemble(" ".join(
+                    f"PUSH[] {i} {i} GC[0] PUSH[] {dy} ADD[] SCFS[]" for i in edge))
+        entries.append((weight - .5, body))
+    if entries[-1][1] or entries != sorted(entries):
+        raise ValueError("Operator shifts must be ordered and return to zero")
+    return (assemble(f"MPPEM[] PUSH[] {size} EQ[] IF[] SVTCA[0]")
+            + select(entries) + assemble("EIF[]"))
+
+
+def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None, bars=None):
     """Keep original programs at named weights and outside the tested sizes."""
     weights = range(start, 901, 100)
     if sizes_by_weight is not None and not any(sizes_by_weight[w] for w in weights[:-1]):
@@ -102,15 +123,36 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None)
                 raise ValueError(f"Glyph {gid} changed topology at {weight}")
             rows[weight, px] = ys
 
+    # Each horizontal edge has two outside corners and two junctions.
+    # Never shift the ends of the stem or the diagonal slash.
+    corrections = {}
+    if bars:
+        edges = {12: ((1, 2, 9, 10), (3, 4, 7, 8)),
+                 20: ((1, 2, 17, 18), (3, 4, 15, 16),
+                      (5, 6, 13, 14), (7, 8, 11, 12))}[count]
+        for key, targets in bars["anchors"].items():
+            w = int(key) - 50
+            for size, target in targets.items():
+                px = int(size)
+                radius, *levels = target
+                if radius not in (25, 50) or sorted(set(levels)) != levels:
+                    raise ValueError(f"Invalid operator bars at {key}, {px} ppem")
+                delta = [0] * count
+                for edge, y in zip(edges, levels, strict=True):
+                    for i in edge:
+                        delta[i] = 2*y - rows[w, px][i] - rows[w+100, px][i]
+                corrections[w, px] = radius, delta
+
     # Points that stay level at every size and weight share one fitted value.
-    tracks = list(zip(*rows.values()))
+    tracks = list(zip(*rows.values(), *(delta for _, delta in corrections.values())))
     unique = list(dict.fromkeys(tracks))
     indices = [tracks.index(track) for track in unique]
     if FIRST_Y + len(indices) > 256 or count > 256:
         raise ValueError(f"Too many points for interpolation in glyph {gid}")
     intervals = []
     skip = assemble("PUSHB[ ] 0")
-    for weight in weights[:-1]:
+    step = 25 if corrections else 100
+    for weight in range(start, 900, step):
         sizes = []
         for px in ppems:
             if sizes_by_weight is not None and px not in sizes_by_weight[weight]:
@@ -118,7 +160,20 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None)
                 if not sizes or sizes[-1][1] != skip:
                     sizes.append((px, skip))
                 continue
-            a, b = rows[weight, px], rows[weight + 100, px]
+            w = weight - weight % 100
+            a, b = rows[w, px], rows[w+100, px]
+            if (w, px) in corrections:
+                # Fraction runs from 0 to 1 over the full 100-weight interval.
+                # Add a triangular displacement peaking at the midpoint. Its
+                # two sides are extended to the same endpoints as the base.
+                radius, delta = corrections[w, px]
+                if abs(weight + step/2 - w - 50) < radius:
+                    low = [round((1-50/radius)*d/2) for d in delta]
+                    high = [d-x for d, x in zip(delta, low)]
+                    if weight >= w+50:
+                        low, high = high, low
+                    a = [x+y for x, y in zip(a, low)]
+                    b = [x+y for x, y in zip(b, high)]
             values = [v for i in indices for v in (a[i], b[i] - a[i])]
             # NPUSHW, word count and big-endian pairs for LOOPCALL.
             pairs = bytes([0x41, len(values)]) + struct.pack(f">{len(values)}h", *values)
@@ -152,6 +207,8 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None)
     code = (gate + select(intervals) + assemble("ELSE[ ] PUSHB[ ] 0 EIF[ ] IF[ ] SVTCA[0]")
             + assemble(f"PUSHB[ ] {len(indices)} {FUNCTION} LOOPCALL[ ]")
             + apply + b"\x1b" + fallback + b"\x59")
+    if bars:
+        code += fit_operator_edges(edges, bars["size"], bars["shifts"])
     if len(code) > 65535:
         raise ValueError(f"Interpolation exceeds the TrueType program limit for glyph {gid}")
     return code

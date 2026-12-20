@@ -115,12 +115,14 @@ def hint(font, base, fonts, folder, mode):
     if mode == "reviewed":
         profile = json.loads((SOURCES / "hinting/weight-sizes.json").read_text(encoding="utf8"))[base]
     joined = drawings(font)
+    bars = json.loads((SOURCES / "hinting/operator-bars.json").read_text(encoding="utf8"))[base]
     longest = 0
     for name in font.getGlyphOrder():
         branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if s in fonts and name in names]
         if name in joined and name != "plusminus":
             glyph = font["glyf"][name]
-            code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, None)
+            code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, None,
+                               bars=bars.get(name))
             if base == "Regular" and interpolated.get(name) in STEM_WINDOWS:
                 code += align_stem(joined[name], glyph)
         elif name in NUMERIC_SYMBOLS or name in {

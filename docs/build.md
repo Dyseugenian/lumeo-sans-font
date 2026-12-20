@@ -81,6 +81,10 @@ The static files built during the same run supply the fitted vertical coordinate
 
 At intermediate weights, the variable program can interpolate between the fitted Y coordinates of adjacent masters. Horizontal positions follow the variation outlines except for upright N at 10 px and the stems of ы and ф at 9 px. SHPIX moves the left edge right by 1/64 px during a temporary overshoot. At four other crossings, it shifts the right edge endpoints by up to 2/64 px to spread a subpixel increase over two or three weight steps. Recheck the normalized bounds in tools/weight_hints.py after changing either stem. The original hint programs remain active at named weights and outside the size range. The Latin capital I keeps its original instructions below weight 300. The reviewed selection in [weight-sizes.json](../sources/hinting/weight-sizes.json) lists the enabled sizes for each character by slope and lower master weight.
 
+For joined `+` and `≠` contours, [operator-bars.json](../sources/hinting/operator-bars.json) records intermediate bar positions separately for each slope. Each anchor is keyed by weight and ppem. The first number is the fade radius in weight units (25 or 50). The remaining numbers are bar edges from bottom to top in 1/64 px. The targets come from the earlier overlapping outlines and were screened against DirectWrite rendering at neighboring weights. At the listed `size`, each `shifts` pair adds a lower and upper edge adjustment in 1/64 px starting at the keyed weight. The upper bar of `≠` mirrors these changes. Keep shifts within ±8 units and return to zero before the next named weight.
+
+After editing these values, run `python tests/operators.py` on Windows. Check the 12 and 13 px plus and the 20 px not-equal sign at weight 350 in both slopes. Also compare adjacent integer weights in grayscale and RGB when changing a transition.
+
 After changing outlines or hint programs, compare both strategies in Windows DirectWrite. NumPy is needed only for calibration. These optional commands write to the ignored build folder.
 
 ```sh
