@@ -30,6 +30,13 @@ for style, weight in STYLES.items():
         assert names.getDebugName(5) == f"Version {VERSION}", name
         assert names.getDebugName(6) == name, name
         assert font["OS/2"].usWeightClass == weight, name
+        stat = font["STAT"].table
+        axes = stat.DesignAxisRecord.Axis
+        values = stat.AxisValueArray.AxisValue
+        for ident in [stat.ElidedFallbackNameID, *(axis.AxisNameID for axis in axes),
+                      *(value.ValueNameID for value in values)]:
+            assert names.getDebugName(ident), (name, "missing STAT name", ident)
+        assert [v.Value for v in values if axes[v.AxisIndex].AxisTag == "wght"] == [weight], name
         # Style linking covers Regular, Italic, Bold and Bold Italic. Other
         # weights get their own legacy family name.
         italic, bold = style.endswith("Italic"), weight == 700

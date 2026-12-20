@@ -9,6 +9,7 @@ from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
 from compact import compact
+from export_glyphs import prune
 from weight_hints import balance_ve, center_numeric_symbols
 from fontTools.ttLib.tables.ttProgram import Program
 
@@ -159,6 +160,7 @@ def face_rule(family, italic, weight, name):
 
 
 def save(font, stage, name):
+    prune(font)
     font.save(stage / f"{name}.ttf")
     font.close()
     font = TTFont(stage / f"{name}.ttf", recalcTimestamp=False)
@@ -187,7 +189,9 @@ def build(output=ROOT, weight_hints="reviewed"):
             font = load_master(style.replace("Thin", "ExtraLight"))
             if weight == 100:
                 identity = load_master(style)
+                # STAT references style-specific name IDs and the public weight.
                 font["name"] = identity["name"]
+                font["STAT"] = identity["STAT"]
                 font["OS/2"].usWeightClass = weight
             set_version(font)
             build_symbols(font)
@@ -201,7 +205,8 @@ def build(output=ROOT, weight_hints="reviewed"):
                 glyph.program.fromBytecode(code)
                 font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             compact(font, max(200, weight))
-            save(font, static, f"LumeoSans-{style}")
+            font.save(static / f"LumeoSans-{style}.ttf")
+            font.close()
             rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
         (static / "static.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         rules = []
@@ -215,9 +220,12 @@ def build(output=ROOT, weight_hints="reviewed"):
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         # Keep the monochrome pass out of variable master interpolation.
-        regular = TTFont(static / "LumeoSans-Regular.ttf", recalcTimestamp=False, lazy=False)
-        apply_regular(regular, variable=False)
-        save(regular, static, "LumeoSans-Regular")
+        for style in STYLES:
+            name = f"LumeoSans-{style}"
+            font = TTFont(static / f"{name}.ttf", recalcTimestamp=False, lazy=False)
+            if style == "Regular":
+                apply_regular(font, variable=False)
+            save(font, static, name)
         install(static, output, "static")
         install(variable, output, "variable")
 

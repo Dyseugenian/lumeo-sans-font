@@ -58,6 +58,10 @@ The public weight range remains 100–900. Thin retains its own style name and w
 
 The variable build places ExtraLight at the light endpoint and uses the OpenType `avar` table to map every weight from 100 through 200 to that endpoint. Above 200, the design interpolates toward Light. The hint program converts the remapped coordinates back to the scale used by the existing hint rules. Run `tests/thin.py` on Windows to compare the entire interval against static ExtraLight.
 
+## Export
+
+Thin and Thin Italic use their own name and STAT tables. Their visible outlines and hinting still come from ExtraLight. The build retains the complete source glyph order through interpolation. At export, fontTools follows all encoded characters, OpenType layout features and component references, then removes unused glyphs. This changes glyph IDs. Compare the exports by name when checking an older baseline.
+
 ## Compact spacing
 
 [compact.py](../tools/compact.py) adjusts horizontal advances before variable interpolation. Four spacing groups cover the English and Russian alphabets, with smaller reductions at heavier weights. Shared forms in both scripts take the wider of their two advances. Ordinary and nonbreaking spaces retain the previous weight-specific ratio of 512/567.

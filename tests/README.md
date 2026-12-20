@@ -67,9 +67,20 @@ The pair scan covers all within-script English and Russian letter pairs, digit p
 
 For each integer size from 9 to 64 px, compare operators in compact, spaced and tabular-digit expressions against the median visible midpoint of 0 through 9 at three horizontal phases. Positive offsets are above the digits. The colon uses the mean of its two ink centers. Other symbols use the midpoint of rows reaching 32/255 coverage. Optical asymmetry can be intentional. This report is advisory and does not update the pixel grid.
 
+## Export comparisons
+
+Use `python tests/export_parity.py OLD/fonts` to compare retained glyphs, instructions, metrics and variable deltas against an unpruned baseline. Run `python tests/pixel_diff.py OLD/fonts/static --by-name` to compare the original static files directly, including all horizontal phases. Both paths verify the retained glyph order against the export rule.
+
+For the spacing and monochrome tools below, first create separate copies with the same glyph order as the export. Keep the original archives intact.
+
+```sh
+python tests/reindex.py build/precompact/fonts build/refs/original
+python tests/reindex.py build/trial35/previous/fonts build/refs/previous
+```
+
 ## Compact spacing comparison
 
-On Windows run `python tests/compact_compare.py build/precompact/fonts/static` with the original static TTFs from commit `7133251b` in that directory. This optional baseline check compares vertical coordinates, gray and RGB coverage at three phases from 9 to 18 px, and individual Regular monochrome letter masks at 9–24 px. It flags newly lost intermediate edge values, letter ink changes over 16% in either direction, and any change to the selected digits and symbols. The ink limit detects large changes. Review readability separately in text. Use `tests/contexts.py` to check pair contacts separately.
+On Windows run `python tests/compact_compare.py build/refs/original/static` with the original static TTFs from commit `7133251b` in that directory. This optional baseline check compares vertical coordinates, gray and RGB coverage at three phases from 9 to 18 px, and individual Regular monochrome letter masks at 9–24 px. It flags newly lost intermediate edge values, letter ink changes over 16% in either direction, and any change to the selected digits and symbols. The ink limit detects large changes. Review readability separately in text. Use `tests/contexts.py` to check pair contacts separately.
 
 ### Spacing changes
 
@@ -77,4 +88,4 @@ Run `python tests/compact_compare.py PATH --spacing-only` with the previous stat
 
 Run `python tests/optical.py PATH` with the previous `fonts` directory for fixed-width optical adjustments. It checks every static advance and measures how much the ink of changed core letters varies across sizes from 9 to 18 px and three horizontal positions, normalized by the square of the font size. The reported value is the root mean square of relative deviations from each glyph's mean. Lower values indicate more consistent apparent weight across sizes and subpixel positions. Use alongside `compact_compare.py` for individual ink bounds, digits, symbols and monochrome checks.
 
-Run `python tests/spacing.py build/precompact/fonts build/trial35/previous/fonts` with original 7133251b and previous f6e8934f baselines. This optional comparison checks all 118 core letters by spacing group, the original static outlines and instructions, nonletter metrics, stylistic alternates, and the previous word spaces across the variable axis. Use `python tests/compact_compare.py build/precompact/fonts/static --exact-masks` across static styles and `python tests/monochrome.py --reference build/precompact/fonts --all-aa` for all Regular glyphs and sampled variable weights.
+Run `python tests/spacing.py build/refs/original build/refs/previous` with original 7133251b and previous f6e8934f baselines. This optional comparison checks all 118 core letters by spacing group, the original static outlines and instructions, nonletter metrics, stylistic alternates, and the previous word spaces across the variable axis. Use `python tests/compact_compare.py build/refs/original/static --exact-masks` across static styles and `python tests/monochrome.py --reference build/refs/original --all-aa` for all Regular glyphs and sampled variable weights.
