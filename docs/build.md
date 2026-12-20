@@ -43,7 +43,7 @@ Append `--package` to verify, check or ui to refresh local ZIP files using the v
 
 ## Editing a master
 
-- Open [LumeoSans.designspace](../sources/LumeoSans.designspace) for the nine upright masters, weights 100 to 900, and [LumeoSans-Italic.designspace](../sources/LumeoSans-Italic.designspace) for the nine italic ones. Every static face has its own master. The variable fonts interpolate between neighbouring masters.
+- Open [LumeoSans.designspace](../sources/LumeoSans.designspace) for the nine upright masters, weights 100 to 900, and [LumeoSans-Italic.designspace](../sources/LumeoSans-Italic.designspace) for the nine italic ones. The production fonts interpolate between eight distinct drawings per slope, from ExtraLight through Black.
 - Make the same topology change in all nine masters of a slope. The variable build needs matching contours, point order and components.
 - Edit quadratic contours, component transforms and advance widths in the UFOs. Keep point order, start points and explicit on-curve points intact. The compiler derives left bearings from the outline except for explicit overrides.
 - [Hint records](../sources/hinting/) store per-glyph instruction bytes in hexadecimal, contour endpoints, point flags and component flags. Review them when changing topology. The shared prep and function programs are in global.ttx, and the variable versions in variable.ttx. VariableRegular.json and VariableItalic.json hold the glyph programs of the variable fonts. Their `tuned` lists name the glyphs that use the static program of the nearest weight instead. Add a glyph there when you change its static instructions. The build reapplies the Bold в program and the programs of every glyph that uses the M drawing.
@@ -54,9 +54,9 @@ See the [audit guide](../tests/README.md) for the visual comparison and shaping 
 
 ## Thin and Thin Italic
 
-The weight 100 UFOs are the light construction sources. [thin.json](../sources/thin.json) sets the production floor as a percentage of the distance from each light source to the matching ExtraLight master. The build interpolates contours, component offsets, advances, positioning and control values before compiling the variable fonts. The current 38% setting applies to both slopes. It changes the light end of the continuous axis while keeping the public weight range at 100–900. It does not impose a device pixel width on every curve.
+The public weight range remains 100–900. Thin retains its own style name and weight class for compatibility. Edit the ExtraLight masters to change the appearance of both Thin and ExtraLight. The two original Thin UFOs remain available as construction sources.
 
-The outline overrides in that file preserve the openings of upright в at 11 px and italic ы and ӹ at 10 px. A 10 px instruction balances the upright N diagonal at the new minimum. Review the 100–200 interval after changing either source. The weight-100 labels in the UFOs and the generated files stay the same.
+The variable build places ExtraLight at the light endpoint and uses the OpenType `avar` table to map every weight from 100 through 200 to that endpoint. Above 200, the design interpolates toward Light. The hint program converts the remapped coordinates back to the scale used by the existing hint rules. Run `tests/thin.py` on Windows to compare the entire interval against static ExtraLight.
 
 ## Local preview
 

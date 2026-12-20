@@ -17,7 +17,7 @@ WEIGHT = 147
 FRACTION = 148
 FIRST_Y = 149
 SIZES = range(9, 33)
-WEIGHTS = range(100, 901, 100)
+WEIGHTS = range(200, 901, 100)
 TEXT = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
         "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
         "абвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789%‰")
@@ -82,7 +82,7 @@ def install(font):
     limits.maxStorage = 256
 
 
-def program_for(gid, count, faces, fallback, *, start=100, sizes_by_weight=None):
+def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None):
     """Keep original programs at named weights and outside the tested sizes."""
     weights = range(start, 901, 100)
     if sizes_by_weight is not None and not any(sizes_by_weight[w] for w in weights[:-1]):
@@ -225,48 +225,6 @@ def balance_ve(glyph):
           ELSE[ ] POP[ ] EIF[ ]
         EIF[ ]
     """)
-
-
-# Retain the small-size grid fit where thin crossbars lose contrast or
-# introduce weight jumps. N has no crossbar, but needs its text hints at 15.
-DIAGONALS = {"N": 16, **dict.fromkeys("K\u0416\u041a\u0436\u043a", 18),
-             **dict.fromkeys("AZz\u0410", 33)}
-
-
-def fit_diagonals(glyph, minimum):
-    """Interpolate Y between the fitted baseline and top of a flat glyph."""
-    ys = [y for _, y in glyph.coordinates]
-    if min(ys) != 0 or max(ys) <= 0:
-        raise ValueError("Diagonal fitting requires a flat baseline")
-    low, high = ys.index(0), ys.index(max(ys))
-    points = " ".join(str(i) for i in range(len(ys)) if i not in (low, high))
-    # The autohinter can leave reference points in the twilight zone.
-    # Select the glyph zone for both anchors and every interpolated point.
-    return assemble(f"""
-        MPPEM[ ] PUSHB[ ] {minimum} GTEQ[ ] IF[ ]
-          PUSHB[ ] 1 SZPS[ ] SVTCA[0]
-          PUSHB[ ] {low} SRP1[ ] PUSHB[ ] {high} SRP2[ ]
-          NPUSHB[ ] {points} PUSHB[ ] {len(ys)-2} SLOOP[ ] IP[ ]
-        EIF[ ]
-    """)
-
-
-def thin_n(glyph, *, diagonal):
-    """Balance the 10 ppem N diagonal and its two uprights independently."""
-    if list(glyph.endPtsOfContours) != [27]:
-        raise ValueError("Review Thin N topology")
-    # Preserve the cap height and baseline. The inherited instructions
-    # spread the diagonal across almost two rows at the new minimum.
-    moves = """
-        SVTCA[0]
-        PUSHB[ ] 10 SLOOP[ ] NPUSHW[ ] 3 4 5 6 7 8 9 10 11 12 -48 SHPIX[ ]
-        PUSHB[ ] 10 SLOOP[ ] NPUSHB[ ] 17 18 19 20 21 22 23 24 25 26 48 SHPIX[ ]
-    """ if diagonal else """
-        SVTCA[1]
-        PUSHB[ ] 4 SLOOP[ ] NPUSHW[ ] 0 1 12 13 -3 SHPIX[ ]
-        SVTCA[0]
-    """
-    return assemble(f"MPPEM[ ] PUSHB[ ] 10 EQ[ ] IF[ ] {moves} EIF[ ]")
 
 
 # These alternates serve times and uppercase text. Leave the text colon alone.

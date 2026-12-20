@@ -171,6 +171,12 @@ def audit(folder, baseline):
         for file in (path, ROOT / "web/variable" / (path.stem + ".woff2")):
             ots.sanitize(str(file), check=True, capture_output=True)
         variable[base] = hb.Face(path.read_bytes())
+        probe = hb.Font(variable[base])
+        for w in (*range(100, 201), 199.99, 201):
+            probe.set_variations({"wght": w})
+            coordinate, = probe.get_var_coords_normalized()
+            if (coordinate == -1) != (w <= 200):
+                errors.append(f"{base} weight {w} has unexpected floor coordinate {coordinate}")
     for style, weight in STYLES.items():
         path = folder / f"LumeoSans-{style}.ttf"
         for file in (path, ROOT / "web/static" / (path.stem + ".woff2")):

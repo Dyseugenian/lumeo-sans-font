@@ -51,6 +51,11 @@ for style, weight in STYLES.items():
         a, b = (f["glyf"][glyph] for f in (ttf, woff))
         assert a.getCoordinates(ttf["glyf"]) == b.getCoordinates(woff["glyf"]), (name, glyph)
         assert getattr(a, "program", None) == getattr(b, "program", None), (name, glyph)
+    if weight == 100:
+        for thin, folder, ext in ((ttf, desktop, "ttf"), (woff, web, "woff2")):
+            with TTFont(folder / (name.replace("Thin", "ExtraLight") + "." + ext)) as extra:
+                for tag in ("glyf", "hmtx", "cvt ", "prep", "fpgm", "GPOS", "GSUB", "GDEF"):
+                    assert thin.getTableData(tag) == extra.getTableData(tag), (name, ext, tag)
     hint_m(ttf)
     # Reconstruct both build stages for the three independently checked M forms.
     profile = alphabet(ttf) if style == "Regular" else {}
@@ -90,6 +95,9 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
         assert names.getDebugName(6) == name, name
         axis, = font["fvar"].axes
         assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 100, 400, 900), name
+        mapping = font["avar"].segments["wght"]
+        assert mapping[-1] == mapping[-10922 / 16384] == -1, name
+        assert mapping[-5461 / 16384] == -5461 / 16384, name
         instances = {i.coordinates["wght"]: names.getDebugName(i.subfamilyNameID) for i in font["fvar"].instances}
         assert instances == {w: " ".join([n] * (n != "Regular" or not italic) + ["Italic"] * italic)
                              for n, w in WEIGHTS.items()}, name
@@ -98,7 +106,7 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
         assert codes == set(font.getBestCmap()), f"Update the {base} specimen ranges"
         assert font.getGlyphOrder() == static.getGlyphOrder(), name
         assert font["hmtx"].metrics == static["hmtx"].metrics, name
-    for tag in ("prep", "fpgm", "cvt ", "cvar", "GPOS", "GSUB", "HVAR", "MVAR", "STAT"):
+    for tag in ("prep", "fpgm", "cvt ", "cvar", "avar", "GPOS", "GSUB", "HVAR", "MVAR", "STAT"):
         assert ttf.getTableData(tag) == woff.getTableData(tag), (name, tag)
     for glyph in ttf.getGlyphOrder():
         a, b = (f["glyf"][glyph] for f in (ttf, woff))

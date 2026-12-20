@@ -1,16 +1,16 @@
-"""Join nine static faces of one slope into a variable font."""
+"""Join eight distinct static faces of one slope into a variable font."""
 import json
 from unittest.mock import patch
 
 import freetype
 from fontTools import varLib
 from fontTools.designspaceLib import DesignSpaceDocument
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.varLib.models import VariationModel
 
-from weight_hints import (NUMERIC_SYMBOLS, DIAGONALS, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
-                          balance_ve, fit_diagonals, install, normalized, program_for, thin_n)
+from weight_hints import (NUMERIC_SYMBOLS, assemble, STEM_WINDOWS, TEXT, WEIGHT, align_stem,
+                          balance_ve, install, normalized, program_for)
 from masters import SLOPES, SOURCES, STYLES, add_tables
 
 # IF, ELSE and EIF
@@ -96,6 +96,15 @@ def hint(font, base, fonts, folder, mode):
     data = json.loads((SOURCES / "hinting" / f"Variable{base}.json").read_text(encoding="utf8"))
     programs, tuned = data["programs"], {s: set(names) for s, names in data["tuned"].items()}
     font.importXML(str(SOURCES / "hinting/variable.ttx"))
+    # GETVARIATION returns coordinates after avar. Restore the old 200–300
+    # interval in storage for the existing hint dispatch and blend functions.
+    prep = font["prep"].program
+    prep.fromBytecode(prep.getBytecode() + assemble(f"""
+        PUSH[] {WEIGHT} RS[] PUSH[] {normalized(300)} LT[] IF[]
+          PUSH[] {WEIGHT} {WEIGHT} RS[] PUSH[] 16384 ADD[]
+          PUSH[] 128 DIV[] PUSH[] {normalized(200)} ADD[] WS[]
+        EIF[]
+    """))
     if mode != "original":
         install(font)
         faces = {STYLES[style]: freetype.Face(str(folder / f"LumeoSans-{style}.ttf"))
@@ -107,7 +116,7 @@ def hint(font, base, fonts, folder, mode):
         profile = json.loads((SOURCES / "hinting/weight-sizes.json").read_text(encoding="utf8"))[base]
     longest = 0
     for name in font.getGlyphOrder():
-        branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if name in names]
+        branches = [(STYLES[s], bytecode(fonts[s]["glyf"][name])) for s, names in tuned.items() if s in fonts and name in names]
         if name in NUMERIC_SYMBOLS or name in {
                 "plusminus", "circleplus", "circlemultiply", "uni2296", "uni2298"}:
             # Derived symbols share current programs. Old master instructions
@@ -121,30 +130,17 @@ def hint(font, base, fonts, folder, mode):
             if branches or len(shared) != 1:
                 raise ValueError(f"{base} {name}: no variable hint program")
             code = shared.pop()
-        if base == "Regular" and name == "N":
-            # Interpolated rows already include the new Thin diagonal.
-            code += between(100, 150) + IF + thin_n(font["glyf"][name], diagonal=True) + EIF
-        minimum = DIAGONALS.get(interpolated.get(name))
-        if minimum and not any(weight == 100 for weight, _ in branches):
-            thin = fonts["ThinItalic" if base == "Italic" else "Thin"]
-            code += between(100, 150) + IF + fit_diagonals(thin["glyf"][name], minimum) + EIF
         if mode != "original" and name in interpolated:
             glyph = font["glyf"][name]
-            # I already shares a program from Thin to Light. Blending its
+            # I already shares a program from ExtraLight to Light. Blending its
             # serifs there amplified the stem coverage step at 10 ppem.
-            start = 300 if name == cmap[ord("I")] else 100
+            start = 300 if name == cmap[ord("I")] else 200
             sizes = None if profile is None else {int(w): v[interpolated[name]] for w, v in profile.items()}
-            if minimum and sizes is not None:
-                # Blend the corrected Thin coordinates into ExtraLight instead
-                # of switching the diagonal abruptly at weight 150.
-                sizes[100] = sorted(set(sizes[100]).union(range(minimum, 97)))
             code = program_for(font.getGlyphID(name), len(glyph.coordinates), faces, code,
                                start=start, sizes_by_weight=sizes)
             char = interpolated[name]
             if base == "Regular" and char in STEM_WINDOWS:
                 code += align_stem(char, glyph)
-        if base == "Regular" and name == "N":
-            code += between(100, 200) + IF + thin_n(font["glyf"][name], diagonal=False) + EIF
         if base == "Regular" and name == "uni0432":
             # Also cover shared and interpolated hints. Already balanced
             # static branches have no excess left for this pass to move.
@@ -157,6 +153,12 @@ def hint(font, base, fonts, folder, mode):
 def build_variable(base, folder, mode="reviewed"):
     """Build one slope from the finished static TTFs in folder."""
     doc = DesignSpaceDocument.fromfile(SOURCES / SLOPES[base])
+    # One endpoint for both weights avoids rounding two equal sets of deltas.
+    # All variation stores (including metrics, layout and CVT) use this model.
+    doc.sources = [src for src in doc.sources if STYLES[src.name] != 100]
+    for src in doc.sources:
+        if STYLES[src.name] == 200:
+            src.location["Weight"] = 100
     fonts = {}
     for source in doc.sources:
         fonts[source.name] = TTFont(folder / f"LumeoSans-{source.name}.ttf", recalcTimestamp=False, lazy=False)
@@ -165,6 +167,13 @@ def build_variable(base, folder, mode="reviewed"):
         for name in source.font.getGlyphOrder():
             set_bytecode(source.font["glyf"][name], b"")
     font = merge(doc)
+    # Keep the public 100–900 axis. Map [100, 200] to the first master
+    # and leave normalized coordinates from Light (300) onward unchanged.
+    font["avar"] = newTable("avar")
+    # Round the plateau end toward zero in F2Dot14. Rounding -2/3 down
+    # moves HarfBuzz one unit off the endpoint at exactly 200.
+    end = -10922 / 16384
+    font["avar"].segments = {"wght": {-1: -1, end: -1, -1/3: -1/3, 0: 0, 1: 1}}
     limits = [f["maxp"] for f in fonts.values()]
     # The source metadata predates the derived symbols. Preserve the merged
     # counts before any lazy loading of horizontal metrics or variations.

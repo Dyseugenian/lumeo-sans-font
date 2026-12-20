@@ -156,7 +156,7 @@ document.querySelector('nav').addEventListener('input',update)
 update()
 Promise.all(['normal','italic'].map(style=>document.fonts.load(style+' 400 32px "Lumeo Sans Variable"','Aa Бб')))
   .then(faces=>{if(faces.some(f=>!f.length)) throw Error()
-    el('status').textContent='Variable · 100 – 900'
+    el('status').textContent='Variable · 100–900 · ExtraLight floor at 200'
   }).catch(()=>el('status').textContent='Font unavailable · Check the web folder')
 </script>
 </html>

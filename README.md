@@ -2,7 +2,7 @@
 
 # Lumeo Sans
 
-A free, open-source sans serif font for Latin and Cyrillic interfaces. Lumeo Sans pairs open letterforms with TrueType hinting for small text on low-DPI screens. Choose from nine weights with matching italics, or set any weight from 100 to 900 in the two variable fonts.
+A free, open-source sans serif font for Latin and Cyrillic interfaces. Lumeo Sans pairs open letterforms with TrueType hinting for small text on low-DPI screens. Both upright and italic fonts support weights from 100 to 900. Weights 100–200 share the ExtraLight design.
 
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 

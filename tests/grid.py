@@ -175,6 +175,10 @@ def reference():
 
 def verify(samples):
     expected = reference()
+    # Thin now aliases ExtraLight. Keep the reviewed grid file unchanged.
+    for style in ("Thin", "ThinItalic"):
+        for ch in CHARS:
+            expected[style, ch] = expected[style.replace("Thin", "ExtraLight"), ch]
     errors = []
     for style, letters in samples.items():
         for ch, values in letters.items():

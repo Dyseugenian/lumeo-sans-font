@@ -22,6 +22,7 @@ STEM_WEIGHTS = [415, 416, 417, 418, 419, 509, 510, 511, 513, 514, 531, 532,
 CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs
 CHECKS += 2 * 8 * 2 * 24 * 2  # slopes, intervals, adjacent weights, sizes, themes
 CHECKS += len(STEM_WEIGHTS) * 2
+CHECKS += 2 * 2 * 100  # both slopes and formats, every weight below 200
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -74,6 +75,16 @@ async function run(){
         if(!a.some((v,i)=>i%4===0 && v!==a[0]) || !identical(a,b))
           throw Error("9px stem format mismatch or blank at "+w);
         checks++;
+      }
+    }
+    if(weight === 200){
+      for(const family of families.slice(2)){
+        const expected = pixels(family, 200, 26, strings[3], false);
+        for(let w=100;w<200;w++){
+          if(!identical(expected, pixels(family, w, 26, strings[3], false)))
+            throw Error(family+" differs from ExtraLight at "+w);
+          checks++;
+        }
       }
     }
     if(weight < 900){

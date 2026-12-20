@@ -4,11 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
-from masters import STYLES, load_master, raise_thin_floor
+from masters import STYLES, load_master
 from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
-from weight_hints import DIAGONALS, balance_ve, center_numeric_symbols, fit_diagonals, thin_n
+from weight_hints import balance_ve, center_numeric_symbols
 from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,31 +180,18 @@ def build(output=ROOT, weight_hints="reviewed"):
         static.mkdir()
         variable.mkdir()
         rules = []
-        # Reuse the same source instance when compiling ExtraLight below.
-        loaded = {}
         for style, weight in STYLES.items():
-            font = loaded.pop(style) if style in loaded else load_master(style)
+            # Thin keeps its public name and weight but shares the entire
+            # rendering pipeline with ExtraLight, including GPOS and hinting.
+            font = load_master(style.replace("Thin", "ExtraLight"))
             if weight == 100:
-                neighbour = style.replace("Thin", "ExtraLight")
-                loaded[neighbour] = load_master(neighbour)
-                raise_thin_floor(font, loaded[neighbour], style)
+                identity = load_master(style)
+                font["name"] = identity["name"]
+                font["OS/2"].usWeightClass = weight
             set_version(font)
             build_symbols(font)
             center_numeric_symbols(font)
             hint_m(font)
-            if style == "Thin":
-                glyph = font["glyf"]["N"]
-                code = (glyph.program.getBytecode() + thin_n(glyph, diagonal=True)
-                        + thin_n(glyph, diagonal=False))
-                glyph.program.fromBytecode(code)
-                font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
-            if weight == 100:
-                cmap = font.getBestCmap()
-                for char, minimum in DIAGONALS.items():
-                    glyph = font["glyf"][cmap[ord(char)]]
-                    code = glyph.program.getBytecode() + fit_diagonals(glyph, minimum)
-                    glyph.program.fromBytecode(code)
-                    font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             if style == "Bold":
                 hint_bold_ve(font)
             if weight >= 400 and not style.endswith("Italic"):
