@@ -32,12 +32,20 @@ section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin
 .abc{letter-spacing:.02em}.card,.editor{background:var(--panel);border-radius:12px;padding:20px}
 .reading-head{margin-bottom:20px}.reading-head h2{margin:0}
 #reading{container-type:inline-size}
+#reading [hidden]{display:none}
 #reading article{border-top:2px solid var(--accent);padding-top:14px}
 #reading h3{font-size:24px;line-height:1.2;margin-bottom:16px}
 #reading p{font-size:var(--body-size,16px);font-weight:var(--weight);font-style:var(--style);line-height:1.55;margin:0 0 1em}
 #reading p:last-child{margin:0}
-#reading select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
-@container (max-width:720px){#reading .pair{grid-template-columns:1fr}}
+#reading select{max-width:100%;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
+#reading label{flex-wrap:wrap}
+#comparison{scroll-margin-top:calc(var(--nav-height,100px) + 120px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+#comparison p{white-space:pre-wrap;overflow-wrap:anywhere}
+#comparison h3{font-size:18px}
+#comparison article{min-width:0}
+#comparison [role=status]:not(:empty){display:block;margin-bottom:12px}
+#comparison .passage + .passage{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+@container (max-width:720px){#reading .pair,#comparison{grid-template-columns:1fr}}
 .editor{min-height:160px}.editor:focus{outline:2px solid var(--accent)}
 #symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(1.6em,1fr));text-align:center}
 .card h4{font-size:27px;line-height:1.18;letter-spacing:-.6px;margin:12px 0}
@@ -63,7 +71,7 @@ footer{padding:22px 0;font-size:14px}
 <label><input id="italic" type="checkbox"> Italic</label>
 <label><input id="dark" type="checkbox"> Dark</label>
 <button id="swap">Swap scripts</button><button id="thin">Thin · 64 px</button><button id="reset">Reset</button>
-<a href="#reading">Reading</a>
+<a href="#reading">Reading</a><a href="#comparison" id="compare">Compare</a>
 <a href="#map" id="jump">Glyphs</a>
 </nav></aside>
 <main>
@@ -80,7 +88,23 @@ footer{padding:22px 0;font-size:14px}
 </section>
 <section id="reading">
 <div class="line reading-head">
-<h2>Long-form reading</h2>
+<h2>Reading</h2>
+<label>Compare with <select id="reference">
+<option value="">Off</option>
+<option value="original">Lumeo · Before spacing</option>
+<option value="inter">Inter</option>
+<option value="roboto">Roboto</option>
+<option value="segoe">Segoe UI</option>
+<option value="golos">Golos Text</option>
+</select></label>
+<label hidden>Text <select id="passage">
+<option value="both">Both languages</option>
+<option value="en">English</option>
+<option value="ru">Russian</option>
+<option value="custom">Your text above</option>
+<option value="alphabet">Alphabets</option>
+<option value="numbers">Numbers and symbols</option>
+</select></label>
 <label>Body size <select id="bodySize">
 <option value="12px">12 px</option>
 <option value="14px">14 px</option>
@@ -89,6 +113,10 @@ footer{padding:22px 0;font-size:14px}
 <option value="20px">20 px</option>
 <option value="var(--size)">Match slider</option>
 </select></label>
+</div>
+<div id="comparison" hidden>
+<article><h3>Lumeo Sans · Current</h3><div id="currentText"></div></article>
+<article><h3 id="otherTitle"></h3><small role="status" id="fontNote"></small><div id="otherText"></div></article>
 </div>
 <div class="pair">
 <article lang="en">
@@ -107,7 +135,7 @@ footer{padding:22px 0;font-size:14px}
 </article>
 </div>
 </section>
-<section>
+<section id="numbers">
 <h2>Numbers and symbols</h2>
 <div class="sample">0123456789 · 01:23:45 · 50% · ⅓ · 1 250,00 ₽ · $1,250.00</div>
 <div class="sample">−12 + 7 ≠ 5 · 24 × 36 mm · 18 ± 0.3 °C · 0 ≤ x ≤ 1</div>
@@ -153,6 +181,101 @@ for (let w=100; w<=900; w+=100) {
   el('static').insertAdjacentHTML('beforeend',
     '<div class="row" style="font-weight:'+w+'"><small>'+w+'</small><span>Daylight 123<i>Daylight 123</i></span><span lang="ru">Дневной свет 123<i>Дневной свет 123</i></span></div>')
 }
+const reading = document.querySelector('#reading .pair')
+const faces = new Map()
+function comparisonText() {
+  if (!el('reference').value) return
+  const mode = el('passage').value
+  const blocks = el('currentText')
+  blocks.replaceChildren()
+  const sources = {
+    custom: '.editor', alphabet: '.abc', numbers: '#numbers > .sample',
+    both: '#reading .pair article', en: '#reading .pair article[lang=en]', ru: '#reading .pair article[lang=ru]'
+  }
+  for (const source of document.querySelectorAll(sources[mode])) {
+    const group = document.createElement('div')
+    group.className = 'passage'
+    group.lang = source.closest('[lang]').lang
+    if (source.matches('article')) {
+      for (const p of source.querySelectorAll('p')) group.append(p.cloneNode(true))
+    } else {
+      const p = document.createElement('p')
+      p.textContent = source.id === 'symbols' ? [...source.children].map(s => s.textContent).join(' ') : source.innerText
+      p.style.fontVariantNumeric = source.style.fontVariantNumeric
+      group.append(p)
+    }
+    blocks.append(group)
+  }
+  el('otherText').replaceChildren(...[...blocks.children].map(group => group.cloneNode(true)))
+}
+
+// Keep reference faces separate from installed Lumeo and the release stylesheets.
+let activeFace
+function comparisonFont() {
+  const ref = el('reference').value
+  if (!ref) { activeFace = null; return }
+  const requested = Number(el('weight').value)
+  const italic = el('italic').checked && ref !== 'golos'
+  const style = italic ? 'italic' : 'normal'
+  let weight = requested
+  let range = '100 900'
+  let src
+  if (ref === 'segoe') {
+    const names = {300:' Light',350:' Semilight',400:'',600:' Semibold',700:' Bold',900:' Black'}
+    weight = Object.keys(names).map(Number).reduce((a,b) => Math.abs(b-requested)<Math.abs(a-requested) ? b : a)
+    range = String(weight)
+    src = 'local("Segoe UI'+names[weight]+(italic ? ' Italic' : '')+'")'
+  } else {
+    if (ref === 'golos') { range = '400 900'; weight = Math.max(400,requested) }
+    const file = ref === 'original' ? 'original-'+(italic ? 'Italic' : 'Regular')+'.woff2'
+      : ref+(italic ? '-italic' : '')+'.ttf'
+    src = 'url("../build/comparison/'+file+'")'
+  }
+  const label = el('reference').selectedOptions[0].textContent
+  const limits = []
+  if (requested !== weight) limits.push('weight '+weight)
+  if (!italic && el('italic').checked) limits.push('upright only')
+  el('otherTitle').textContent = label + (limits.length ? ' · '+limits.join(' · ') : '')
+  const key = [ref,style,range.replace(' ','-')].join('-')
+  if (key === activeFace) return
+  activeFace = key
+  const output = el('otherText')
+  output.hidden = true
+  el('fontNote').textContent = 'Loading…'
+  if (!faces.has(key)) {
+    const face = new FontFace('Compare-'+key,src,{style,weight:range})
+    faces.set(key,face.load())
+  }
+  faces.get(key).then(face => {
+    if (activeFace !== key) return
+    document.fonts.add(face)
+    output.style.fontFamily = face.family
+    output.hidden = false
+    el('fontNote').textContent = ''
+  }).catch(() => {
+    faces.delete(key)
+    if (activeFace !== key) return
+    activeFace = null
+    el('fontNote').textContent = ref === 'segoe' ? 'Segoe UI unavailable on this device.'
+      : 'Reference unavailable. Prepare local fonts with tools/comparison.py.'
+  })
+}
+function showComparison() {
+  const comparing = Boolean(el('reference').value)
+  reading.hidden = comparing
+  el('comparison').hidden = !comparing
+  el('passage').parentElement.hidden = !comparing
+  comparisonText()
+  comparisonFont()
+}
+function openComparison() {
+  if (!el('reference').value) el('reference').value = 'original'
+  showComparison()
+}
+el('compare').onclick = openComparison
+el('reference').onchange = showComparison
+el('passage').onchange = comparisonText
+for (const editor of document.querySelectorAll('.editor')) editor.oninput = comparisonText
 function update() {
   const italic = el('italic').checked
   root.style.setProperty('--weight', el('weightValue').value = el('weight').value)
@@ -163,6 +286,7 @@ function update() {
   root.style.setProperty('--style', italic ? 'italic' : 'normal')
   root.classList.toggle('dark', el('dark').checked)
   el('count').textContent = ranges[+italic].split(' ').reduce((n,r)=>{const [a,b=a]=r.split('-').map(s=>parseInt(s,16)); return n+b-a+1},0)
+  comparisonFont()
   if (!el('map').open || el('all').dataset.mode === String(italic)) return
   el('all').dataset.mode = italic
   const cells = document.createDocumentFragment()
@@ -188,6 +312,9 @@ function setStyle(w,px) {
 el('bodySize').onchange = () => el('reading').style.setProperty('--body-size', el('bodySize').value)
 el('thin').onclick = () => setStyle(100,64)
 el('reset').onclick = () => {
+  el('reference').value = ''
+  el('passage').value = 'both'
+  showComparison()
   el('dark').checked=false
   el('bodySize').value='16px'
   el('reading').style.removeProperty('--body-size')
@@ -195,6 +322,7 @@ el('reset').onclick = () => {
 }
 el('swap').onclick = () => {
   for (const row of document.querySelectorAll('.pair,.row')) row.append(row.children[row.children.length-2])
+  comparisonText()
 }
 el('jump').onclick = () => { el('map').open=true; update() }
 el('map').ontoggle=update
@@ -203,6 +331,8 @@ new ResizeObserver(() => root.style.setProperty('--nav-height',
   getComputedStyle(toolbar).position === 'sticky' ? toolbar.offsetHeight+'px' : '0px')).observe(toolbar)
 document.querySelector('nav').addEventListener('input',update)
 update()
+if (location.hash === '#comparison') openComparison()
+else showComparison()
 Promise.all(['normal','italic'].map(style=>document.fonts.load(style+' 400 32px "Lumeo Sans Variable"','Aa Бб')))
   .then(faces=>{if(faces.some(f=>!f.length)) throw Error()
     el('status').textContent='Variable · 100–900 · ExtraLight floor at 200'

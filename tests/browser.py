@@ -132,6 +132,11 @@ def main():
     if args.specimen:
         files = {"/" + p.relative_to(ROOT).as_posix(): p for p in (ROOT / "web").glob("*/*")
                  if p.suffix in (".woff2", ".css")}
+        for name in ("original-Regular.woff2", "original-Italic.woff2", "inter.ttf", "inter-italic.ttf",
+                     "roboto.ttf", "roboto-italic.ttf", "golos.ttf"):
+            path = ROOT / "build" / "comparison" / name
+            if path.is_file():
+                files["/build/comparison/" + name] = path
     else:
         files = {"/" + name: p for name, p in files.items()}
     key = "/" + secrets.token_hex(16)
@@ -145,6 +150,8 @@ def main():
             if self.path == key and args.specimen:
                 page = (ROOT / "examples/index.html").read_bytes()
                 script = (ROOT / "tests/specimen.js").read_bytes()
+                refs = [key.split("/")[-1] for key in files if key.startswith("/build/comparison/")]
+                script = b"const references = " + json.dumps(refs).encode() + b";" + script
                 content = page.replace(b"</html>", b"<script>" + script + b"</script></html>")
                 mime = "text/html"
             elif self.path == key:

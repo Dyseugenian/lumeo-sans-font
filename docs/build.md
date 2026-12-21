@@ -127,3 +127,19 @@ Run `python tools/dev.py artwork` after building the fonts. The local `verify --
 - Keep the low-DPI panel as a PNG. Chrome renders Regular at 20, 15 and 10 pixels. Each timestamp crop is enlarged to the same scale without interpolation. Separate SVG pixel rectangles lose strokes when GitHub resizes the image.
 
 Review all three images at native size and README width. Commit updated images with the font changes. The release workflow packages the committed fonts and leaves the README artwork outside the ZIPs.
+
+## Offline specimen comparisons
+
+Open `examples/index.html#comparison` to compare the current variable build with
+the last revision before text compression (`7133251b`, parent of `6c031b10`).
+Run `python tools/comparison.py` once with that commit available locally.
+For additional references, pass paths to original variable TTFs in the same command.
+
+```sh
+python tools/comparison.py --inter InterVariable.ttf --inter-italic InterVariable-Italic.ttf --roboto Roboto.ttf --roboto-italic Roboto-Italic.ttf --golos GolosText.ttf
+```
+
+Inter and Roboto use 100–900 upright and italic. Golos Text uses 400–900
+upright. Segoe UI uses the nearest installed Windows face from the standard
+family. The preview labels weight and style substitutions. Reference files
+stay in ignored `build/comparison/` and are excluded from releases.

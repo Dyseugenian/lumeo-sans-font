@@ -16,7 +16,7 @@
   el('weight').value = 437
   el('weight').dispatchEvent(new Event('input', {bubbles:true}))
   check(el('weightValue').value === '437' && !el('presets').querySelector('[aria-pressed=true]'), 'Slider')
-  const articles = [...document.querySelectorAll('#reading article')]
+  const articles = [...document.querySelectorAll('#reading .pair article')]
   const bodyMatches = size => articles.every(a => getComputedStyle(a.querySelector('p')).fontSize === size)
   check(articles.length === 2 && bodyMatches('16px'), 'Reading default')
   for (const article of articles) {
@@ -36,7 +36,7 @@
     getComputedStyle(s).fontWeight === '100'), 'Thin preset')
   el('swap').click()
   check(document.querySelector('.pair div').lang === 'ru', 'Swap scripts')
-  check(bodyMatches('64px') && document.querySelector('#reading article').lang === 'ru', 'Reading controls')
+  check(bodyMatches('64px') && document.querySelector('#reading .pair article').lang === 'ru', 'Reading controls')
   el('dark').click()
   check(root.classList.contains('dark'), 'Dark theme')
   el('jump').click()
@@ -48,6 +48,38 @@
   el('reset').click()
   check(el('weight').value === '400' && !el('dark').checked && !el('italic').checked, 'Reset')
   check(bodyMatches('16px'), 'Reading reset')
+  el('compare').click()
+  check(el('reference').value === 'original' && !el('comparison').hidden, 'Compare shortcut')
+  for (const italic of [false, true]) {
+    if (italic) el('italic').click()
+    for (const ref of ['original','inter','roboto','golos','segoe']) {
+      el('reference').value = ref
+      el('reference').dispatchEvent(new Event('change'))
+      const file = ref === 'original' ? 'original-'+(italic ? 'Italic' : 'Regular')+'.woff2'
+        : ref+(italic && ref !== 'golos' ? '-italic' : '')+'.ttf'
+      const loaded = await faces.get(activeFace).catch(() => null)
+      if (ref !== 'segoe') check(Boolean(loaded) === references.includes(file), 'Reference '+file)
+      if (!loaded) {
+        check(el('otherText').hidden && el('fontNote').textContent.includes('unavailable'), 'Missing '+ref)
+        continue
+      }
+      check(!el('otherText').hidden && document.fonts.has(loaded) &&
+        getComputedStyle(el('otherText')).fontFamily.includes(loaded.family), 'Loaded '+ref)
+    }
+  }
+  el('weight').value = 245
+  el('weight').dispatchEvent(new Event('input', {bubbles:true}))
+  el('reference').value = 'golos'
+  el('reference').dispatchEvent(new Event('change'))
+  check(el('otherTitle').textContent.includes('weight 400 · upright only'), 'Golos limits')
+  for (const option of el('passage').options) {
+    el('passage').value = option.value
+    el('passage').dispatchEvent(new Event('change'))
+    check(el('currentText').textContent.length && el('currentText').innerHTML === el('otherText').innerHTML,
+      'Matched comparison '+option.value)
+  }
+  el('reset').click()
+  check(el('comparison').hidden && !reading.hidden, 'Comparison reset')
   return {checks: 1}
 })().catch(e => ({error: String(e)})).then(result =>
   fetch(location.pathname, {method:'POST', body:JSON.stringify(result)}))
