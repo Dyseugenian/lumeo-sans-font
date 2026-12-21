@@ -25,11 +25,19 @@ button,a{color:var(--accent)}button{border:1px solid var(--line);border-radius:8
 #presets button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 h2,summary{font-weight:600;font-size:20px;margin:0 0 16px;letter-spacing:-.012em}
 h3,small,header span{font-size:14px;font-weight:550;color:var(--accent);margin:0 0 8px}
-section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:var(--nav-height,100px)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .pair>*{min-width:0;overflow-wrap:anywhere}
 .sample{font-weight:var(--weight);font-style:var(--style);font-size:var(--size);line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
 .abc{letter-spacing:.02em}.card,.editor{background:var(--panel);border-radius:12px;padding:20px}
+.reading-head{margin-bottom:20px}.reading-head h2{margin:0}
+#reading{container-type:inline-size}
+#reading article{border-top:2px solid var(--accent);padding-top:14px}
+#reading h3{font-size:24px;line-height:1.2;margin-bottom:16px}
+#reading p{font-size:var(--body-size,16px);font-weight:var(--weight);font-style:var(--style);line-height:1.55;margin:0 0 1em}
+#reading p:last-child{margin:0}
+#reading select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
+@container (max-width:720px){#reading .pair{grid-template-columns:1fr}}
 .editor{min-height:160px}.editor:focus{outline:2px solid var(--accent)}
 #symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(1.6em,1fr));text-align:center}
 .card h4{font-size:27px;line-height:1.18;letter-spacing:-.6px;margin:12px 0}
@@ -55,6 +63,7 @@ footer{padding:22px 0;font-size:14px}
 <label><input id="italic" type="checkbox"> Italic</label>
 <label><input id="dark" type="checkbox"> Dark</label>
 <button id="swap">Swap scripts</button><button id="thin">Thin · 64 px</button><button id="reset">Reset</button>
+<a href="#reading">Reading</a>
 <a href="#map" id="jump">Glyphs</a>
 </nav></aside>
 <main>
@@ -69,9 +78,40 @@ footer{padding:22px 0;font-size:14px}
 <div class="editor sample" lang="ru" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Cyrillic sample">Свет в мастерской.&#10;Фотографии и рамы · 13:45</div>
 </div>
 </section>
+<section id="reading">
+<div class="line reading-head">
+<h2>Long-form reading</h2>
+<label>Body size <select id="bodySize">
+<option value="12px">12 px</option>
+<option value="14px">14 px</option>
+<option value="16px" selected>16 px</option>
+<option value="18px">18 px</option>
+<option value="20px">20 px</option>
+<option value="var(--size)">Match slider</option>
+</select></label>
+</div>
+<div class="pair">
+<article lang="en">
+<h3>The first ferry</h3>
+<p>At 06:45 the station clock was still five minutes slow. I bought a ticket at the little blue booth and walked down the wooden ramp to the river. A thin strip of fog hung over the water. Somewhere on the opposite bank a dog barked twice, and a second dog answered from the deck of our ferry.</p>
+<p>“Do you take this boat every day?” I asked the woman beside me. She shook her head. “Only on Thursdays. That’s when the market opens early.” She had two empty baskets, one tucked inside the other, and a folded newspaper under her arm.</p>
+<p>The crossing is just 1.8 km, but halfway across you can see all three bridges at once. I tried to fit them into a single photograph. By the time I’d stepped back far enough, the sun had caught the windows of the old mill and turned them bright orange.</p>
+<p>We tied up at 07:12. The woman with the baskets was already halfway up the steps when I heard her whistle. The dog leapt ashore and ran after her.</p>
+</article>
+<article lang="ru">
+<h3>Первый паром</h3>
+<p>В 06:45 часы на речном вокзале по-прежнему отставали на пять минут. Я купил билет в синей будке и по деревянному настилу спустился к реке. Над водой висела тонкая полоска тумана. Где-то на том берегу дважды тявкнула собака, и ей с палубы нашего парома ответила другая.</p>
+<p>«Вы каждый день здесь переправляетесь?» — спросил я у соседки. Она покачала головой. «Только по четвергам. В этот день рынок открывается пораньше». В руках у неё были две пустые корзины, одна в другой, а под мышкой — сложенная вчетверо газета.</p>
+<p>До другого берега всего 1,8 км, но с середины реки видны сразу все три моста. Я попытался уместить их в один кадр. Пока я пятился по палубе, солнце осветило окна старой мельницы, и они вспыхнули ярко-оранжевым светом.</p>
+<p>В 07:12 мы причалили. Женщина с корзинами уже поднялась до середины лестницы, когда я услышал её свист. Собака перемахнула через борт и бросилась за ней.</p>
+</article>
+</div>
+</section>
 <section>
 <h2>Numbers and symbols</h2>
 <div class="sample">0123456789 · 01:23:45 · 50% · ⅓ · 1 250,00 ₽ · $1,250.00</div>
+<div class="sample">−12 + 7 ≠ 5 · 24 × 36 mm · 18 ± 0.3 °C · 0 ≤ x ≤ 1</div>
+<div class="sample" style="font-variant-numeric:tabular-nums">08:05:09 → 18:50:30 · +3.25% · −0.08% · 99.9‰</div>
 <div id="symbols" class="sample"></div>
 </section>
 <section>
@@ -145,13 +185,22 @@ function setStyle(w,px) {
   el('italic').checked=false
   update()
 }
+el('bodySize').onchange = () => el('reading').style.setProperty('--body-size', el('bodySize').value)
 el('thin').onclick = () => setStyle(100,64)
-el('reset').onclick = () => { el('dark').checked=false; setStyle(400,32) }
+el('reset').onclick = () => {
+  el('dark').checked=false
+  el('bodySize').value='16px'
+  el('reading').style.removeProperty('--body-size')
+  setStyle(400,32)
+}
 el('swap').onclick = () => {
   for (const row of document.querySelectorAll('.pair,.row')) row.append(row.children[row.children.length-2])
 }
 el('jump').onclick = () => { el('map').open=true; update() }
 el('map').ontoggle=update
+const toolbar = document.querySelector('aside')
+new ResizeObserver(() => root.style.setProperty('--nav-height',
+  getComputedStyle(toolbar).position === 'sticky' ? toolbar.offsetHeight+'px' : '0px')).observe(toolbar)
 document.querySelector('nav').addEventListener('input',update)
 update()
 Promise.all(['normal','italic'].map(style=>document.fonts.load(style+' 400 32px "Lumeo Sans Variable"','Aa Бб')))
