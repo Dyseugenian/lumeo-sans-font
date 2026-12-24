@@ -25,6 +25,74 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 
+## Small-size legibility review
+
+Run `python tests/legibility.py` on Windows. The short check renders the same
+192 characters as the core FontBakery audit, plus three division alternates,
+in all 18 static faces at 9–18 px. It checks for blank glyphs in DirectWrite
+Natural Symmetric RGB and grayscale and in aliased mode. It also checks
+nineteen potentially ambiguous pairs in aliased mode after removing horizontal
+bearings. A change in bearing alone cannot distinguish two letters.
+
+The six size-specific checks for и/н, I/l, parentheses and square brackets
+run at every integer weight from 200 to 900, upright and italic. At 9 px and
+weights 800–900 the two proportional and tabular digits 6 and 9 must have
+exactly one opening enclosed by one connected body. A separate Regular check
+protects 3, 6, 9, both curly double quotes, %, ‰, ÷, ≈, ≤ and ≥. At 9 px the
+per-mille slash can touch one ring, but all three counters must survive.
+
+For text, tabular, numeric and numeric tabular ÷, require three distinct
+horizontal bands at one or more coverage levels from 32 to 128 in steps of
+16. This is separate from checking the center against lining numerals.
+A perfectly centered glyph can still have both dots fused to the bar.
+
+For a detailed review use the following commands with an earlier matching
+font set under `build/before`. Omit `--baseline` to test a clean checkout.
+
+```sh
+python tests/legibility.py --full --baseline build/before/fonts
+python tests/contexts.py
+python tests/core_warnings.py
+```
+
+The full check adds seven intermediate weights per slope and two more
+horizontal phases for each antialiasing mode. The optional comparison
+counts exact mask or origin changes per glyph and mode. It requires the
+same cmap and glyph order. The JSON report in `build/legibility.json`
+separates failed checks from advisory shape samples. The full report also
+records adjacent-weight coverage changes under `steps` for the numeric forms
+of ÷, ≈, ≤ and ≥ at phase zero. See [the measured results and remaining
+tradeoffs](../docs/small-size-review.md). Each review record
+contains the face, pixel size, rendering mode, phase and character.
+
+The advisory screen tests topology across the whole alphabet, digits and
+symbols. At each grayscale cutoff (64, 96, 128, 160 or 192 relative to a
+peak of 255), count ink regions with eight-connected neighbors and enclosed
+background regions with four-connected neighbors. Report a sample when no
+cutoff recovers the expected pair of counts. Binary masks need one cutoff.
+A diagonal contact, pale stroke or tiny enclosed space can trigger a review
+even when the character is recognizable. Inspect the underlying masks and
+shaped text before editing. Compare the sets of review records to find
+individual regressions hidden by an improvement in the total.
+
+### Interpretation and sources
+
+- [Microsoft's TrueType and ClearType guidance](https://learn.microsoft.com/en-us/typography/cleartype/truetypecleartype)
+  explains how grid fitting and point movement differ between rasterizers.
+  Keep single-bit corrections behind rendering-mode guards and compare both
+  antialiased paths independently.
+- [FreeType's glyph metrics guide](https://freetype.org/freetype2/docs/glyphs/glyphs-3.html)
+  explains the difference between advances and visible bounds. Test the
+  isolated mask and its placement in a shaped string.
+- [Mueller and Weidemann on letter identification](https://pmc.ncbi.nlm.nih.gov/articles/PMC3271710/)
+  discuss similarity and perceptibility. Exact collisions are an actionable
+  subset of possible confusions.
+- [Legge and Bigelow on print size](https://pubmed.ncbi.nlm.nih.gov/21828237/)
+  relate reading performance to angular x-height. Use the bilingual specimen
+  at the intended scale, contrast and viewing distance for human review.
+  The pixel sizes and cutoffs above are project regression criteria. They
+  do not establish a universal minimum readable size.
+
 ## Review an intentional change
 
 1. Run `python tests/grid.py --candidate`. It writes `build/grid-candidate.txt` and still checks the committed reference.
@@ -42,7 +110,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 14,496 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 22,712 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 

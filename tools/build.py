@@ -8,6 +8,7 @@ from masters import STYLES, load_master
 from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
+from small_sizes import fit_small_sizes
 from compact import compact
 from core_outlines import resolve
 from export_glyphs import prune
@@ -218,6 +219,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             set_version(font)
             if base == "Regular":
                 apply_regular(font, variable=True)
+            fit_small_sizes(font, None, base == "Italic")
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
@@ -227,6 +229,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             font = TTFont(static / f"{name}.ttf", recalcTimestamp=False, lazy=False)
             if style == "Regular":
                 apply_regular(font, variable=False)
+            fit_small_sizes(font, STYLES[style], style.endswith("Italic"))
             save(font, static, name)
         install(static, output, "static")
         install(variable, output, "variable")

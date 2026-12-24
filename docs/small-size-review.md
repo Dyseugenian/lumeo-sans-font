@@ -1,0 +1,92 @@
+# Small-size review of Lumeo Sans
+
+This review compares the local build with commit `57fa7511`. It covers
+English, Russian, digits, ASCII punctuation and 32 frequently used symbols.
+The [procedure and research references](../tests/README.md#small-size-legibility-review)
+describe how to repeat the checks. Results below are for Windows DirectWrite
+on the review workstation.
+
+## Reading guidance
+
+For continuous reading, start with Regular at 14–16 px and compare 400 and
+500 on the actual screen. For compact labels, try 12–13 px first. At
+9–10 px, examine ы, Ы, Ё and dense symbols in context. At 9 px the right
+stem of ы can merge visually with its bowl. At 11–18 px the grayscale
+screen raised no letter or digit flags for upright Regular at any of the
+three tested horizontal origins. This does not establish a minimum size
+for human readers. Viewing distance, scaling and contrast matter.
+
+At an actual pixel density of 108.8 ppi, a 14 px em and a nominal x-height
+of 1084/2048 em give roughly 1.73 mm of x-height before grid fitting. At
+60 cm this subtends about 0.165 degrees. A 17 px em reaches about 0.20
+degrees. For longer reading at that distance it is worth comparing 16–18 px
+in the [bilingual specimen](../examples/index.html#reading).
+
+## Changes and controls
+
+The final pass in [small_sizes.py](../tools/small_sizes.py) runs after the
+variable hint programs are assembled. It applies the same rules to static
+and variable exports. It opens the terminals of 6 and 9 at 9–18 px and
+separates the strokes of ÷, ≈, ≤ and ≥ at 9–24 px. The monochrome branch
+addresses ambiguous I/l, и/н, й, parentheses, brackets, 3, heavy digits,
+curly double quotes and the rings in % and ‰. At 9 px the per-mille slash
+can still touch the middle ring.
+
+The 20 TTFs retained all 58,380 glyph coordinate records, advances, layout
+tables and variable deltas. Across 226,560 matched grayscale and RGB letter
+samples at 9–18 px, all masks and origins were identical. Pixel changes
+in these modes were confined to 6, 9, ÷, ≈, ≤ and ≥ in the core sample.
+Monochrome changes were intentional.
+
+## Results
+
+The full run covers 18 static faces and 14 intermediate variable instances.
+The pair sweep also checks every integer weight from 200 through 900.
+Counts are samples, so a single issue can appear in several rows, styles
+or phases.
+
+| Test | Samples | Before | After |
+| --- | ---: | ---: | ---: |
+| Identical monochrome silhouettes in selected pairs | 14,812 | 476 | 0 |
+| Heavy 6 or 9 with incorrect monochrome structure at 9 px, including tabular | 808 | 765 | 0 |
+| Unresolved dot and bar separation in four ÷ forms, grayscale and RGB | 7,680 | 2,425 | 0 |
+| Selected Regular monochrome shapes | 110 | 24 | 0 |
+| Grayscale shape review flags | 184,320 | 6,009 | 5,399 |
+| Monochrome shape review flags | 61,440 | 5,589 | 4,919 |
+
+The last two rows are diagnostic. All 1,280 removed flags were improvements
+under the stated shape criterion and no previously unflagged sample was
+newly flagged. Grayscale flags for ÷, ≈, ≤ and ≥ fell from 470 to zero.
+For 6 and 9 they fell from 180 to 40. The most frequent remaining grayscale
+flags are ®, ©, «, », № and @. Among letters, review ы, Ы and б first.
+The test can count a diagonal touch as a join or a single white pixel as
+a second opening. Inspect the masks before changing the design.
+
+The 165,888 grid checks, 1,261,008 static-to-variable glyph comparisons,
+55,296 FreeType samples, 3,883,650 shaped pair placements, and 22,712
+canvas comparisons per browser passed. The four targeted FontBakery checks
+reported zero affected core characters. These results cover the specified
+test conditions only.
+
+## Variable weight tradeoff
+
+A separate diagnostic measured the absolute change in total mask coverage
+relative to the preceding integer weight. It used the four numeric forms
+below, weights 200–900, both slopes, 9–18 px, phase zero, grayscale and RGB.
+Each row has 28,000 transitions. The 5% threshold is for review.
+
+| Numeric sign | Steps above 5% before | After | Largest before | After |
+| --- | ---: | ---: | ---: | ---: |
+| ÷ | 516 | 733 | 49.06% | 47.49% |
+| ≈ | 255 | 278 | 28.58% | 27.80% |
+| ≤ | 243 | 260 | 21.77% | 21.75% |
+| ≥ | 238 | 251 | 19.59% | 19.57% |
+
+The new fit prioritizes separated strokes at fixed sizes. The incidence
+of steps above 5% increased from 1,252 to 1,522 out of 112,000, despite
+slightly smaller peak changes. The largest residual step is upright ÷ at
+10 px in grayscale from 649 to 650. Avoid animating these operators through
+small weight increments without inspecting them. A trial interpolating
+all four fitted outlines increased the number of steps on the 9, 10, 12
+and 14 px subset and was discarded. The separate + and ≠ regression sweep
+remained within its 5% limit.
