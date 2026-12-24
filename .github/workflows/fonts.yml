@@ -63,6 +63,7 @@ jobs:
       - run: python -m fontbakery check-universal -l WARN fonts/static/*.ttf
       - run: python -m fontbakery check-universal -l WARN fonts/variable/*.ttf
       - run: python tests/core_warnings.py
+      - run: python tests/scaling.py
 
   release:
     needs: [directwrite, coretext, fontbakery]

@@ -24,6 +24,10 @@ CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pa
 CHECKS += 2 * 8 * 2 * 24 * 2  # slopes, intervals, adjacent weights, sizes, themes
 CHECKS += len(STEM_WEIGHTS) * 2
 CHECKS += 2 * 2 * 100  # both slopes and formats, every weight below 200
+# Exercise actual canvas transforms at fractional and high backing-store scales.
+SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+SCALED_TEXT = ["Il1 (б) Ыы Ёё", "№ 69÷3 ≈ 23", "@ § … 9% 8‰"]
+CHECKS += len(FACES) * len(SCALES) * 4 * len(SCALED_TEXT) * 2 * 3
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -39,10 +43,12 @@ async function run(){
   }
   const strings = SAMPLES;
   let checks=0;
-  const pixels = (family, weight, px, text, dark, x=6) => {
+  const pixels = (family, weight, px, text, dark, x=6, scale=1) => {
+    ctx.resetTransform();
     ctx.fillStyle=dark?"#172238":"white";ctx.fillRect(0,0,850,60);
+    ctx.setTransform(scale,0,0,scale,0,0);
     ctx.font=weight+" "+px+"px "+family;
-    ctx.fillStyle=dark?"white":"#172238";ctx.fillText(text,x,42);
+    ctx.fillStyle=dark?"white":"#172238";ctx.fillText(text,x,42/scale);
     return ctx.getImageData(0,0,850,60).data;
   };
   // Each face is compared in both formats. Variable fonts also have to match the static face.
@@ -55,19 +61,27 @@ async function run(){
         document.fonts.add(await new FontFace(family, "url("+file+")", {weight:String(weights)}).load());
       families.push(family);
     }
-    for(let px=9;px<=32;px++)for(const text of strings)for(const dark of [false,true]){
-      const [a, ...others] = families.map(f=>pixels(f, weight, px, text, dark));
-      if(!a.some((v,i)=>i%4===0 && v!==a[0])) throw Error("Blank "+name+" "+px+"px");
+    function compare(px,text,dark,scale=1){
+      const draw = (family,x) => pixels(family, weight, px, text, dark, x, scale);
+      const tag = name+" "+px+"px x"+scale+" "+text+" dark="+dark;
+      const [a, ...others] = families.map(f=>draw(f,6));
+      if(!a.some((v,i)=>i%4===0 && v!==a[0])) throw Error("Blank "+tag);
+      if(scale!==1 && (ctx.measureText(text).width+6)*scale >= canvas.width)
+        throw Error("Text exceeds canvas "+tag);
       others.forEach((b,k)=>{
         // Browsers snap glyphs to fractions of a pixel. A glyph exactly between two
         // steps can go either way after a 0.0001 px rounding difference in a variable
         // advance, so repeat that case with the origin moved off the tie.
         const same = k ? [6,6.02] : [6];
-        if(!same.some(x=>{const c=x===6?a:pixels(families[0],weight,px,text,dark,x), d=x===6?b:pixels(families[k+1],weight,px,text,dark,x);
-                          return identical(c,d)})) throw Error(families[k+1]+" differs from "+name+" "+px+"px "+text+" dark="+dark);
+        if(!same.some(x=>{const c=x===6?a:draw(families[0],x), d=x===6?b:draw(families[k+1],x);
+                          return identical(c,d)})) throw Error(families[k+1]+" differs from "+tag);
         checks++;
       });
     }
+    for(let px=9;px<=32;px++)for(const text of strings)for(const dark of [false,true])
+      compare(px,text,dark);
+    for(const scale of SCALES)for(const px of [9,11,12.5,14])
+      for(const text of SCALED_TEXT)for(const dark of [false,true]) compare(px,text,dark,scale);
     if(name === "LumeoSans-Regular"){
       for(const w of STEM_WEIGHTS)for(const dark of [false,true]){
         const text = STEM_TEXT;
@@ -159,6 +173,8 @@ def main():
                 page = PAGE.replace(b"FACES", json.dumps(FACES).encode())
                 page = page.replace(b"STEM_WEIGHTS", json.dumps(STEM_WEIGHTS).encode())
                 page = page.replace(b"STEM_TEXT", json.dumps("ы ф").encode())
+                page = page.replace(b"SCALES", json.dumps(SCALES).encode())
+                page = page.replace(b"SCALED_TEXT", json.dumps(SCALED_TEXT).encode())
                 content, mime = page.replace(b"SAMPLES", json.dumps(SAMPLES).encode()), "text/html"
             elif self.path in files:
                 path = files[self.path]

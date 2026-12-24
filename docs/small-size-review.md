@@ -90,3 +90,39 @@ small weight increments without inspecting them. A trial interpolating
 all four fitted outlines increased the number of steps on the 9, 10, 12
 and 14 px subset and was discarded. The separate + and ≠ regression sweep
 remained within its 5% limit.
+
+## Follow-up on renderer stability
+
+This follow-up uses commit `968688e9` as its baseline. The comparison is
+between a static face and the corresponding variable instance within each
+build. It is separate from the adjacent-weight test above.
+
+A half-unit rounding difference at a negative Y coordinate changed the grid
+fit in a few native FreeType sizes. For example, at 10 px the opening
+parenthesis in ExtraLight started one row lower than the closing one. The
+corrected pair shares a top row. The other issue was a stale SemiBold left
+bearing on the ellipsis, colon and middle dot. Letting those components
+inherit the period's actual bounds preserves the advance width.
+
+| Native FreeType metric | Before | After |
+| --- | ---: | ---: |
+| Static / variable comparisons across 65 requested sizes | 224,640 | 224,640 |
+| Nonidentical pixel masks or origins | 7,809 | 7,707 |
+| Normalized differences above 5% | 98 | 0 |
+| Largest normalized difference | 91.53% | 4.61% |
+
+The old peak was an ExtraLight Italic @ shifted vertically by one pixel at
+31 px, also inherited by Thin Italic. The residual peak is Black Italic ÷
+at a 26.25 px request. These percentages measure differences in ink
+position and intensity. They are not estimates of reading accuracy.
+
+On the Windows workstation, all 14,256 counter checks and 33,080 canvas
+comparisons per browser passed. A separate DirectWrite review covered
+37,884 mask comparisons over the changed static faces, including gray, RGB
+and monochrome. Only the SemiBold ellipsis changed from the previous build.
+All matched their corresponding variable instances.
+
+The [scale matrix](../tests/README.md#scale-and-renderer-coverage) also runs
+in the Linux workflow. Native macOS coverage uses CoreText. Those hosted
+checks need their own results before a release. A successful matrix cannot
+guarantee readability on every display, text stack or rendering setting.

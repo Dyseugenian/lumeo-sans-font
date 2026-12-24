@@ -9,6 +9,7 @@ from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
 from small_sizes import fit_small_sizes
+from rounding import match_static
 from compact import compact
 from core_outlines import resolve
 from export_glyphs import prune
@@ -230,6 +231,8 @@ def build(output=ROOT, weight_hints="reviewed"):
             if style == "Regular":
                 apply_regular(font, variable=False)
             fit_small_sizes(font, STYLES[style], style.endswith("Italic"))
+            if weight_hints == "reviewed":
+                match_static(font, style, static, variable)
             save(font, static, name)
         install(static, output, "static")
         install(variable, output, "variable")

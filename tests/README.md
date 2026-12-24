@@ -25,6 +25,46 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
 
+## Scale and renderer coverage
+
+The same CSS size can map to different pixel grids depending on the device
+scale and zoom. Test effective sizes and fractional transforms in addition
+to the Windows pixel grid. The checks use the repository fonts directly,
+independent of user-installed fonts or browser profiles.
+
+| Check | Coverage | Failure condition |
+| --- | --- | --- |
+| `python tests/scaling.py` | 18 static faces and their matching variable weights, 192 core characters, 65 requested sizes | Native FreeType loading errors, blank masks or a normalized pixel difference over 5% |
+| FreeType mode checks in the same command | Native, light autohinting and unhinted grayscale at 9–18, 24 and 32 px | Empty output or loss of the expected counters in 0, O, o, О, о, В, в, B, 8, Ы or ы |
+| `python tests/browser.py PATH_TO_BROWSER` | Chrome and Firefox, both file formats, both slopes, dark and light backgrounds | Blank sample or mismatched canvas pixels for corresponding faces |
+| `swift tests/coretext.swift` | Native macOS, 192 characters, 35 sizes, 18 static faces and 17 variable weights per slope | Missing or blank glyph, unreadable file or incorrect variable range |
+
+The FreeType matrix combines 8–48 integer sizes with 9–16 px requests at
+100%, 110%, 125%, 150%, 175%, 200%, 250% and 300%. Duplicate requests are
+removed after rounding to 1/64 px. A native hinter may snap several sizes to
+the same ppem. Browser tests separately apply all eight transforms to the
+drawing context at 9, 11, 12.5 and 14 CSS px. They exercise mixed strings,
+counters, arithmetic, punctuation and numeric contexts.
+These are simulated backing-store scales. The tests do not change monitor
+settings or measure hardware subpixel patterns.
+
+The FreeType comparison aligns each mask to the pen origin and baseline,
+sums absolute per-pixel differences over the union of the two ink boxes, and
+divides by total static coverage. This detects shifted strokes even when
+total ink is unchanged. The threshold is a project review criterion.
+`build/scaling.json` records discrepancies, the worst case and sample counts.
+Use `--fonts DIR` with a directory containing `static` and `variable` to
+measure a saved build and `--report FILE` to keep the reports separate.
+
+At specific negative half-unit ties, native static and variable TrueType
+rounding can disagree by 1/64 px before hinting. This can change a rounding
+decision by an entire row. [The build pass](../tools/rounding.py) measures
+reviewed ties against the freshly built variable instance using the pinned
+FreeType. It guards each adjustment by ppem, original coordinate and fitted
+coordinate. Only the fitted vertical positions of the affected static glyph
+are corrected. Keep the DirectWrite and browser checks in place when editing
+this logic.
+
 ## Small-size legibility review
 
 Run `python tests/legibility.py` on Windows. The short check renders the same
@@ -110,7 +150,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 22,712 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 33,080 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 

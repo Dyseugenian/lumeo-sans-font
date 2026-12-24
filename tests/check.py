@@ -126,7 +126,7 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
 if sys.platform == "win32":
     import subprocess
     for test in ("grid.py", "instances.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
-                 "monochrome.py", "legibility.py"):
+                 "monochrome.py", "legibility.py", "scaling.py"):
         subprocess.run([sys.executable, str(ROOT / "tests" / test)], check=True)
 else:
     print("SKIP: DirectWrite grid tests require Windows")
