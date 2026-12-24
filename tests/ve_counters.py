@@ -1,4 +1,4 @@
-"""Check the relative sizes of lowercase Cyrillic ve counters in DirectWrite."""
+"""Check the relative sizes of paired counters in в, B, В and 8 in DirectWrite."""
 from fontTools.ttLib import TTFont
 
 from grid import ROOT, raster, release
@@ -20,17 +20,17 @@ def counter_areas(stride, buf):
     return sum(rows[:mid]) / 765, sum(rows[mid+1:]) / 765
 
 
-def check_ve(path):
+def check_counters(path, char, weights, sizes):
     with TTFont(path) as font:
-        gid = font.getGlyphID(font.getBestCmap()[0x0432])
+        gid = font.getGlyphID(font.getBestCmap()[ord(char)])
     dw = factory()
     errors = []
     count = 0
     try:
-        for weight in range(400, 901, 1):
+        for weight in weights:
             face = instance(dw, path, weight)
             try:
-                for px in range(20, 33):
+                for px in sizes:
                     for phase in range(3):
                         _, _, stride, buf = raster(dw, face, gid, px, phase)
                         top, bottom = counter_areas(stride, buf)
@@ -42,10 +42,13 @@ def check_ve(path):
     finally:
         release(dw)
     if errors:
-        raise SystemExit(f"U+0432 inverted or closed counters: {len(errors)} failures "
+        raise SystemExit(f"U+{ord(char):04X} inverted or closed counters: {len(errors)} failures "
                          f"(weight, px, phase, upper, lower): {errors[:10]}")
-    print(f"DirectWrite: {count} U+0432 counter comparisons passed")
+    print(f"DirectWrite: {count} U+{ord(char):04X} counter comparisons passed")
 
 
 if __name__ == "__main__":
-    check_ve(ROOT / "fonts/variable/LumeoSansVariable-Regular.ttf")
+    path = ROOT / "fonts/variable/LumeoSansVariable-Regular.ttf"
+    check_counters(path, "в", range(400, 901), range(20, 33))
+    for char in "BВ8":
+        check_counters(path, char, range(200, 901), range(14, 20))

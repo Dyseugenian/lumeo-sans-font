@@ -17,7 +17,7 @@ from masters import STYLES, slope
 
 FACES = [[f"LumeoSans-{s}", weight, f"LumeoSansVariable-{slope(s)}"] for s, weight in STYLES.items()]
 SAMPLES = ["Применим 100%  13:45", "AV To office 1234567890", "X\u0323 A\u20dd Ж\u20de", "Выход нын ЫНЫ ӹ Ӹ", "Вв B8 88 Восемь", "Свет в мастерской",
-           "Il1 [ин] (ий) “36” 9‰", "69 ÷ 3 ≈ 23 ≤ 69 ≥ 9"]
+           "Il1 [ин] (ий) “36” 9‰", "69 ÷ 3 ≈ 23 ≤ 69 ≥ 9", "At 06:45 БЗRЯяBВ 5689"]
 STEM_WEIGHTS = [415, 416, 417, 418, 419, 509, 510, 511, 513, 514, 531, 532,
                 581, 582, 583, 584, 589, 590, 591, 592]
 CHECKS = len(FACES) * 24 * len(SAMPLES) * 2 * 3  # sizes, strings, themes and pairs

@@ -17,13 +17,39 @@ The test detects vertical alignment changes. It does not evaluate interior strok
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
-On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. Browser tests include Свет в мастерской.
+On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. The same area comparison covers upright B, В and 8 at 14–19 px for each integer weight from 200 through 900. Browser tests include Свет в мастерской and At 06:45.
 
 The Thin test compares the upright and italic static rasters with weight 100 at 32, 48, 56, 64, 72, 80 and 96 px. It checks the density gap to ExtraLight and compares straight stems in HЫШНПЦышнпц at 64 px. The 1.5 px minimum and 5% spread apply to these measured strokes at this size.
 
 `python tests/thin.py` measures the N diagonal perpendicular to its fitted centre line at 16 through 96 px, in both slopes and all three horizontal phases. Its width must stay within 10% of the outline at weight 100 and change by at most 5% from 149 to 150.
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
+
+## Internal shape across sizes
+
+Run `python tests/proportions.py` to compare the 192 core characters and
+the tabular forms of 5, 6, 8 and 9 with their own 20 px reference at the
+same weight and slope. Use `--baseline PATH_TO_PREVIOUS_FONTS` to also
+require pixel-identical 20 px FreeType masks and origins across the core.
+The test samples all static faces and 14 intermediate variable instances
+at integer sizes from 9 through 32 px. See `build/proportions.json`.
+
+Grid alignment cannot detect a misplaced internal stroke. In the string
+`At 06:45` the top of the lower bowl in a Regular 5 or 6 used to reach
+73.3% of its height at 16 px, compared with 64.3% at 20 px. Both glyphs
+passed the outer grid test. The cross-size test normalizes each hinted
+control point to the vertical extent of its glyph. It measures root mean
+square displacement against the 20 px shape and against the original
+unhinted outline. Every sample uses the same glyph and variation instance.
+
+At 14–19 px, 5, 6, 8, 9, Б, З, R, Я, я, B and В must stay within 3.5% RMS
+of their 20 px shape. The 5 and 6 bowl tops must stay within three percentage
+points of the reference. Other cases with more than 5% RMS displacement
+and more than two percentage points of additional deviation from the
+unhinted design go into the review list. At very small sizes deliberate
+fitting can separate strokes at the cost of larger point movements.
+These thresholds measure geometry and should be considered alongside
+the raster, counter, weight and browser tests.
 
 ## Scale and renderer coverage
 
@@ -150,7 +176,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 33,080 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 35,672 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 

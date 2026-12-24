@@ -12,7 +12,7 @@ from weight_hints import WEIGHT, assemble, normalized
 
 def append(font, name, ends, code):
     glyph = font["glyf"][name]
-    if list(glyph.getCoordinates(font["glyf"])[1]) != ends:
+    if ends is not None and list(glyph.getCoordinates(font["glyf"])[1]) != ends:
         raise ValueError(f"Review small-size point indices for {name}")
     if not hasattr(glyph, "program"):
         glyph.program = Program()
@@ -49,18 +49,18 @@ def division(half):
     """, 24)
 
 
-def aperture(six):
+def aperture(six, *, clearance=54, last=18):
     # Open the terminal without moving the bowl, sidebearings or baseline.
-    # Aim for 54/64 px of clearance and never move a tip more than 36/64 px.
+    # Keep individual corrections within 36/64 px.
     high, low = (14, 27) if six else (17, 4)
     a, b = (14, 15) if six else (4, 5)
     sign = "" if six else "NEG[]"
     return small(f"""
-        PUSH[] 54 {high} GC[0] PUSH[] {low} GC[0] SUB[] SUB[]
+        PUSH[] {clearance} {high} GC[0] PUSH[] {low} GC[0] SUB[] SUB[]
         PUSH[] 0 MAX[] PUSH[] 36 MIN[]
         {sign}
         PUSH[] {a} {b} PUSH[] 3 MINDEX[] PUSH[] 2 SLOOP[] SHPIX[]
-    """)
+    """, last)
 
 
 def separate(upper, lower, low, high, minimum):
@@ -127,6 +127,49 @@ def regular_details(font, variable):
         append(font, name, [3, 7], program(rules, variable))
 
 
+# On short bowls, rounding both the waist and the cap to whole pixels can
+# move a junction by an entire row. Keep the fitted outer height and fit the
+# internal curves proportionally. GC[1] reads the actual interpolated design.
+PROPORTIONAL = "5689БЗRЯяBВ"
+
+
+def proportional_fit(glyph, char, italic):
+    if glyph.isComposite():
+        raise ValueError(f"Review composite outline for {char}")
+    ys = [y for _, y in glyph.coordinates]
+    low, high = ys.index(min(ys)), ys.index(max(ys))
+    # Map each original Y to the fitted range. Leave both anchors untouched
+    # so every point uses the same origin and span. No X or advance changes.
+    moves = " ".join(f"""
+        PUSH[] {i} {i} GC[1] PUSH[] {low} GC[1] SUB[]
+        PUSH[] {high} GC[0] PUSH[] {low} GC[0] SUB[] MUL[]
+        PUSH[] {high} GC[1] PUSH[] {low} GC[1] SUB[] DIV[]
+        PUSH[] {low} GC[0] ADD[] SCFS[]
+    """ for i in range(len(ys)) if i not in (low, high))
+    # GETINFO selectors for grayscale and ClearType. Monochrome has its own
+    # fitting rules. Limit this to the size band below the 20 px reference.
+    antialias = 0x1860
+    code = assemble(f"""
+        MPPEM[] PUSH[] 14 GTEQ[] MPPEM[] PUSH[] 19 LTEQ[] AND[]
+        PUSH[] {antialias} GETINFO[] PUSH[] 0 NEQ[] AND[] IF[]
+        SVTCA[0] PUSH[] 1 SZPS[] {moves}
+    """)
+    if char in "69":
+        # Sloping terminals need more room at the diagonal junction.
+        code += aperture(char == "6", clearance=72 if italic else 54, last=19)
+    return code + assemble("EIF[]")
+
+
+def fit_proportions(font, italic):
+    cmap = font.getBestCmap()
+    for char in PROPORTIONAL:
+        for suffix in ("", ".tf") if char.isdigit() else ("",):
+            name = cmap[ord(char)] + suffix
+            glyph = font["glyf"][name]
+            code = proportional_fit(glyph, char, italic)
+            append(font, name, None, code)
+
+
 def fit_small_sizes(font, weight, italic):
     half = 13 if italic else 12
     for name in ("divide", "divide.case", "divide.case.tf"):
@@ -141,6 +184,7 @@ def fit_small_sizes(font, weight, italic):
     waves = program({9: "SVTCA[0] " + move(range(28), 1) + " " + move(range(28, 56), -1)}, False)
     waves += separate(range(28), range(28, 56), 18, 32, 86)
     append(font, "approxequal", [27, 55], waves)
+    fit_proportions(font, italic)
     distinguish(font, weight, italic)
     if not italic and weight in (400, None):
         regular_details(font, weight is None)
