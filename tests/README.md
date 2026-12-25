@@ -245,9 +245,13 @@ After all local verification jobs pass, the development runner remembers
 resolved sample identities in `build/shape-recoveries.json`. If one returns,
 the normal Windows check fails, even when the overall count falls.
 Running `analyze` alone never promotes a result. This history is local.
-Deleting `build/` clears it. The reviewed 12 px upright ы recovery at
-weight 250 and horizontal offset 2/3 px is protected in the repository
-as well. The committed shape reference stays unchanged.
+Deleting `build/` clears local history. The repository also protects
+upright ы at 12 px, weight 250 and offset 2/3 px, plus 294 character,
+face and size combinations in [recovered-details.json](recovered-details.json).
+Each listed character must pass at all three grayscale origins. Even a
+single returning origin fails the check, regardless of the total count
+or the priority given to that group. The committed shape reference stays
+unchanged.
 
 ### Interpretation and sources
 

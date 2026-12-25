@@ -154,7 +154,7 @@ one suite does not hide independent findings from others. Inspect the
 failed test names in `build/dev/check.log`, the individual samples in
 `build/legibility.json` and the measured letter steps in `build/weight-steps.csv`.
 
-Two source files contain reviewed small adjustments in 1/64 pixel units.
+The following hint profiles use distances in 1/64 pixel units.
 
 - `sources/hinting/small-operators.json` groups changes by slope, glyph
   and pixel size. Each row starts at the specified integer weight. Its
@@ -167,6 +167,20 @@ Two source files contain reviewed small adjustments in 1/64 pixel units.
   (0 for vertical, 1 for horizontal), distance, then point indices.
   A row containing only a weight ends the adjustment. Named instances
   are protected. Review point order after any change in topology.
+
+- [details.json](../sources/hinting/details.json) separates small openings,
+  paired strokes and quotation marks at selected sizes from 9 to 18 ppem.
+  Each character records the expected contour endpoints and point groups.
+  The first value of a group selects the axis (0 for y, 1 for x). The rest
+  are point indices. Each weight row in `sizes` holds one signed displacement
+  per group in that order. Include zero rows at the boundaries of a fit.
+  Nonzero named weights need explicit rows. The variable program interpolates
+  between adjacent rows and shares the 200 row with the Thin face.
+  Optional `steps` use the same row format as `letter-steps.json`. They
+  may move a point once per axis and must be inactive every 50 weight units.
+  [detail_fit.py](../tools/detail_fit.py) applies these shifts after grid
+  fitting in antialiased modes. It leaves the weight axis, default outlines
+  and advance widths alone.
 
 Inspect text and numeric contexts, including the tabular variants. A stable
 ink sum alone can hide a flat approximation sign or a closed counter.

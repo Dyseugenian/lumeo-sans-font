@@ -13,6 +13,12 @@ HISTORY = ROOT / "build/shape-recoveries.json"
 
 # Reviewed recovery from d52dc704. Keep this guard on clean checkouts too.
 RECOVERED = {("Regular250", 12, "gray", 2, "ы")}
+# Each entry used to fail at all three horizontal origins. Protect each
+# origin independently, even if the failure would no longer rank as repeated.
+DETAILS = json.loads((ROOT / "tests/recovered-details.json").read_text("utf8"))
+RECOVERED.update((face, int(px), "gray", phase, char)
+                 for face, sizes in DETAILS.items() for px, chars in sizes.items()
+                 for char in chars for phase in range(3))
 TIERS = ("repeat", "all positions", "position dependent", "RGB differs",
          "threshold sensitive", "monochrome", "check reference")
 

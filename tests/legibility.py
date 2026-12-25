@@ -352,6 +352,7 @@ def main():
         sources = [args.fonts / path for _, path, _ in samples(True)]
         sources += [ROOT / "tests" / name for name in (
             "legibility.py", "shape_analysis.py", "shape-reference.json", "core_warnings.py",
+            "recovered-details.json",
             "grid.py", "audit.py", "instances.py", "monochrome.py")]
         sources += [ROOT / "tools/masters.py"]
         key = analysis.fingerprint(sources)
