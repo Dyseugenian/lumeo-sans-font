@@ -140,6 +140,15 @@ exactly one opening enclosed by one connected body. A separate Regular check
 protects 3, 6, 9, both curly double quotes, %, ‰, ÷, ≈, ≤ and ≥. At 9 px the
 per-mille slash can touch one ring, but all three counters must survive.
 
+The short run also checks reviewed glyphs at fractional pixel positions
+and intermediate weights. At 10 px it guards the counters of 4 and 6,
+the joins of K, M, М, Ж and Ю, the accents of Й and Ё, and the gap in Ы.
+It checks k at 14 px, ы at 12–13 px and monochrome ¥ and ₽ terminals.
+The numeric ÷ at 10 px must stay within 5% in total coverage from weight
+649 to 650 in both slopes, in RGB and grayscale at all three positions.
+The strongest row of text ÷ must also match that of − within 5% at
+10 px for weights 100, 200, 250 and 300.
+
 For text, tabular, numeric and numeric tabular ÷, require three distinct
 horizontal bands at one or more coverage levels from 32 to 128 in steps of
 16. This is separate from checking the center against lining numerals.

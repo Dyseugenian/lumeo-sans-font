@@ -12,6 +12,7 @@ from build import STYLES, VARIABLE, VERSION, hint_m
 from masters import WEIGHTS
 from mono_hints import alphabet, program
 from consistency import height_program
+from tiny_hints import M_VERTEX, detail
 
 desktop = ROOT / "fonts/static"
 web = ROOT / "web/static"
@@ -74,6 +75,8 @@ for style, weight in STYLES.items():
             expected_code += program(profile[char], variable=False)
         if char.isupper():
             expected_code += height_program(len(ttf["glyf"][glyph].coordinates))
+            if italic:
+                expected_code += detail(10, weight, 300, [M_VERTEX])
         assert expected_code == woff["glyf"][glyph].program.getBytecode(), (name, glyph)
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
 

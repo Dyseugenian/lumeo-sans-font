@@ -112,6 +112,65 @@ def scan(dw, face, font, label, full, report, failures, baseline):
                                 failures.append(("mono shape", label, px, char))
 
 
+def strongest_row(bitmap, mode):
+    _, _, width, data = bitmap
+    stride = width * (3 if mode == "rgb" else 1)
+    return max(sum(data[i:i+stride]) for i in range(0, len(data), stride))
+
+
+def check_details(dw, folder, failures):
+    """Guard reviewed small contours, including fractional positions and midweights."""
+    count = 0
+    for label, relative, axis in samples(True):
+        weight = axis or STYLES[label]
+        cases = []
+        if "Italic" in label:
+            if weight <= 300:
+                cases.append((10, "gray", "K4ЙЁ6MМЖ¥"))
+            if weight <= 250:
+                cases.append((14, "gray", "k"))
+            if weight >= 300:
+                cases.append((10, "gray", "Ю"))
+            if weight <= 650:
+                cases.append((10, "gray", "Ы"))
+            if 350 <= weight <= 550:
+                cases.append((12, "gray", "ы"))
+            cases.extend(((9, "mono", "¥₽"), (10, "mono", "¥"), (13, "mono", "ы")))
+            if weight >= 500:
+                cases.append((12, "mono", "₽"))
+        elif weight <= 350:
+            cases.append((10, "gray", "GЫ"))
+        if not cases:
+            continue
+        path = folder / relative
+        with TTFont(path) as font:
+            face = instance(dw, path, axis) if axis else face_for(dw, path)
+            try:
+                cmap = font.getBestCmap()
+                # Text ÷ and − share a stroke. A minimum meant for the
+                # numeric alternate must not double its weight in thin text.
+                if weight <= 300:
+                    for mode in ("gray", "rgb"):
+                        for phase in range(3):
+                            minus, bar = [
+                                strongest_row(mask(dw, face, font.getGlyphID(name), 10, mode, phase), mode)
+                                for name in ("minus", "divide")
+                            ]
+                            if 20 * abs(bar - minus) > minus:
+                                failures.append(("text bar", label, mode, phase, minus, bar))
+                for px, mode, chars in cases:
+                    for char in chars:
+                        gid = font.getGlyphID(cmap[ord(char)])
+                        for phase in range(1 if mode == "mono" else 3):
+                            bitmap = mask(dw, face, gid, px, mode, phase)
+                            count += 1
+                            if not shape(bitmap, TARGETS[char], mode == "mono"):
+                                failures.append(("detail", label, px, mode, phase, char))
+            finally:
+                release(face)
+    return count
+
+
 def measure_steps(dw, face, signs, slope, weight, previous, stats):
     """Advisory phase-zero numeric forms, distinct from the + and ≠ gate."""
     for name, gid in signs.items():
@@ -140,6 +199,7 @@ def sweep(dw, folder, report, failures, full):
             signs = {name: font.getGlyphID(name + ".case")
                      for name in ("divide", "approxequal", "lessequal", "greaterequal")}
             previous = {}
+            division_before = {}
             for weight in range(200, 901):
                 face = instance(dw, path, weight)
                 try:
@@ -151,6 +211,17 @@ def sweep(dw, folder, report, failures, full):
                             failures.append(("identical", slope, weight, px, pair))
                     if full:
                         measure_steps(dw, face, signs, slope, weight, previous, report["steps"])
+                    if weight in (649, 650):
+                        # A master switch used to add 48% ink in a single step.
+                        for mode in ("gray", "rgb"):
+                            for phase in range(3):
+                                ink = sum(mask(dw, face, signs["divide"], 10, mode, phase)[3])
+                                key = mode, phase
+                                if weight == 649:
+                                    division_before[key] = ink
+                                elif 20 * abs(ink - division_before[key]) > division_before[key]:
+                                    failures.append(("division step", slope, mode, phase,
+                                                     division_before[key], ink))
                     if weight >= 800:
                         for name in ("six", "nine", "six.tf", "nine.tf"):
                             b = mask(dw, face, font.getGlyphID(name), 9, "mono")
@@ -199,6 +270,7 @@ def main():
                     if old.getGlyphOrder() != font.getGlyphOrder() or old.getBestCmap() != font.getBestCmap():
                         raise ValueError(f"Cannot compare different glyph orders or coverage for {label}")
                 scan(dw, face, font, label, args.full, report, failures, baseline)
+        report["details"] = check_details(dw, args.fonts, failures)
         sweep(dw, args.fonts, report, failures, args.full)
     finally:
         release(dw)

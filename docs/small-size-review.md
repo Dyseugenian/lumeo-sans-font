@@ -126,3 +126,33 @@ The [scale matrix](../tests/README.md#scale-and-renderer-coverage) also runs
 in the Linux workflow. Native macOS coverage uses CoreText. Those hosted
 checks need their own results before a release. A successful matrix cannot
 guarantee readability on every display, text stack or rendering setting.
+
+## Thin Italic and small operators
+
+This follow-up compares the same DirectWrite settings against `3b9fe266`.
+The [detail hints](../tools/tiny_hints.py) adjust the raster fit after the
+main height correction. They leave outlines, advances, kerning and variable
+deltas intact. For variable letters, each correction tapers to zero over
+one weight interval. Monochrome terminal corrections run separately.
+
+| Comparison | Before | After |
+| --- | ---: | ---: |
+| Failed samples among 307 reviewed contour checks | 68 | 0 |
+| Thin Italic grayscale review flags at 10 px | 41 | 32 |
+| Shape flags across 245,760 diagnostic samples | 10,311 | 10,242 |
+| Numeric ÷ ink change from 649 to 650, upright grayscale at 10 px | 48.20% | 0.00% |
+| Numeric ÷ steps over 5% at 10 and 17 px | 147 | 53 |
+| Numeric ≈ steps over 5% at 10 and 17 px | 54 | 0 |
+
+The broad scan removed 69 flags and added none. This includes all 32
+flags introduced between `e953ee42` and `3b9fe266`. Each flag refers to a
+particular face, size, rendering mode, horizontal position and character.
+The 10 px Thin Italic screen still flags Ю, и, м, ф and ы at some positions.
+At this size, a single threshold can merge a pair of diagonals or split
+a thin line. Inspect those samples in text before changing outlines.
+
+Each operator row for 10 and 17 px covers 5,600 adjacent-weight comparisons
+at phase zero across both slopes and both antialiasing modes. Text ÷ keeps
+a lighter bar than the numeric alternate in thin styles at 10 px. The
+largest remaining step in the wider 9–18 px scan is 40.4% for upright
+numeric ÷ in RGB from weight 590 to 591 at 9 px.

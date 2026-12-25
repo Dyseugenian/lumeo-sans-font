@@ -409,7 +409,7 @@ def fit_division_dots(count):
     """)
 
 
-def fit_bars(base, ys):
+def fit_bars(base, ys, *, minimum=48):
     """Keep a centered hairline visible even when split across two pixel rows."""
     bars = {"minus": (0,), "equal": (0, 4), "equivalent": (0, 4, 8), "endash": (0,), "emdash": (0,),
             "divide": (0,)}
@@ -431,9 +431,9 @@ def fit_bars(base, ys):
     for start in bars.get(base, ()):
         bottom, low, high, top = sorted(range(start, start + 4), key=ys.__getitem__)
         assert ys[bottom] == ys[low] < ys[high] == ys[top]
-        # Expand each edge by half the deficit below 0.75 px, if any.
+        # Expand each edge by half the deficit (default 0.75 px), if any.
         code += assemble(f"""
-            PUSHB[ ] {high} {top} {bottom} {low} 48
+            PUSHB[ ] {high} {top} {bottom} {low} {minimum}
             PUSHB[ ] {top} GC[0] PUSHB[ ] {bottom} GC[0] SUB[ ]
             SUB[ ] PUSHB[ ] 0 MAX[ ] PUSHB[ ] 32 MUL[ ]
             DUP[ ] PUSHB[ ] 4 MINDEX[ ] PUSHB[ ] 4 MINDEX[ ]
