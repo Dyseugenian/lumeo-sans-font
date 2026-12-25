@@ -202,6 +202,53 @@ even when the character is recognizable. Inspect the underlying masks and
 shaped text before editing. Compare the sets of review records to find
 individual regressions hidden by an improvement in the total.
 
+### Offline shape review
+
+Run `./tools/dev.ps1 analyze` on Windows after building the fonts. Python
+and DirectWrite run locally with no model, API, network access or AI tokens.
+Start with **Inspect first** in `build/shape-analysis.md`. The matching JSON
+retains every face, size, mode, horizontal position and character so a tool
+can retrieve one case without reading a long log into a chat.
+
+The quick command reuses the last analysis when the 20 TTFs, analyzer,
+reference, platform and relevant recovery history match. It reads the
+current exports and does not build them. A cache miss runs the shape scan
+without the full operator sweep. `check` and `verify` always take fresh
+measurements and include the analysis in their normal Windows tests.
+
+The original topology test still decides whether to flag a sample. The
+following steps help decide which samples to inspect first.
+
+1. Check the same glyph at 64 px. A mismatch here suggests inspecting the
+   expected structure as well as the drawing.
+2. Try every distinct grayscale partition between 64/255 and 192/255 of
+   peak ink. Some openings survive only between the five standard levels.
+3. Check the mean of the three RGB coverage channels at the same position.
+   This is a comparison of coverage before display gamma. It cannot model
+   the physical subpixels of a particular monitor.
+4. Look for the same symptom at all three horizontal origins. Require
+   agreement on the failure to recover the shape in averaged RGB. Give
+   priority to repetition at an adjacent size or the next 50 weight units
+   within the same slope. Thin and ExtraLight share a drawing. They cannot
+   independently confirm a case.
+5. Render the strongest candidates at 12 times their target size. Average
+   each 12 by 12 block back onto the same baseline and horizontal offset.
+   If the opening or stroke returns, a different fit may help. This diagnostic
+   leaves system smoothing unchanged.
+
+The ranking groups by character, slope and rendering mode. It keeps
+monochrome samples separate. It never suppresses a test failure or edits
+the fonts. New and returning cases take priority. Neither the ranking nor
+the number of flags measures human reading accuracy.
+
+After all local verification jobs pass, the development runner remembers
+resolved sample identities in `build/shape-recoveries.json`. If one returns,
+the normal Windows check fails, even when the overall count falls.
+Running `analyze` alone never promotes a result. This history is local.
+Deleting `build/` clears it. The reviewed 12 px upright ы recovery at
+weight 250 and horizontal offset 2/3 px is protected in the repository
+as well. The committed shape reference stays unchanged.
+
 ### Interpretation and sources
 
 - [Microsoft's TrueType and ClearType guidance](https://learn.microsoft.com/en-us/typography/cleartype/truetypecleartype)

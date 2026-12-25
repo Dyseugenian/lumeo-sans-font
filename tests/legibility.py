@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
+import shape_analysis as analysis
 from audit import holes
 from core_warnings import GROUPS
 from grid import ROOT, STYLES, face_for, release
@@ -65,7 +66,39 @@ def shape(bitmap, expected, mono=False):
     return False
 
 
-def scan(dw, face, font, label, full, report, failures, baseline):
+def diagnose(bitmap, target, mono=False):
+    """Describe the half-coverage mask and test every distinct usable cutoff."""
+    _, _, width, data = bitmap
+    peak = max(data)
+    rows = [data[i:i+width] for i in range(0, len(data), width)]
+
+    def topology(cutoff):
+        ink = {(i % width, i // width) for i, v in enumerate(data) if v >= cutoff}
+        return holes(rows, cutoff), components(ink, True)
+
+    holes_seen, pieces = topology(peak * 128 / 255)
+    if (holes_seen, pieces) == target:
+        return "threshold sensitive"
+    if not mono:
+        # A partition changes only when the cutoff passes an observed value.
+        low, high = ((peak * level + 254) // 255 for level in (64, 192))
+        cutoffs = {low} | {v + 1 for v in data if low <= v < high}
+        if any(topology(cutoff) == target for cutoff in sorted(cutoffs)):
+            return "threshold sensitive"
+    if holes_seen != target[0]:
+        return "missing opening" if holes_seen < target[0] else "extra opening"
+    return "joined strokes" if pieces < target[1] else "split strokes"
+
+
+def rgb_average(bitmap):
+    """Collapse subpixel coverage for an independent diagnostic, before display gamma."""
+    left, top, width, channels = bitmap
+    gray = bytes((r+g+b+1)//3 for r, g, b in zip(channels[::3], channels[1::3], channels[2::3]))
+    return left, top, width, gray
+
+
+def scan(dw, face, font, label, full, report, failures, baseline, evidence=None):
+    reference_ok = {}
     cmap = font.getBestCmap()
     ids = {ch: font.getGlyphID(cmap[ord(ch)]) for ch in CORE}
     assert len(ids) == 192 and all(ids.values())
@@ -95,7 +128,21 @@ def scan(dw, face, font, label, full, report, failures, baseline):
                     if full and mode != "rgb" and key in TARGETS:
                         report["shape_samples"] += 1
                         if not shape(bitmap, TARGETS[key], mode == "mono"):
-                            report["review"].append((label, px, mode, phase, key))
+                            identity = (label, px, mode, phase, key)
+                            report["review"].append(identity)
+                            if evidence is not None:
+                                if gid not in reference_ok:
+                                    large = mask(dw, face, gid, 64, "gray", 0)
+                                    reference_ok[gid] = shape(large, TARGETS[key])
+                                reason = diagnose(bitmap, TARGETS[key], mode == "mono")
+                                evidence[identity] = reason, reference_ok[gid], False
+                    # Reuse the RGB mask already sampled after the gray pass.
+                    if mode == "rgb" and evidence is not None:
+                        identity = (label, px, "gray", phase, key)
+                        if identity in evidence:
+                            reason, ref_ok, _ = evidence[identity]
+                            rgb_ok = diagnose(rgb_average(bitmap), TARGETS[key]) == "threshold sensitive"
+                            evidence[identity] = reason, ref_ok, rgb_ok
                 if mode == "mono":
                     images["÷"] = images["divide"]
                     for a, b in PAIRS:
@@ -291,7 +338,29 @@ def main():
     parser.add_argument("--baseline", type=Path, help="Compare masks and origins with a previous fonts directory")
     parser.add_argument("--full", action="store_true", help="Include phases, midweights and shape diagnostics")
     parser.add_argument("--report", type=Path, default=ROOT / "build/legibility.json")
+    parser.add_argument("--analyze", action="store_true", help="Quick local shape triage without weight sweeps")
     args = parser.parse_args()
+    default = args.fonts.resolve() == ROOT / "fonts" and args.report.resolve() == ROOT / "build/legibility.json"
+    if args.analyze:
+        if not default or args.baseline or args.full:
+            parser.error("--analyze uses the current fonts and its own report")
+        args.full = True
+
+    evidence = {} if args.full and default else None
+    controls = {}
+    if evidence is not None:
+        sources = [args.fonts / path for _, path, _ in samples(True)]
+        sources += [ROOT / "tests" / name for name in (
+            "legibility.py", "shape_analysis.py", "shape-reference.json", "core_warnings.py",
+            "grid.py", "audit.py", "instances.py", "monochrome.py")]
+        sources += [ROOT / "tools/masters.py"]
+        key = analysis.fingerprint(sources)
+        protected = analysis.protected()
+        if args.analyze:
+            cached = analysis.cached(key, protected)
+            if cached:
+                print("Cached.", analysis.summary(cached))
+                return int(bool(cached["failures"]))
     dw = factory()
     failures = []
     changed = {mode: Counter() for mode in ("gray", "rgb", "mono")}
@@ -313,14 +382,42 @@ def main():
                     old, baseline = open_face(args.baseline)
                     if old.getGlyphOrder() != font.getGlyphOrder() or old.getBestCmap() != font.getBestCmap():
                         raise ValueError(f"Cannot compare different glyph orders or coverage for {label}")
-                scan(dw, face, font, label, args.full, report, failures, baseline)
-        report["details"] = check_details(dw, args.fonts, failures)
-        sweep(dw, args.fonts, report, failures, args.full)
+                scan(dw, face, font, label, args.full, report, failures, baseline, evidence)
+                if evidence is not None:
+                    # Only corroborated cases need the same-grid experiment.
+                    for char, style, px, _ in analysis.complete_cases(evidence):
+                        if style != label:
+                            continue
+                        gid = font.getGlyphID(font.getBestCmap()[ord(char)])
+                        large = mask(dw, face, gid, px * 12, "gray")
+                        for phase in range(3):
+                            small = analysis.reduce_mask(large, phase)
+                            controls[label, px, "gray", phase, char] = (
+                                diagnose(small, TARGETS[char]) == "threshold sensitive")
+        if not args.analyze:
+            report["details"] = check_details(dw, args.fonts, failures)
+            sweep(dw, args.fonts, report, failures, args.full)
         if args.full:
             reference = json.loads((ROOT / "tests/shape-reference.json").read_text("utf8"))
             added, resolved = shape_changes(report["review"], reference)
             report.update(new_shapes=added, resolved_shapes=resolved)
             failures.extend(("new shape", *tag) for tag in added)
+            if evidence is not None:
+                if len(evidence) != len(report["review"]) or analysis.fingerprint(sources) != key:
+                    raise ValueError("Incomplete shape evidence or inputs changed during the scan")
+                returned = sorted((set(evidence) & protected) - set(added))
+                report["returned_shapes"] = returned
+                failures.extend(("returned shape", *tag) for tag in returned)
+                faces = {label: ("italic" if "Italic" in label else "upright",
+                                 weight or max(STYLES[label], 200))
+                         for label, _, weight in samples(True)}
+                result = analysis.rank(evidence, faces, added, returned, controls)
+                result.update(fingerprint=key, new=added, returned=returned,
+                              resolved=resolved, failures=failures, protected=sorted(protected))
+                analysis.publish(result)
+                print(analysis.summary(result))
+                if args.analyze:
+                    return int(bool(failures))
     finally:
         release(dw)
     args.report.parent.mkdir(exist_ok=True, parents=True)
@@ -333,4 +430,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -135,7 +135,8 @@ if sys.platform == "win32":
     import subprocess
     failed = []
     for test in ("grid.py", "instances.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
-                 "monochrome.py", "legibility.py", "scaling.py", "proportions.py", "stability.py"):
+                 "monochrome.py", "test_shape_analysis.py", "legibility.py", "scaling.py",
+                 "proportions.py", "stability.py"):
         flags = ["--full"] if test == "legibility.py" else []
         result = subprocess.run([sys.executable, str(ROOT / "tests" / test), *flags])
         if result.returncode:

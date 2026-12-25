@@ -36,6 +36,7 @@ Use the same Python environment as the build above. On Windows, ./tools/dev.ps1 
 | `python tools/dev.py probe "01:23:45" --px 22 --base HEAD` | Compare the working variable font with a local Git revision |
 | `python tools/dev.py ui` | Exercise the existing specimen in a temporary Chrome profile |
 | `python tools/dev.py verify` | Build once and run the local suites |
+| `python tools/dev.py analyze` | [Rank shape flags offline](../tests/README.md#offline-shape-review) and reuse unchanged results |
 | `python tools/dev.py check` | Run the same suites on existing files after a build or a test edit |
 
 The probe shapes the string with HarfBuzz, then measures each distinct glyph at a fixed DirectWrite phase. It reports the advance in font units, raster bounds, vertical box center above baseline and summed coverage in equivalent solid pixels. Try `--italic`, `--feature tnum`, `--weight 437` or `--phase 2`. With `--base` only changed rows appear. Equal measurements can hide contour changes. Use the focused raster tests to check stroke details.

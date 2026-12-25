@@ -15,6 +15,7 @@
 ## Efficient local checks
 
 - Use the project virtual environment and patched FreeType as described in docs/build.md. Run `python tools/dev.py` from the root. On this workstation, `./tools/dev.ps1` is the equivalent launcher when present. Prefer one long wait for a running command. Do not poll temporary folders.
+- For shape triage use `./tools/dev.ps1 analyze` and start with **Inspect first** in `build/shape-analysis.md`. Read individual JSON cases only when needed. This local analysis uses no AI service. Standard `check` and `verify` already run it.
 - For diagnosis, try `probe "01:23:45" --px 22 --weight 400 --base HEAD` on built files. Omit `--base` for current metrics. Use the existing focused tests for stroke shape.
 - For font changes run `verify` once after edits. It builds, then runs audit, check (including DirectWrite), weight steps, both browsers and the specimen. Use `check` only when the current fonts are already built. For specimen-only edits use `ui`. Append `--package` to refresh README images and local archives. Run `artwork` alone to regenerate the three README images from built fonts using `tools/artwork.json`. Review the output and commit any changes with the release.
 - Read the short result first. Inspect only failed stage logs in `build/dev/` and relevant reports. Do not rerun nested tests after a pass. Keep CI and release checks intact.
