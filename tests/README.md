@@ -25,6 +25,20 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. All 172,160 sampled comparisons reject blank glyphs and jumps above 5%. The test also reads the reviewed variable adjustments from [letter-steps.json](../sources/hinting/letter-steps.json) and checks every step into, through and out of each adjusted interval. Those local checks cover three horizontal origins in grayscale and RGB. The main midpoint and master samples use RGB at phase zero.
 
+The same command sweeps every integer weight from 200 through 900 for
+the 90 character, slope and size combinations in
+[recovered-details.json](recovered-details.json). It compares grayscale
+and RGB coverage at three horizontal origins. These 378,000 additional
+comparisons reject blank masks and absolute coverage changes above 5%
+relative to the preceding weight. The check includes both edges of each
+adjustment and the intervening weights. A change of exactly 5% passes.
+
+The 250 sensitive weights in [quarter-weights.json](quarter-weights.json)
+also get a finer check from one unit below to one unit above each weight
+in 0.25 steps. Deduplication leaves 10,392 comparisons. The test data stays
+separate from the hint profiles so removing a correction cannot silently
+remove its regression check.
+
 ## Consistency across sizes and contexts
 
 Run `python tests/stability.py` to check both scripts, numeral pairs,

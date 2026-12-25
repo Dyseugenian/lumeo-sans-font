@@ -57,11 +57,12 @@ def move_groups(groups):
     return assemble("IF[]") + code + assemble("POP[] EIF[]")
 
 
-def transitions(steps, count):
+def transitions(steps, count, stride=1):
     """Apply small residual corrections between samples, preserving every anchor."""
     choices = [(0, b"")]
     for w, *moves in steps:
-        if not 200 < w <= 900 or w - .5 <= choices[-1][0]:
+        boundary = w - stride / 2
+        if not 200 < w <= 900 or w % stride or boundary <= choices[-1][0]:
             raise ValueError(f"Invalid detail transition at {w}")
         code = b""
         touched = set()
@@ -70,7 +71,7 @@ def transitions(steps, count):
                 raise ValueError(f"Invalid detail correction at {w}")
             validate_points(axis, points, count, touched)
             code += shift(axis, points, delta)
-        choices.append((w - .5, code))
+        choices.append((boundary, code))
     for w in range(200, 901, 50):
         if next(code for start, code in reversed(choices) if start <= w):
             raise ValueError(f"Detail correction changes anchor {w}")
@@ -94,9 +95,11 @@ def program(record, weight):
         validate_points(axis, points, count, touched)
     sizes = {int(px): knots for px, knots in record["sizes"].items()}
     steps = {int(px): rows for px, rows in record.get("steps", {}).items()}
-    if not (9 <= min(sizes) <= max(sizes) <= 18 and steps.keys() <= sizes.keys()):
+    quarters = {int(px): rows for px, rows in record.get("quarters", {}).items()}
+    if not (9 <= min(sizes) <= max(sizes) <= 18 and
+            (steps.keys() | quarters.keys()) <= sizes.keys()):
         raise ValueError("Detail fit outside reviewed sizes")
-    main, extra = [], []
+    main, extra, fine = [], [], []
     for px in range(min(sizes), max(sizes) + 1):
         body = b""
         if px in sizes:
@@ -114,6 +117,10 @@ def program(record, weight):
         main.append((px, body))
         if weight is None and steps:
             extra.append((px, transitions(steps.get(px, ()), count)))
+        if weight is None and quarters:
+            # Each recorded start is the first affected quarter weight.
+            # Place the switch halfway between adjacent samples.
+            fine.append((px, transitions(quarters.get(px, ()), count, .25)))
     if not any(code for _, code in main):
         return b""
     gate = assemble(f"""
@@ -125,6 +132,8 @@ def program(record, weight):
         code += move_groups(groups)
         if extra:
             code += select(extra, size=True)
+        if fine:
+            code += select(fine, size=True)
     return code + assemble("EIF[]")
 
 

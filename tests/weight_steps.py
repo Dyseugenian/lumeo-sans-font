@@ -42,12 +42,40 @@ def measure(dw, path, steps, pairs):
             yield weight, char, size, 100 * (b - a) / a
 
 
+def check_steps(dw, folder, slope, samples, step, failures):
+    """Check consecutive samples of each glyph, at all six rendering positions."""
+    path = folder / f"LumeoSansVariable-{slope}.ttf"
+    with TTFont(path) as font:
+        ids = {chr(cp): font.getGlyphID(name) for cp, name in font.getBestCmap().items()}
+    previous = {}
+    count, peak = 0, 0
+    for weight, cases in sorted(samples.items()):
+        face = instance(dw, path, weight)
+        try:
+            for char, px in sorted(cases):
+                for mode in ("gray", "rgb"):
+                    for phase in range(3):
+                        key = char, px, mode, phase
+                        ink = sum(mask(dw, face, ids[char], px, mode, phase)[3])
+                        old_weight, old = previous.get(key, (None, None))
+                        if old_weight == weight - step:
+                            count += 1
+                            delta = abs(ink - old)
+                            peak = max(peak, delta / max(1, old))
+                            # Compare integers so exactly 5% passes even at rounding ties.
+                            if not old or not ink or 20 * delta > old:
+                                failures.append(f"{slope} {key} {old_weight} to {weight}: {old} to {ink}")
+                        previous[key] = weight, ink
+        finally:
+            release(face)
+    return count, peak
+
+
 def check_neighbors(dw, folder, failures):
     """Test both sides of each corrected span, including its return to zero."""
     profiles = json.loads((ROOT / "sources/hinting/letter-steps.json").read_text("utf8"))
     count = 0
     for slope in ("Regular", "Italic"):
-        path = folder / f"LumeoSansVariable-{slope}.ttf"
         by_weight = defaultdict(set)
         for char, sizes in profiles[slope].items():
             for px, rows in sizes.items():
@@ -57,27 +85,40 @@ def check_neighbors(dw, folder, failures):
                     if moves:
                         for weight in range(start-1, end+1):
                             by_weight[weight].add((char, int(px)))
-        with TTFont(path) as font:
-            cmap = font.getBestCmap()
-            previous = {}
-            for weight, cases in sorted(by_weight.items()):
-                face = instance(dw, path, weight)
-                try:
-                    for char, px in sorted(cases):
-                        gid = font.getGlyphID(cmap[ord(char)])
-                        for mode in ("gray", "rgb"):
-                            for phase in range(3):
-                                key = char, px, mode, phase
-                                ink = sum(mask(dw, face, gid, px, mode, phase)[3])
-                                old_weight, old = previous.get(key, (None, None))
-                                if old_weight == weight - 1:
-                                    count += 1
-                                    if not ink or 20 * abs(ink - old) > old:
-                                        failures.append(f"{slope} {key} {weight-1} to {weight}: {old} to {ink}")
-                                previous[key] = weight, ink
-                finally:
-                    release(face)
+        count += check_steps(dw, folder, slope, by_weight, 1, failures)[0]
     print(f"{count} local grayscale and RGB step comparisons", flush=True)
+
+
+def check_detail_steps(dw, folder, failures):
+    """Keep the regression windows independent of the current hint profiles."""
+    recovered = json.loads((ROOT / "tests/recovered-details.json").read_text("utf8"))
+    windows = json.loads((ROOT / "tests/quarter-weights.json").read_text("utf8"))
+    cases = defaultdict(set)
+    for label, sizes in recovered.items():
+        slope = "Italic" if "Italic" in label else "Regular"
+        for px, chars in sizes.items():
+            cases[slope].update((char, int(px)) for char in chars)
+
+    for step in (1, .25):
+        total, peak = 0, 0
+        for slope in ("Regular", "Italic"):
+            if step == 1:
+                # 100 through 200 share the same drawing. Include the transition out of 200.
+                samples = dict.fromkeys(range(200, 901), cases[slope])
+            else:
+                samples = defaultdict(set)
+                for char, sizes in windows[slope].items():
+                    for px, centers in sizes.items():
+                        key = char, int(px)
+                        if key not in cases[slope]:
+                            raise ValueError(f"Unknown detail {slope} {key}")
+                        for center in centers:
+                            for offset in range(-4, 5):
+                                samples[center + offset / 4].add(key)
+            count, highest = check_steps(dw, folder, slope, samples, step, failures)
+            total += count
+            peak = max(peak, highest)
+        print(f"{total:,} detail comparisons at step {step}, peak change {peak:.3%}", flush=True)
 
 
 def main():
@@ -110,6 +151,7 @@ def main():
                 if label == "midpoints":
                     print(dict(sorted(jumps.items())), flush=True)
         check_neighbors(dw, args.fonts, failed)
+        check_detail_steps(dw, args.fonts, failed)
     finally:
         release(dw)
     if failed:

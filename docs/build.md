@@ -178,6 +178,11 @@ The following hint profiles use distances in 1/64 pixel units.
   between adjacent rows and shares the 200 row with the Thin face.
   Optional `steps` use the same row format as `letter-steps.json`. They
   may move a point once per axis and must be inactive every 50 weight units.
+  The optional `quarters` rows further adjust the fit on a quarter-weight
+  grid. Each row starts at the first affected sample. For example, a row
+  at 298 takes effect halfway between 297.75 and 298. A weight-only row
+  ends the correction. These offsets are added to the interpolated fit and
+  the integer `steps` pass. All three passes use the same weight coordinate.
   [detail_fit.py](../tools/detail_fit.py) applies these shifts after grid
   fitting in antialiased modes. It leaves the weight axis, default outlines
   and advance widths alone.
