@@ -13,7 +13,8 @@ from colons import center
 
 OPS = ":+−=×÷≈<>–—±≤≥≠"
 SIZES = (9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 48, 64)
-WORDS = """
+WORDS = r"""
+Г7 T7 Т7 A1 А1 ww \j _y _у (j 100₽ ¥20 x≡y A≪B 3≫4 bdhkl ееё 69
 AVATAR Toffee office affine difficult flight waffle WWW Minimum rhythm
 Typography Settings Wednesday Review Apply Exit Save changes Wave Ta Vo Yo
 Время встречи Применим Выход выезжаем четверг восемь утра Свет мастерской

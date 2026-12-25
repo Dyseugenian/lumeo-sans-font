@@ -70,7 +70,8 @@ def main():
                             midpoint = label == "midpoints" and (slope, w, c, px) in CASES
                             stem = (label == "sweep" and slope == "Regular" and px == 9
                                     and c in ("ы", "ф") and 400 < w <= 900)
-                            if midpoint or stem:
+                            cap = (label == "midpoints" and px == 10 and (c.isupper() or c.isdigit()))
+                            if midpoint or stem or cap:
                                 failed.append(f"{slope} {c} {px}px {w-1} to {w}: {change:+.2f}%")
                         writer.writerow([label, slope, w-1, w, c, px, round(change, 5)])
                 print(f"{label}: {len(steps)*len(pairs)*2} pairs, {sum(jumps.values())} changes over 5%, "

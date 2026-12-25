@@ -11,6 +11,7 @@ from mono_hints import apply_regular
 from small_sizes import fit_small_sizes
 from rounding import match_static
 from compact import compact
+from consistency import prepare_spacing, fit_consistency
 from core_outlines import resolve
 from export_glyphs import prune
 from weight_hints import balance_ve, center_numeric_symbols
@@ -209,6 +210,7 @@ def build(output=ROOT, weight_hints="reviewed"):
                 glyph.program.fromBytecode(code)
                 font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             compact(font, max(200, weight))
+            prepare_spacing(font, max(200, weight), style.endswith('Italic'))
             font.save(static / f"LumeoSans-{style}.ttf")
             font.close()
             rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
@@ -221,6 +223,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             if base == "Regular":
                 apply_regular(font, variable=True)
             fit_small_sizes(font, None, base == "Italic")
+            fit_consistency(font, base == "Italic")
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
@@ -233,6 +236,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_small_sizes(font, STYLES[style], style.endswith("Italic"))
             if weight_hints == "reviewed":
                 match_static(font, style, static, variable)
+            fit_consistency(font, style.endswith("Italic"))
             save(font, static, name)
         install(static, output, "static")
         install(variable, output, "variable")

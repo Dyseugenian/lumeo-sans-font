@@ -179,6 +179,17 @@ def verify(samples):
     for style in ("Thin", "ThinItalic"):
         for ch in CHARS:
             expected[style, ch] = expected[style.replace("Thin", "ExtraLight"), ch]
+    # Reviewed height changes relative to the original grid. Shift the
+    # accent tops too, keeping the recorded baseline and depth untouched.
+    caps = {10: -1, 17: 1, 25: -1}
+    ascenders = (7, 8, 8, 9, 9, 10, 11, 12, 12, 13, 14, 15,
+                 15, 16, 16, 17, 18, 19, 20, 20, 21, 21, 22, 23)
+    for (style, ch), values in expected.items():
+        if ch in "bdhkl":
+            expected[style, ch] = [(ascenders[i // 3], depth) for i, (_, depth) in enumerate(values)]
+        elif ch.isupper() or ch.isdigit():
+            expected[style, ch] = [(top + caps.get(SIZES[i // 3], 0), depth)
+                                   for i, (top, depth) in enumerate(values)]
     errors = []
     for style, letters in samples.items():
         for ch, values in letters.items():

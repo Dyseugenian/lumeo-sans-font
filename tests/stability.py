@@ -1,0 +1,138 @@
+"""Context and internal geometry checks for reviewed pairs and UI sizes."""
+from argparse import ArgumentParser
+from collections import Counter
+import json
+from pathlib import Path
+
+import freetype as ft
+from fontTools.ttLib import TTFont
+import uharfbuzz as hb
+
+from audit import ROOT, STYLES
+from contexts import shape
+
+
+def position(face, char, px):
+    face.set_pixel_sizes(0, px)
+    face.load_char(char, ft.FT_LOAD_NO_AUTOHINT | ft.FT_LOAD_PEDANTIC)
+    return [y for _, y in face.glyph.outline.points]
+
+
+def outline_edges(face, gid):
+    # Sample each quadratic outline at eight design units per pixel. Use
+    # row edges so legitimate overhangs across different rows are allowed.
+    face.set_pixel_sizes(0, 256)
+    face.load_glyph(gid, ft.FT_LOAD_NO_HINTING | ft.FT_LOAD_RENDER)
+    glyph = face.glyph
+    bitmap = glyph.bitmap
+    data = bytes(bitmap.buffer)
+    rows = {}
+    for i in range(bitmap.rows):
+        ink = data[i*bitmap.pitch:i*bitmap.pitch+bitmap.width]
+        indices = [j for j, value in enumerate(ink) if value >= 128]
+        if indices:
+            rows[i-glyph.bitmap_top] = (glyph.bitmap_left+indices[0], glyph.bitmap_left+indices[-1]+1)
+    return rows
+
+
+def scan(path, weight, label, failures, counts):
+    face = ft.Face(str(path))
+    shaper = hb.Font(hb.Face(path.read_bytes()))
+    if weight:
+        face.set_var_design_coords([weight])
+        shaper.set_variations({"wght": weight})
+    font = TTFont(path)
+    cmap = font.getBestCmap()
+
+    def check(group, ok, *details):
+        counts[group] += 1
+        if not ok:
+            failures.append([label, group, *details])
+
+    # Compare ink at common scan lines, including sloped sides. The outline
+    # endpoints suffice for flat cap bars. HarfBuzz applies the actual GPOS.
+    for text in ("Г7", "T7", "Т7", "A1", "А1", "ww", "\\j", "_y", "_у", "(j"):
+        first, second = shape(shaper, text)
+        advance = first[2] + second[3] - first[3]
+        if text.endswith(("7", "1", "w")):
+            y = 1386 if text[-1] == "7" else 1084 if text == "ww" else 0
+            edges = []
+            for ch in text:
+                face.load_char(ch, ft.FT_LOAD_NO_SCALE | ft.FT_LOAD_NO_HINTING)
+                xs = [x for x, yy in face.glyph.outline.points if abs(yy-y) <= 2]
+                edges.append(xs)
+            gap = advance + min(edges[1]) - max(edges[0])
+            check("flat clearance", gap >= 32, text, gap)
+        else:
+            left, right = (outline_edges(face, g[0]) for g in (first, second))
+            common = left.keys() & right.keys()
+            clearance = min(advance + (right[y][0] - left[y][1]) * face.units_per_EM / 256
+                            for y in common)
+            check("overhang", clearance >= 16, text, clearance)
+
+    for op in "≡∼≪≫":
+        for text in ("a"+op+"b", "A"+op+"B", "1"+op+"2", "1 "+op+" 2"):
+            gid = shape(shaper, text)[len(text)//2][0]
+            name = cmap[ord(op)] + ("" if text[0] == "a" else ".case")
+            check("context", font.getGlyphName(gid) == name, text)
+
+    for px in range(9, 33):
+        for ch, lower, upper in (("₽", 24, 0), ("¥", 4, 6)):
+            y = position(face, ch, px)
+            gap = y[upper] - y[lower]
+            check("currency", gap >= 48, ch, px, gap)
+        tops = [max(position(face, c, px)) for c in "bdhkl"]
+        check("ascenders", max(tops) == min(tops), px, tops)
+        if "Italic" in label and px >= 22:
+            body = position(face, "е", px)
+            accented = position(face, "ё", px)
+            check("diaeresis", body == accented[:len(body)], px)
+        if px in (22, 23):
+            for ch, high, low in (("6", 14, 27), ("9", 17, 4)):
+                y = position(face, ch, px)
+                check("aperture", y[high]-y[low] >= 55, ch, px, y[high]-y[low])
+        if px in (16, 17):
+            centers = []
+            for ch, a, b in (("+", 2, 3), ("=", 1, 4), ("≠", 2, 7), ("−", 0, 1)):
+                y = position(face, ch, px)
+                centers.append((y[a]+y[b])/128)
+            check("text axis", max(centers)-min(centers) <= .80, px, centers)
+
+    for ch in "HО0":
+        heights = [max(position(face, ch, px)) / 64 for px in range(9, 33)]
+        changes = [b-a for a,b in zip(heights, heights[1:])]
+        check("height steps", min(changes) >= -.15 and max(changes) <= 1.16, ch, heights)
+
+    if "Italic" in label:
+        face.load_char("ы", ft.FT_LOAD_NO_SCALE | ft.FT_LOAD_NO_HINTING)
+        points = [x - y * 185 / 1084 for x, y in face.glyph.outline.points]
+        return min(points[22:26]) - max(points[:13])
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--fonts", type=Path, default=ROOT / "fonts")
+    parser.add_argument("--report", type=Path, default=ROOT / "build/stability.json")
+    args = parser.parse_args()
+    counts, failures, gaps = Counter(), [], {}
+    for style, weight in STYLES.items():
+        gap = scan(args.fonts / "static" / f"LumeoSans-{style}.ttf", None, style, failures, counts)
+        if gap is not None:
+            gaps[weight] = round(gap, 2)
+    for sl in ("Regular", "Italic"):
+        for w in range(250, 900, 100):
+            scan(args.fonts / "variable" / f"LumeoSansVariable-{sl}.ttf", w, sl+str(w), failures, counts)
+    for weight in range(400, 900, 100):
+        counts["italic spacing"] += 1
+        if not 8 <= gaps[weight] - gaps[weight+100] <= 32:
+            failures.append(["Italic", "italic spacing", weight, gaps])
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(dict(counts=counts, gaps=gaps, failures=failures),
+                                      indent=2, ensure_ascii=False), encoding="utf8")
+    print(counts, gaps, "failures", Counter(item[1] for item in failures))
+    if failures:
+        raise SystemExit(str(failures[:5]))
+
+
+if __name__ == "__main__":
+    main()

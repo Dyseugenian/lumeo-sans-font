@@ -6,7 +6,7 @@ The test uses DirectWrite Natural Symmetric at one pixel per DIP. It measures ra
 
 Each entry in [grid.txt](grid.txt) records the height above the baseline and depth below it. The new Thin and Thin Italic endpoints have reviewed bounds for accents, dots, tails, Ф, f and t. The rest of the reference comes from 1.015, with italic ё updated in 1.017 after its outline was repaired. The 13 faces added in 1.018 were reviewed against the same rules before their entries were recorded. Descenders, accents and optical overshoot have individual bounds. A positive depth of 1 means ink extends one pixel below the baseline.
 
-- Any change in a recorded edge fails the check.
+- Any departure from the expected edges, including the reviewed adjustments below, fails the check.
 - The left and right halves of м М M Н н H П п И и must also line up.
 - The three M forms must sit on the baseline and reach the height of н, Н or H. The top of 3 must align with 1.
 - Lowercase Cyrillic в must align with н and sit on the baseline in all styles. In 1.014, Bold в at 10 px measured 5/0 instead of 6/0.
@@ -24,6 +24,39 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 `python tests/thin.py` measures the N diagonal perpendicular to its fitted centre line at 16 through 96 px, in both slopes and all three horizontal phases. Its width must stay within 10% of the outline at weight 100 and change by at most 5% from 149 to 150.
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
+
+## Consistency across sizes and contexts
+
+Run `python tests/stability.py` to check both scripts, numeral pairs,
+currency signs and math contexts on all static faces and at seven
+intermediate weights per variable slope. The results go to
+`build/stability.json`. Use `--fonts` and `--report` to measure a prior
+font directory separately. These checks supplement the individual glyph
+and shaped-word tests.
+
+- HarfBuzz pair advances must leave room between the ends of cap bars,
+  feet and adjacent letters in Г7, T7, Т7, A1, А1 and ww. For overhangs
+  in `\j`, `_y`, `_у` and `(j`, compare ink edges on shared scan lines at
+  256 px per em. The Windows context scan also checks the affected strings.
+- The italic ы gap is measured after compensating for slant. Its progression
+  from 400 through 900 must be gradual. The adjacent accent forms retain
+  the same base drawing.
+- Test that ≡, ∼, ≪ and ≫ take their text or lining forms from the surrounding
+  characters. Check the heights of the bars of +, −, = and ≠ at 16–17 px.
+- In the fitted outlines check the clearance between the bars of ₽ and ¥,
+  the openings in 6 and 9 at 22–23 px, the shared flat tops of bdhkl and
+  the identical italic е and ё body at 22–32 px.
+- Require one-row or smaller steps for the tops of H, О and 0. The Windows
+  grid test also checks all core capitals and figures at three positions.
+  At 10 px the weight-step check rejects changes above 5% in the sampled
+  adjacent midpoint weights for all core capitals and digits.
+
+The stored grid remains the historical reference. The explicitly reviewed
+height changes in `grid.py` move capitals and lining digits from 8 to 7
+rows at 10 px, from 11 to 12 at 17 px and from 18 to 17 at 25 px.
+The flat ascender schedule is specified independently in the test.
+Baseline and descender expectations remain unchanged. The adjustments
+to these grid heights are limited to antialiased rendering.
 
 ## Internal shape across sizes
 
@@ -176,7 +209,7 @@ The audit runs OpenType Sanitizer on both formats, verifies mark attachment, tab
 The audit also compares 739 accented letters and lookalikes per style with their base drawing. A letter body may differ by up to 4 font units after a horizontal shift, and the two dots of a diaeresis must match. Accented I, i and j and letters with a horn are skipped because their construction differs. When you redraw a base letter, update its accented forms in the same change. The two parts of ы and Ы must sit closer to each other than to a neighbouring н or Н.
 
 - `python tests/pixel_diff.py PATH_TO_BASELINE_TTFS` compares every glyph ID, size and phase using raw DirectWrite masks, including the origin. Both folders must have the same glyph order. See build/pixel-diff.txt for any differences.
-- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 35,672 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
+- `python tests/browser.py PATH_TO_BROWSER` uses a temporary Chrome or Firefox profile and a loopback server to compare 40,856 pairs of canvas samples across light and dark themes, including Выход, нын, ЫНЫ, ӹ, Ӹ and Вв B8 88 Восемь. Each static face has to match its WOFF2 file and the same weight of the variable font in both formats. Another 1,536 of the comparisons check variable TTF and WOFF2 just before and at each midpoint.
 - `swift tests/coretext.swift` checks basic coverage and nonblank rendering on macOS.
 - Run FontBakery Universal separately from the pinned build environment. The CI workflow lists the exact command.
 

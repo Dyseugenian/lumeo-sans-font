@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import STYLES, VARIABLE, VERSION, hint_m
 from masters import WEIGHTS
 from mono_hints import alphabet, program
+from consistency import height_program
 
 desktop = ROOT / "fonts/static"
 web = ROOT / "web/static"
@@ -71,6 +72,8 @@ for style, weight in STYLES.items():
         expected_code = ttf["glyf"][glyph].program.getBytecode()
         if char in profile:
             expected_code += program(profile[char], variable=False)
+        if char.isupper():
+            expected_code += height_program(len(ttf["glyf"][glyph].coordinates))
         assert expected_code == woff["glyf"][glyph].program.getBytecode(), (name, glyph)
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
 
@@ -126,7 +129,7 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
 if sys.platform == "win32":
     import subprocess
     for test in ("grid.py", "instances.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
-                 "monochrome.py", "legibility.py", "scaling.py", "proportions.py"):
+                 "monochrome.py", "legibility.py", "scaling.py", "proportions.py", "stability.py"):
         subprocess.run([sys.executable, str(ROOT / "tests" / test)], check=True)
 else:
     print("SKIP: DirectWrite grid tests require Windows")

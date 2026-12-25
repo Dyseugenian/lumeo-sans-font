@@ -378,8 +378,8 @@ NUMERIC_SYMBOLS += tuple(
 ) + ("endash.case", "emdash.case")
 # Twice the lining figure midpoint in DirectWrite at 9–64 ppem.
 # Average the alternating overshoot rows at 53–56 to keep the axis monotonic.
-DIGIT_HEIGHTS = (6, 8, 8, 9, 9, 10, 10, 11, 11, 13, 13, 14,
-                 14, 15, 15, 16, 18, 18, 19, 19, 20, 20, 21, 21,
+DIGIT_HEIGHTS = (6, 7, 8, 9, 9, 10, 10, 11, 12, 13, 13, 14,
+                 14, 15, 15, 16, 17, 18, 19, 19, 20, 20, 21, 21,
                  23, 23, 24, 24, 25, 27, 27, 28, 28, 29, 29, 30,
                  30, 32, 32, 33, 33, 34, 34, 35, 36.5, 36.5, 37.5, 37.5,
                  39, 39, 40, 40, 42, 42, 43, 43)
