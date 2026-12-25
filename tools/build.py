@@ -9,7 +9,7 @@ from symbols import build_symbols
 from variable import build_variable
 from mono_hints import apply_regular
 from small_sizes import fit_small_sizes
-from tiny_hints import fit_tiny
+from tiny_hints import fit_tiny, fit_transitions
 from rounding import match_static
 from compact import compact
 from consistency import prepare_spacing, fit_consistency
@@ -226,6 +226,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_small_sizes(font, None, base == "Italic")
             fit_consistency(font, base == "Italic")
             fit_tiny(font, None, base == "Italic")
+            fit_transitions(font, base == "Italic")
             save(font, variable, name)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")

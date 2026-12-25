@@ -1,10 +1,14 @@
 """Small-size detail fitting. All shifts are in 1/64 pixel after grid fitting."""
+import json
+
 from consistency import AA
+from masters import SOURCES
 from mono_hints import program
 from nine_operators import operator_programs
-from small_sizes import append, division, separate
-from variable import bytecode, set_bytecode
-from weight_hints import WEIGHT, assemble, fit_bars, normalized
+from small_operators import fit_range
+from small_sizes import append
+from variable import set_bytecode
+from weight_hints import WEIGHT, assemble, normalized, point_transitions
 
 
 def detail(px, weight, full, changes, *, end=None):
@@ -56,44 +60,6 @@ def replace_program(font, glyph, code):
     limits.maxSizeOfInstructions = max(limits.maxSizeOfInstructions, len(code))
 
 
-def fit_operators(font, italic):
-    # The legacy programs switch fitted masters abruptly. At the two revised
-    # digit heights, start from the interpolated outline, keep a visible bar
-    # and reserve clearance around the dots or waves. The existing .case
-    # composites then center the result on the numeric axis.
-    for name in ("divide", "approxequal"):
-        g = font["glyf"][name]
-        if name == "divide":
-            # Match the half-pixel minus in thin text. Apply the stronger
-            # minimum only inside the two numeric composites, where the
-            # bar can otherwise flip between three and four coverage steps.
-            ys = [y for _, y in g.coordinates]
-            formula = (assemble("MPPEM[] PUSH[] 10 EQ[] IF[]")
-                       + fit_bars(name, ys, minimum=32) + assemble("EIF[]"))
-            numeric = (assemble(f"""
-                MPPEM[] PUSH[] 10 EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
-                SVTCA[0] PUSH[] 1 SZPS[]
-            """) + fit_bars(name, ys, minimum=58) + assemble("EIF[]"))
-            for suffix in (".case", ".case.tf"):
-                glyph = font["glyf"][name + suffix]
-                replace_program(font, glyph, numeric + bytecode(glyph))
-            indices = " ".join(map(str, range(len(g.coordinates))))
-            formula += assemble(f"""
-                PUSH[] {indices}
-                MPPEM[] PUSH[] 10 EQ[] IF[] PUSH[] 224 ELSE[] PUSH[] 288 EIF[]
-                PUSH[] 0 GC[0] PUSH[] 1 GC[0] ADD[] PUSH[] 32 MUL[]
-                SUB[] PUSH[] {len(g.coordinates)} SLOOP[] SHPIX[]
-            """) + division(13 if italic else 12)
-        else:
-            formula = separate(range(28), range(28, 56), 18, 32, 86)
-        gate = assemble(f"""
-            MPPEM[] PUSH[] 10 EQ[] MPPEM[] PUSH[] 17 EQ[] OR[]
-            PUSH[] {AA} GETINFO[] AND[] IF[] SVTCA[0] PUSH[] 1 SZPS[]
-        """)
-        code = gate + formula + assemble("ELSE[]") + bytecode(g) + assemble("EIF[]")
-        replace_program(font, g, code)
-
-
 M_VERTEX = (1, (3, 9, 10), -12)
 
 
@@ -129,9 +95,26 @@ def fit_thin_italic(font, weight):
             append(font, cmap[ord(char)], None, code)
 
 
+def fit_transitions(font, italic):
+    """Smooth intermediate weights without changing static or named instances."""
+    profiles = json.loads((SOURCES / "hinting/letter-steps.json").read_text("utf8"))
+    cmap = font.getBestCmap()
+    for char, profile in profiles["Italic" if italic else "Regular"].items():
+        if not set(profile) <= set(map(str, range(9, 33))):
+            raise ValueError(f"Invalid transition size for {char}")
+        name = cmap[ord(char)]
+        glyph = font["glyf"][name]
+        code = point_transitions(len(glyph.coordinates), profile)
+        guarded = assemble(f"PUSH[] {AA} GETINFO[] IF[]") + code + assemble("EIF[]")
+        # Keep tabular digits and their proportional counterparts together.
+        for suffix in ("", ".tf") if char.isdigit() else ("",):
+            append(font, name + suffix, list(glyph.endPtsOfContours), guarded)
+
+
 def fit_tiny(font, weight, italic):
-    fit_operators(font, italic)
     for glyph, code in operator_programs(font, weight, italic):
+        replace_program(font, glyph, code)
+    for glyph, code in fit_range(font, weight, italic):
         replace_program(font, glyph, code)
     cmap = font.getBestCmap()
 

@@ -47,6 +47,13 @@ def run(step):
         if report["review"]:
             print(f"REVIEW {len(report['review'])} items in build/audit.json", flush=True)
             return False
+    if name == "check":
+        report = json.loads((ROOT / "build/legibility.json").read_text("utf8"))
+        data = report["operators"]
+        print(f"DirectWrite: {data['pairs']:,} operator steps, peak {data['peak']:.2%}. "
+              f"Shape flags: {len(report['new_shapes'])} new, "
+              f"{len(report['resolved_shapes'])} resolved, {len(report['review']):,} total. "
+              "See build/legibility.json", flush=True)
     print(f"OK {name} {elapsed}s", flush=True)
     return True
 

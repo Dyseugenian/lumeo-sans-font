@@ -143,3 +143,29 @@ Inter and Roboto use 100–900 upright and italic. Golos Text uses 400–900
 upright. Segoe UI uses the nearest installed Windows face from the standard
 family. The preview labels weight and style substitutions. Reference files
 stay in ignored `build/comparison/` and are excluded from releases.
+
+## Reviewing small-size changes
+
+Use `python tools/dev.py verify` for the whole family. On Windows it runs
+the expanded [legibility checks](../tests/README.md#small-size-legibility-review)
+through `tests/check.py`. Raster suites run to completion so a failure in
+one suite does not hide independent findings from others. Inspect the
+failed test names in `build/dev/check.log`, the individual samples in
+`build/legibility.json` and the measured letter steps in `build/weight-steps.csv`.
+
+Two source files contain reviewed small adjustments in 1/64 pixel units.
+
+- `sources/hinting/small-operators.json` groups changes by slope, glyph
+  and pixel size. Each row starts at the specified integer weight. Its
+  remaining values adjust the contour separation, bar position and edge.
+  The last value controls bar thickness for division or horizontal position
+  of the chevron for the comparison signs. The table is shared by the
+  static and variable builds.
+- `sources/hinting/letter-steps.json` lists intermediate variable weights
+  by slope, character and pixel size. Each adjustment specifies the axis
+  (0 for vertical, 1 for horizontal), distance, then point indices.
+  A row containing only a weight ends the adjustment. Named instances
+  are protected. Review point order after any change in topology.
+
+Inspect text and numeric contexts, including the tabular variants. A stable
+ink sum alone can hide a flat approximation sign or a closed counter.

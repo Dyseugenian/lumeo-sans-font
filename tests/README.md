@@ -23,7 +23,7 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 
 `python tests/thin.py` measures the N diagonal perpendicular to its fitted centre line at 16 through 96 px, in both slopes and all three horizontal phases. Its width must stay within 10% of the outline at weight 100 and change by at most 5% from 149 to 150.
 
-Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. The test fails on blank glyphs and changes exceeding 5% in seven midpoint cases and at every integer step from 400 through 900 for upright ы and ф at 9 px. It reports other large changes for review. Very thin strokes can cross a subpixel boundary even when the outline varies continuously.
+Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. All 172,160 sampled comparisons reject blank glyphs and jumps above 5%. The test also reads the reviewed variable adjustments from [letter-steps.json](../sources/hinting/letter-steps.json) and checks every step into, through and out of each adjusted interval. Those local checks cover three horizontal origins in grayscale and RGB. The main midpoint and master samples use RGB at phase zero.
 
 ## Consistency across sizes and contexts
 
@@ -174,15 +174,23 @@ python tests/contexts.py
 python tests/core_warnings.py
 ```
 
-The full check adds seven intermediate weights per slope and two more
-horizontal phases for each antialiasing mode. The optional comparison
-counts exact mask or origin changes per glyph and mode. It requires the
-same cmap and glyph order. The JSON report in `build/legibility.json`
-separates failed checks from advisory shape samples. The full report also
-records adjacent-weight coverage changes under `steps` for the numeric forms
-of ÷, ≈, ≤ and ≥ at phase zero. See [the measured results and remaining
-tradeoffs](../docs/small-size-review.md). Each review record
-contains the face, pixel size, rendering mode, phase and character.
+The standard Windows check runs the full scan. It adds seven intermediate
+weights per slope and two more horizontal phases for each antialiasing mode.
+The optional comparison counts exact mask or origin changes per glyph and
+mode. It requires the same cmap and glyph order. The report in
+`build/legibility.json` includes `operators` for 1,344,000 adjacent-weight
+comparisons from 9 to 18 px, covering all four forms, both slopes, three
+positions and two smoothing paths. Every step must be within 5% in total
+coverage. The `nine` and `steps` summaries retain the older 9 px and
+phase-zero numeric measurements.
+
+The [shape reference](shape-reference.json) records which individual
+samples triggered the heuristic on the unmodified `230b7596` exports.
+Each face has ten rows for 9 through 18 px. A row lists the characters
+flagged in monochrome followed by grayscale at 0, 1/3 and 2/3 pixel.
+The report separates `new_shapes` and `resolved_shapes`. A new flag fails
+the check even if a different one disappears. Inspect the actual pixels
+before revising any reference. The test never updates it.
 
 The advisory screen tests topology across the whole alphabet, digits and
 symbols. At each grayscale cutoff (64, 96, 128, 160 or 192 relative to a

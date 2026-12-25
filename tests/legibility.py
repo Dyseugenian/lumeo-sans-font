@@ -173,56 +173,68 @@ def check_details(dw, folder, failures):
     return count
 
 
-def measure_steps(dw, face, signs, slope, weight, previous, stats):
-    """Advisory phase-zero numeric forms, distinct from the + and ≠ gate."""
-    for name, gid in signs.items():
-        row = stats.setdefault(name, dict(samples=0, over=0, peak=0))
-        for mode in ("gray", "rgb"):
-            for px in range(9, 19):
-                key = name, mode, px
-                ink = sum(mask(dw, face, gid, px, mode)[3])
-                if not ink:
-                    raise AssertionError(("empty operator", slope, weight, key))
-                if key in previous:
-                    old = previous[key]
-                    delta = abs(ink - old)
-                    row["samples"] += 1
-                    row["over"] += int(20 * delta > old)
-                    if delta / old > row["peak"]:
-                        row.update(peak=delta / old, at=(slope, mode, px, weight))
-                previous[key] = ink
-
-
-def check_nine(dw, face, ids, slope, weight, previous, report, failures):
-    """Measure every text, tabular, lining and lining-tabular operator at 9 px."""
+def check_operators(dw, face, ids, slope, weight, previous, report, failures, full):
+    """Compare the same form, size, smoothing path and origin at adjacent weights."""
     for name, gid in ids.items():
         for mode in ("gray", "rgb"):
             for phase in range(3):
-                key = name, mode, phase
-                bitmap = mask(dw, face, gid, 9, mode, phase)
-                ink = sum(bitmap[3])
-                if not ink or (name in DIVISION and not bands(bitmap, mode)):
-                    failures.append(("operator shape", slope, weight, key))
-                # Two straight lines may pass the ink test yet resemble =.
-                # Each wave needs coverage off its main row at light weights.
-                if mode == "gray" and name.startswith("approxequal") and weight in (200, 300):
-                    _, _, width, data = bitmap
-                    rows = [max(data[i:i+width]) for i in range(0, len(data), width)]
-                    if sum(v >= 32 for v in rows) < 4:
-                        failures.append(("flat waves", slope, weight, key))
-                if key in previous:
-                    old = previous[key]
-                    delta = abs(ink - old)
-                    report["pairs"] += 1
-                    if old and delta > report["peak"] * old:
-                        report.update(peak=delta / old, at=(slope, weight, *key))
-                    if 20 * delta > old:
-                        failures.append(("operator step", slope, weight, key, old, ink))
-                previous[key] = ink
+                for px in range(9, 19 if full else 10):
+                    key = name, mode, phase, px
+                    bitmap = mask(dw, face, gid, px, mode, phase)
+                    ink = sum(bitmap[3])
+                    if not ink or (name in DIVISION and not bands(bitmap, mode)):
+                        failures.append(("operator shape", slope, weight, key))
+                    # Nearly flat waves can have the correct total ink.
+                    if (px == 9 and mode == "gray" and name.startswith("approxequal")
+                            and weight in (200, 300)):
+                        _, _, width, data = bitmap
+                        rows = [max(data[i:i+width]) for i in range(0, len(data), width)]
+                        if sum(v >= 32 for v in rows) < 4:
+                            failures.append(("flat waves", slope, weight, key))
+                    if key in previous:
+                        old = previous[key]
+                        delta = abs(ink - old)
+                        stats = report["operators"]
+                        stats["pairs"] += 1
+                        if old and delta > stats["peak"] * old:
+                            stats.update(peak=delta / old, at=(slope, weight, *key))
+                        if px == 9:
+                            nine = report["nine"]
+                            nine["pairs"] += 1
+                            if old and delta > nine["peak"] * old:
+                                nine.update(peak=delta / old, at=(slope, weight, name, mode, phase))
+                        # Keep the historical numeric diagnostic comparable.
+                        if full and phase == 0 and name.endswith(".case") and old:
+                            base = name.removesuffix(".case")
+                            row = report["steps"].setdefault(base, dict(samples=0, over=0, peak=0))
+                            row["samples"] += 1
+                            row["over"] += int(20 * delta > old)
+                            if delta > row["peak"] * old:
+                                row.update(peak=delta / old, at=(slope, mode, px, weight))
+                        if 20 * delta > old:
+                            failures.append(("operator step", slope, weight, key, old, ink))
+                    previous[key] = ink
+
+
+def shape_changes(current, reference):
+    """Compare identities so a newly closed counter cannot hide behind a fixed one."""
+    known = set()
+    modes = (("mono", 0), ("gray", 0), ("gray", 1), ("gray", 2))
+    if set(reference) != {label for label, _, _ in samples(True)}:
+        raise ValueError("Review the face list for the small-size reference")
+    for label, sizes in reference.items():
+        for px, groups in zip(range(9, 19), sizes, strict=True):
+            for (mode, phase), chars in zip(modes, groups, strict=True):
+                if set(chars) - set(CORE):
+                    raise ValueError(f"Unknown reference characters at {label} {px}")
+                known.update((label, px, mode, phase, char) for char in chars)
+    found = set(map(tuple, current))
+    return sorted(found - known), sorted(known - found)
 
 
 def sweep(dw, folder, report, failures, full):
     report["nine"] = dict(pairs=0, peak=0)
+    report["operators"] = dict(pairs=0, peak=0)
     for slope in ("Regular", "Italic"):
         path = folder / "variable" / f"LumeoSansVariable-{slope}.ttf"
         with TTFont(path) as font:
@@ -231,8 +243,7 @@ def sweep(dw, folder, report, failures, full):
                      for name in ("divide", "approxequal", "lessequal", "greaterequal")}
             previous = {}
             division_before = {}
-            nine_previous = {}
-            nine_ids = {base + suffix: font.getGlyphID(base + suffix)
+            operator_ids = {base + suffix: font.getGlyphID(base + suffix)
                         for base in signs for suffix in ("", ".tf", ".case", ".case.tf")}
             for weight in range(200, 901):
                 face = instance(dw, path, weight)
@@ -243,9 +254,7 @@ def sweep(dw, folder, report, failures, full):
                         report["pairs"] += 1
                         if a == b:
                             failures.append(("identical", slope, weight, px, pair))
-                    check_nine(dw, face, nine_ids, slope, weight, nine_previous, report["nine"], failures)
-                    if full:
-                        measure_steps(dw, face, signs, slope, weight, previous, report["steps"])
+                    check_operators(dw, face, operator_ids, slope, weight, previous, report, failures, full)
                     if weight in (649, 650):
                         # A master switch used to add 48% ink in a single step.
                         for mode in ("gray", "rgb"):
@@ -307,6 +316,11 @@ def main():
                 scan(dw, face, font, label, args.full, report, failures, baseline)
         report["details"] = check_details(dw, args.fonts, failures)
         sweep(dw, args.fonts, report, failures, args.full)
+        if args.full:
+            reference = json.loads((ROOT / "tests/shape-reference.json").read_text("utf8"))
+            added, resolved = shape_changes(report["review"], reference)
+            report.update(new_shapes=added, resolved_shapes=resolved)
+            failures.extend(("new shape", *tag) for tag in added)
     finally:
         release(dw)
     args.report.parent.mkdir(exist_ok=True, parents=True)

@@ -187,3 +187,40 @@ slopes, three horizontal positions, grayscale and RGB. Each comparison
 uses the previous integer weight as its denominator. A change in total
 coverage does not measure how ink moves within a glyph. Inspect paired
 rasters as well. Other sizes and other symbols may still have large steps.
+
+## Combined consistency pass
+
+The comparison below uses the committed `230b7596` files as the baseline.
+The earlier 9 px operator test covered a single size. Tests at other sizes
+checked fewer forms and reported large changes without failing the build.
+The [expanded checks](../tests/README.md#small-size-legibility-review)
+now run in the standard Windows workflow.
+
+| DirectWrite measurement | Comparisons | Before | After |
+| --- | ---: | ---: | ---: |
+| Operator steps over 5% at 9–18 px | 1,344,000 | 13,286 | 0 |
+| Largest operator step at 9–18 px | 1,344,000 | 58.27% | 4.95% |
+| Letter, digit, percent and per mille steps over 5% | 172,160 | 129 | 0 |
+| Steps over 5% around corrected letter and digit weights | 1,920 | 471 | 0 |
+| Individual samples flagged for shape review | 245,760 | 10,220 | 10,219 |
+
+The letter samples overlap. The local check covers entry into a corrected
+range, the interval itself and the return to the original fit. The broader
+letter run samples transitions and selected whole-axis probes at 9–32 px.
+Only the four operators ÷, ≈, ≤ and ≥ get the exhaustive 9–18 px sweep
+across all four forms and three horizontal positions in both smoothing modes.
+
+The new fit keeps the 9 px result and uses interpolated contours at
+10–18 px. The largest old step was italic text ÷ at 14 px, from weight
+232 to 233 in grayscale. The increase fell from 58.27% to 3.01%.
+In an independent comparison, 69,120 operator masks outside the revised
+sizes or in monochrome were identical. All changed antialiased samples
+retained partial coverage. The 20 desktop files retained all 58,460
+glyph coordinate records and all advance widths.
+
+No new shape flags appeared. One earlier flag cleared for upright ы at
+weight 250 and 12 px. The remaining review samples include 5,322 grayscale
+and 4,897 monochrome cases. They measure whether a threshold recovers a
+specific set of openings and connected regions. They need visual review
+before any further contour work. This run measures Windows rendering on
+the review workstation. It cannot establish universal readability.
