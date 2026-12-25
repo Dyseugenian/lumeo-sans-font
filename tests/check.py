@@ -79,7 +79,12 @@ for style, weight in STYLES.items():
                 expected_code += detail(10, weight, 300, [M_VERTEX])
         elif italic:
             expected_code += detail(10, weight, 200, [M_SMALL])
-        assert expected_code == woff["glyf"][glyph].program.getBytecode(), (name, glyph)
+        actual = woff["glyf"][glyph].program.getBytecode()
+        if weight > 700:
+            # The complete original M program is the uncapped branch.
+            assert actual.endswith(b"\x1b" + expected_code + b"\x59"), (name, glyph)
+        else:
+            assert expected_code == actual, (name, glyph)
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")
 
 assert len(expected) == 18
@@ -134,7 +139,7 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
 if sys.platform == "win32":
     import subprocess
     failed = []
-    for test in ("grid.py", "instances.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
+    for test in ("grid.py", "instances.py", "weight_cap.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
                  "monochrome.py", "test_shape_analysis.py", "legibility.py", "scaling.py",
                  "proportions.py", "stability.py"):
         flags = ["--full"] if test == "legibility.py" else []

@@ -190,6 +190,19 @@ def verify(samples):
         elif ch.isupper() or ch.isdigit():
             expected[style, ch] = [(top + caps.get(SIZES[i // 3], 0), depth)
                                    for i, (top, depth) in enumerate(values)]
+    # Reviewed Black changes at the ceiling. The dots at 9 ppem follow
+    # Bold. The bottom of Ф and the italic f ascender follow ExtraBold.
+    for suffix in ("", "Italic"):
+        for px, chars, master in ((9, "ij" + ("ё" if suffix else ""), "Bold"),
+                                  (10, "Ф", "ExtraBold"), (11, "Ф", "ExtraBold"),
+                                  (12, "f" if suffix else "", "ExtraBold")):
+            start = SIZES.index(px) * 3
+            for ch in chars:
+                # Several glyphs share each decoded reference row.
+                key = "Black" + suffix, ch
+                bounds = expected[key].copy()
+                bounds[start:start+3] = expected[master + suffix, ch][start:start+3]
+                expected[key] = bounds
     errors = []
     for style, letters in samples.items():
         for ch, values in letters.items():

@@ -7,6 +7,7 @@ from fontTools.ttLib import TTFont
 from masters import STYLES, load_master
 from symbols import build_symbols
 from variable import build_variable
+from weight_cap import finish as cap_weights
 from mono_hints import apply_regular
 from small_sizes import fit_small_sizes
 from tiny_hints import fit_tiny, fit_transitions
@@ -165,10 +166,12 @@ def face_rule(family, italic, weight, name):
 """
 
 
-def save(font, stage, name):
+def save(font, stage, name, *, defer_web=False):
     prune(font)
     font.save(stage / f"{name}.ttf")
     font.close()
+    if defer_web:
+        return  # The ceiling pass writes WOFF2 after compiling both slopes.
     font = TTFont(stage / f"{name}.ttf", recalcTimestamp=False)
     font.flavor = "woff2"
     font.save(stage / f"{name}.woff2")
@@ -229,7 +232,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_tiny(font, None, base == "Italic")
             fit_transitions(font, base == "Italic")
             fit_details(font, None, base == "Italic")
-            save(font, variable, name)
+            save(font, variable, name, defer_web=True)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         # Keep the monochrome pass out of variable master interpolation.
@@ -244,7 +247,8 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_consistency(font, style.endswith("Italic"))
             fit_tiny(font, STYLES[style], style.endswith("Italic"))
             fit_details(font, STYLES[style], style.endswith("Italic"))
-            save(font, static, name)
+            save(font, static, name, defer_web=STYLES[style] > 700)
+        cap_weights(static, variable)
         install(static, output, "static")
         install(variable, output, "variable")
 

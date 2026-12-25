@@ -62,6 +62,31 @@ The public weight range remains 100–900. Thin retains its own style name and w
 
 The variable build places ExtraLight at the light endpoint and uses the OpenType `avar` table to map every weight from 100 through 200 to that endpoint. Above 200, the design interpolates toward Light. The hint program converts the remapped coordinates back to the scale used by the existing hint rules. Run `tests/thin.py` on Windows to compare the entire interval against static ExtraLight.
 
+## Small-size weight ceiling
+
+The native TrueType instructions use the rasterizer's pixels per em (ppem).
+They cap the visible weight at 700 through 9 ppem, 750 at 10, 800 at 11
+and 850 at 12. At 13 ppem and above the original program runs. The cap
+leaves the requested advances, kerning, outline data and weight metadata
+intact. A capped Black label therefore has more room between letters than
+the corresponding Bold label. Zoom and display scaling affect ppem.
+Unhinted rendering and forced autohinting bypass this feature.
+
+[weight_cap.py](../tools/weight_cap.py) samples the two uncapped variable
+fonts in the temporary build directory after the normal fit and glyph
+pruning. It compiles the fitted positions into ExtraBold, Black and both
+variable fonts, including italics. A shared function reads the coordinates
+in reverse point order. The native interpreter selects the size and weight
+branch in the prep program. The extra coordinates increase file size.
+
+[weight-cap.json](../sources/hinting/weight-cap.json) contains optical
+corrections for the capped branch. Each row gives the first point, exclusive
+end, and signed X and Y shifts in 1/64 px. The gray entries also cover RGB.
+Review these indices after any topology change. Run the Windows check suite
+to compare static and variable rendering, including fractional weights at
+the boundaries. The cap preserves only visible weight, so compare isolated
+glyphs at the same origin when assessing the effect on stroke density.
+
 ## Export
 
 Thin and Thin Italic use their own name and STAT tables. Their visible outlines and hinting still come from ExtraLight. The build retains the complete source glyph order through interpolation. At export, fontTools follows all encoded characters, OpenType layout features and component references, then removes unused glyphs. This changes glyph IDs. Compare the exports by name when checking an older baseline.

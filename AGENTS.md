@@ -12,6 +12,17 @@
 - Record releases with local Git tags such as `v1.014`. Never move an existing tag or keep versioned package directories.
 - Commit related changes together. Push to a remote only when explicitly requested.
 
+## Font quality priorities
+
+Resolve trade-offs in this order, highest priority first.
+
+1. Visual quality and readability.
+2. Rendering consistency across sizes, weights and platforms.
+3. Rendering performance.
+4. File size.
+
+For file-size optimizations, preserve the small-size weight cap and require pixel-identical rendering. Compare the candidate against the current fonts under matching conditions across affected static and variable faces in TTF and WOFF2. Reject the optimization if even one pixel changes. Report what was tested and any gaps in coverage.
+
 ## Efficient local checks
 
 - Use the project virtual environment and patched FreeType as described in docs/build.md. Run `python tools/dev.py` from the root. On this workstation, `./tools/dev.ps1` is the equivalent launcher when present. Prefer one long wait for a running command. Do not poll temporary folders.

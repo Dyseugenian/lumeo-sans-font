@@ -1,0 +1,140 @@
+"""Compile the small-size weight ceiling from the finished, uncapped masters."""
+from io import BytesIO
+import struct
+import json
+
+from consistency import AA
+from masters import SOURCES
+
+import freetype as ft
+from fontTools.ttLib import TTFont
+
+from variable import bytecode, set_bytecode
+from weight_hints import WEIGHT, assemble, normalized, select
+
+# The first row also covers smaller sizes. Keep the requested advance and GPOS.
+CAPS = ((1, 700), (10, 750), (11, 800), (12, 850))
+END = 13
+POINT = 142  # follows the height function in consistency.py
+
+
+def targets(path):
+    """Read all coordinates before installing the ceiling on either output."""
+    # Preserve the source programs' horizontal corrections when sampling.
+    with TTFont(path, recalcTimestamp=False) as original:
+        prep = original["prep"].program
+        prep.fromBytecode(prep.getBytecode() + assemble("PUSH[] 4 3 INSTCTRL[]"))
+        buffer = BytesIO()
+        original.save(buffer)
+    face = ft.Face.from_bytes(buffer.getvalue())
+    result = {}
+    for i, (start, weight) in enumerate(CAPS):
+        stop = CAPS[i+1][0] if i+1 < len(CAPS) else END
+        face.set_var_design_coords([weight])
+        for px in range(start, stop):
+            face.set_pixel_sizes(0, px)
+            row = []
+            for gid in range(face.num_glyphs):
+                face.load_glyph(gid, ft.FT_LOAD_NO_AUTOHINT)
+                points = face.glyph.outline.points
+                row.append(b''.join(struct.pack('>hh', x, y) for x, y in points))
+            result[px] = row
+    slope = path.stem.split("-")[-1]
+    edits = json.loads((SOURCES / "hinting/weight-cap.json").read_text("utf8"))[slope]
+    with TTFont(path) as font:
+        for px, changes in edits.items():
+            for name, modes in changes.items():
+                row = result[int(px)]
+                gid = font.getGlyphID(name)
+                row[gid] = (row[gid], modes)
+    return result
+
+
+def adjusted(data, moves):
+    """Shift selected contour ranges in 26.6 pixels, leaving advances alone."""
+    points = list(struct.iter_unpack(">hh", data))
+    for first, stop, dx, dy in moves:
+        if not 0 <= first < stop <= len(points) or max(abs(dx), abs(dy)) > 40:
+            raise ValueError("Review small-size cap correction")
+        for i in range(first, stop):
+            x, y = points[i]
+            points[i] = x + dx, y + dy
+    return push_points(b"".join(struct.pack(">hh", *pt) for pt in points))
+
+
+def push_points(data):
+    # NPUSHW takes up to 255 words. End each chunk on a point boundary.
+    chunks = (data[i:i+508] for i in range(0, len(data), 508))
+    return b"".join(bytes((0x41, len(part)//2)) + part for part in chunks)
+
+
+def apply_cap(font, weight, rows):
+    limits = font['maxp']
+    if limits.maxFunctionDefs > POINT + 1:
+        raise ValueError('Review cap function index')
+    # Pop (x,y) pairs backwards. With N pairs remaining, point index is N-1.
+    function = assemble(f"""
+        PUSH[] {POINT} FDEF[]
+          DEPTH[] PUSH[] 128 DIV[] PUSH[] 1 SUB[]
+          DUP[] PUSH[] 3 MINDEX[] SVTCA[0] SCFS[]
+          SWAP[] SVTCA[1] SCFS[]
+        ENDF[]
+    """)
+    fpgm = font['fpgm'].program
+    fpgm.fromBytecode(fpgm.getBytecode() + function)
+    limits.maxFunctionDefs = POINT + 2
+    slot = limits.maxStorage
+    limits.maxStorage += 1
+    last = next((size - 1 for size, cap in CAPS if weight is not None and weight <= cap), END - 1)
+    active = assemble(f'MPPEM[] PUSH[] {last} LTEQ[]')
+    if weight is None:
+        # DirectWrite can report 9831 for 700, one tick above nearest.
+        active += assemble(f'PUSH[] {WEIGHT} RS[]') + select(
+            [(s, assemble(f'PUSH[] {normalized(w) + (w == 700)}')) for s, w in CAPS], size=True)
+        active += assemble('GT[] AND[]')
+    prep = font['prep'].program
+    # Enable horizontal moves on interpreters using ClearType compatibility.
+    prep.fromBytecode(prep.getBytecode() + assemble(f'PUSH[] {slot}') + active +
+                      assemble(f'WS[] PUSH[] {slot} RS[] IF[] PUSH[] 4 3 INSTCTRL[] EIF[]'))
+    guard = assemble(f'PUSH[] {slot} RS[] IF[]')
+    glyf = font['glyf']
+    for gid, name in enumerate(font.getGlyphOrder()):
+        g = glyf[name]
+        n = len(g.getCoordinates(glyf)[0])
+        if not n:
+            continue
+        sizes = []
+        for px in range(1, last+1):
+            data = rows[px][gid]
+            data, modes = data if isinstance(data, tuple) else (data, {})
+            if len(data) != n*4:
+                raise ValueError(f'Point count changed for {name}')
+            if modes:
+                code = (assemble(f"PUSH[] {AA} GETINFO[] IF[]")
+                        + adjusted(data, modes.get("gray", [])) + b"\x1b"
+                        + adjusted(data, modes.get("mono", [])) + b"\x59")
+            else:
+                code = push_points(data)
+            sizes.append((px, code))
+        code = (guard + select(sizes, size=True) +
+                assemble(f'PUSH[] {n} {POINT} LOOPCALL[] ELSE[]') + bytecode(g) + b'\x59')
+        if len(code) > 65535:
+            raise ValueError(f'Weight cap exceeds instruction limit for {name}')
+        set_bytecode(g, code)
+        limits.maxSizeOfInstructions = max(limits.maxSizeOfInstructions, len(code))
+        limits.maxStackElements = max(limits.maxStackElements, n*2+4)
+
+
+def finish(static, variable):
+    for base in ('Regular', 'Italic'):
+        source = variable / f'LumeoSansVariable-{base}.ttf'
+        rows = targets(source)
+        suffix = 'Italic' if base == 'Italic' else ''
+        for path, weight in ((source, None), (static / f'LumeoSans-ExtraBold{suffix}.ttf', 800),
+                             (static / f'LumeoSans-Black{suffix}.ttf', 900)):
+            font = TTFont(path, recalcTimestamp=False, lazy=False)
+            apply_cap(font, weight, rows)
+            font.save(path)
+            font.flavor = 'woff2'
+            font.save(path.with_suffix('.woff2'))
+            font.close()

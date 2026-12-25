@@ -16,6 +16,12 @@ Use proportional digits in running text and **tabular figures** for clocks, pric
 
 ## Small text on screen
 
+With native TrueType hinting, heavy text uses a lighter drawing at small
+sizes to leave room between strokes. The maximum is 700 through 9 pixels
+per em, 750 at 10, 800 at 11 and 850 at 12. From 13 onward the full weight
+range is visible. Text advances stay unchanged. Renderers that ignore
+TrueType instructions use the original outlines.
+
 [![Lumeo Sans Regular at 100, 75 and 50 DPI. Gate and Выход appear at 20, 15 and 10 pixels alongside magnified views of 06:45.](docs/density.png)](docs/density.png)
 
 [View the original PNG](docs/density.png) at 100% zoom. Chrome rendered the same 14.4 pt label at 20, 15 and 10 px to simulate three pixel densities. The right column magnifies the original pixels without smoothing them further.

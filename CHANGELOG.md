@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added a size-dependent weight ceiling to the TrueType hints for static
+  and variable fonts. Heavy styles retain their layout widths at 1–12 ppem.
+
 ## 1.020
 
 - Tightened Latin and Cyrillic spacing while keeping word spaces unchanged. Existing layouts may wrap differently.
