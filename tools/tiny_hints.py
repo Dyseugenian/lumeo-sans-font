@@ -1,14 +1,15 @@
 """Small-size detail fitting. All shifts are in 1/64 pixel after grid fitting."""
 from consistency import AA
 from mono_hints import program
+from nine_operators import operator_programs
 from small_sizes import append, division, separate
 from variable import bytecode, set_bytecode
 from weight_hints import WEIGHT, assemble, fit_bars, normalized
 
 
-def detail(px, weight, full, changes):
-    """Taper over one master interval to avoid a sudden variable-weight cutoff."""
-    end = full + 100
+def detail(px, weight, full, changes, *, end=None):
+    """Taper over at most one master interval to avoid a sudden variable-weight cutoff."""
+    end = full + 100 if end is None else end
     if weight is not None and weight >= end:
         return b""
     # Named instances use the same endpoints. The variable prep restores
@@ -96,8 +97,42 @@ def fit_operators(font, italic):
 M_VERTEX = (1, (3, 9, 10), -12)
 
 
+# The lowercase м has its own joint. The design of capital М is different.
+M_SMALL = (1, (8,), 6)
+
+
+def fit_thin_italic(font, weight):
+    """Resolve gray pinholes and separate the stem of ы at 10 ppem."""
+    cmap = font.getBestCmap()
+    bowl = (*range(3, 8), *range(15, 21))
+    # Fade out before the next rounding boundary for each contour.
+    for char, ends, end, moves in (
+        ("Ю", [31, 49], 250, [(0, (14, 15), -10)]),
+        ("и", [11], 300, [(1, (8, 9), 8)]),
+        ("м", [12], 300, [M_SMALL]),
+        ("ф", [17, 35, 39], 250, [(1, (37, 38), 14)]),
+        ("ы", [12, 21, 25], 280, [(1, (22, 23, 24, 25), 6), (1, bowl, -21)]),
+    ):
+        code = detail(10, weight, 200, moves, end=end)
+        if code:
+            append(font, cmap[ord(char)], ends, code)
+
+    # On the binary grid a diagonal can split a counter in ф or fuse
+    # the two strokes of ы. Move entire edges together, up to weight 250.
+    if weight is None or weight <= 200:
+        guard = ("PUSH[] 1" if weight is not None else
+                 f"PUSH[] {WEIGHT} RS[] PUSH[] {normalized(250.5)} LT[]")
+        for char, points, dx in (("ф", (36, 37, 38, 39), -8), ("ы", bowl, -24)):
+            ids = " ".join(map(str, points))
+            shift = f"PUSH[] {ids} {dx} PUSH[] {len(points)} SLOOP[] SHPIX[]"
+            code = program({10: f"{guard} IF[] {shift} EIF[]"}, False)
+            append(font, cmap[ord(char)], None, code)
+
+
 def fit_tiny(font, weight, italic):
     fit_operators(font, italic)
+    for glyph, code in operator_programs(font, weight, italic):
+        replace_program(font, glyph, code)
     cmap = font.getBestCmap()
 
     def fit(chars, ends, full, *changes, px=10):
@@ -133,6 +168,8 @@ def fit_tiny(font, weight, italic):
     fit("Ё", [11, 23, 35], 300, (1, range(12, 24), 4), (1, range(24, 36), -4))
     fit("ы", [12, 21, 25], 500, (1, range(22, 26), 8), px=12)
     fit("¥", [22], 200, (1, (10, 11), 4))
+
+    fit_thin_italic(font, weight)
 
     # Monochrome edge rounding is independent of antialiased fitting.
     for char, ends, sizes, code in (

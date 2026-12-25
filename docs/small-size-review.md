@@ -156,3 +156,34 @@ at phase zero across both slopes and both antialiasing modes. Text ÷ keeps
 a lighter bar than the numeric alternate in thin styles at 10 px. The
 largest remaining step in the wider 9–18 px scan is 40.4% for upright
 numeric ÷ in RGB from weight 590 to 591 at 9 px.
+
+## Follow-up on 10 px Thin Italic and 9 px operators
+
+The baseline for this comparison is `58fa6eff`. In Thin Italic at 10 px,
+the left connection in Ю, diagonal joins in и and м, center stem of ф
+and gap in ы depend on the horizontal origin. The fitted point shifts
+taper off between weights 200 and 300. A separate monochrome correction
+keeps the stem in ф continuous and the two parts of ы apart.
+
+The [9 px fit](../tools/nine_operators.py) positions the division dots,
+waves and comparison signs independently of the nearest master. It
+staggers the upper and lower bar edges to avoid a whole row of pixels
+changing coverage together. Extra clearance in the lighter weights keeps
+the waves of ≈ visible. In thin text the bars of ≤ and ≥ gain coverage,
+bringing them closer to the numeric forms. The numeric composites retain their own
+horizontal offsets. Other sizes use the existing operator programs.
+
+| DirectWrite check | Before | After |
+| --- | ---: | ---: |
+| Shape flags for Ю и м ф ы in Thin Italic at 10 px | 9 | 0 |
+| 9 px ÷ steps above 5% | 528 | 0 |
+| 9 px ≈ steps above 5% | 93 | 0 |
+| 9 px ≤ steps above 5% | 297 | 0 |
+| 9 px ≥ steps above 5% | 300 | 0 |
+| Largest 9 px step across these forms | 40.40% | 4.95% |
+
+The 134,400 operator comparisons include four forms per sign, both
+slopes, three horizontal positions, grayscale and RGB. Each comparison
+uses the previous integer weight as its denominator. A change in total
+coverage does not measure how ink moves within a glyph. Inspect paired
+rasters as well. Other sizes and other symbols may still have large steps.

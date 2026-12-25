@@ -149,6 +149,17 @@ The numeric ÷ at 10 px must stay within 5% in total coverage from weight
 The strongest row of text ÷ must also match that of − within 5% at
 10 px for weights 100, 200, 250 and 300.
 
+Thin and ExtraLight Italic also check Ю, и, м, ф and ы in grayscale
+at three horizontal positions and in monochrome at 10 px. At 9 px the
+short and full runs test every integer weight from 200 through 900 for
+÷, ≈, ≤ and ≥. Each of their text, tabular, numeric and numeric tabular
+forms must stay within 5% of the previous weight's total coverage in
+both slopes, at all three positions, in RGB and grayscale. The `nine`
+entry in the JSON report gives the peak and its location. At weights
+200 and 300, the grayscale ≈ also needs four rows with at least one
+pixel at 32/255 coverage or higher. This catches waves that collapse
+into a pair of flat one-row strokes.
+
 For text, tabular, numeric and numeric tabular ÷, require three distinct
 horizontal bands at one or more coverage levels from 32 to 128 in steps of
 16. This is separate from checking the center against lining numerals.

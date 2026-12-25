@@ -125,6 +125,8 @@ def check_details(dw, folder, failures):
         weight = axis or STYLES[label]
         cases = []
         if "Italic" in label:
+            if weight <= 200:
+                cases.extend(((10, "gray", "Юимфы"), (10, "mono", "Юимфы")))
             if weight <= 300:
                 cases.append((10, "gray", "K4ЙЁ6MМЖ¥"))
             if weight <= 250:
@@ -191,7 +193,36 @@ def measure_steps(dw, face, signs, slope, weight, previous, stats):
                 previous[key] = ink
 
 
+def check_nine(dw, face, ids, slope, weight, previous, report, failures):
+    """Measure every text, tabular, lining and lining-tabular operator at 9 px."""
+    for name, gid in ids.items():
+        for mode in ("gray", "rgb"):
+            for phase in range(3):
+                key = name, mode, phase
+                bitmap = mask(dw, face, gid, 9, mode, phase)
+                ink = sum(bitmap[3])
+                if not ink or (name in DIVISION and not bands(bitmap, mode)):
+                    failures.append(("operator shape", slope, weight, key))
+                # Two straight lines may pass the ink test yet resemble =.
+                # Each wave needs coverage off its main row at light weights.
+                if mode == "gray" and name.startswith("approxequal") and weight in (200, 300):
+                    _, _, width, data = bitmap
+                    rows = [max(data[i:i+width]) for i in range(0, len(data), width)]
+                    if sum(v >= 32 for v in rows) < 4:
+                        failures.append(("flat waves", slope, weight, key))
+                if key in previous:
+                    old = previous[key]
+                    delta = abs(ink - old)
+                    report["pairs"] += 1
+                    if old and delta > report["peak"] * old:
+                        report.update(peak=delta / old, at=(slope, weight, *key))
+                    if 20 * delta > old:
+                        failures.append(("operator step", slope, weight, key, old, ink))
+                previous[key] = ink
+
+
 def sweep(dw, folder, report, failures, full):
+    report["nine"] = dict(pairs=0, peak=0)
     for slope in ("Regular", "Italic"):
         path = folder / "variable" / f"LumeoSansVariable-{slope}.ttf"
         with TTFont(path) as font:
@@ -200,6 +231,9 @@ def sweep(dw, folder, report, failures, full):
                      for name in ("divide", "approxequal", "lessequal", "greaterequal")}
             previous = {}
             division_before = {}
+            nine_previous = {}
+            nine_ids = {base + suffix: font.getGlyphID(base + suffix)
+                        for base in signs for suffix in ("", ".tf", ".case", ".case.tf")}
             for weight in range(200, 901):
                 face = instance(dw, path, weight)
                 try:
@@ -209,6 +243,7 @@ def sweep(dw, folder, report, failures, full):
                         report["pairs"] += 1
                         if a == b:
                             failures.append(("identical", slope, weight, px, pair))
+                    check_nine(dw, face, nine_ids, slope, weight, nine_previous, report["nine"], failures)
                     if full:
                         measure_steps(dw, face, signs, slope, weight, previous, report["steps"])
                     if weight in (649, 650):
