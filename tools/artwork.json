@@ -3,20 +3,24 @@
     "eyebrow": "OPEN SOURCE TYPEFACE",
     "name": "Lumeo Sans",
     "tagline": "Smooth curves. Clear text.",
-    "footer": "Latin    /    Кириллица     •     100–900     •     TTF + WOFF2"
+    "footer": "Latin    /    Кириллица     •     100–900     •     Static + Variable"
   },
-  "display": ["Northern lights", "Северное сияние"],
+  "display": ["Night train", "Ночной поезд"],
   "schedule_and_prices": [
-    ["08:05", "Helsinki", "Ticket", "€24.50"],
-    ["12:40", "Таллин", "Багаж", "€12.00"],
-    ["17:15", "Riga", "Discount", "−€3.65"],
-    ["21:30", "Вильнюс", "Итого", "€32.85"]
+    ["18:05", "Helsinki", "Ticket", "€24.50"],
+    ["19:40", "Таллин", "Багаж", "€12.00"],
+    ["21:15", "Riga", "Discount", "−€3.65"],
+    ["22:30", "Вильнюс", "Итого", "€32.85"]
   ],
   "statistics": [
     ["+12.8%", "Growth   /   Рост"],
-    ["−4.5 °C", "Air   /   Воздух"],
+    ["−4.5 °C", "Temperature   /   Температура"],
     ["±0.03", "Error   /   Погрешность"]
   ],
-  "symbols": "№   #   @   &   ₽   $   £   ‰   ×   ÷   ≈   ≤   ≥   ∑   √   ∞",
-  "density": ["Gate  /  Выход", "08:45"]
+  "symbols": "№   @   ©   ®   §   €   ₽   ¢   ‰   ×   ÷   ≠   ≈   ≤   ≥   ∞",
+  "density": ["Gate  /  Выход", "06:45"],
+  "passages": [
+    ["Boarding starts at 21:45.", "Look for coach 6 near the clock", "at the end of the platform."],
+    ["Посадка начнётся в 21:45.", "Ищите вагон № 6 у часов", "в конце платформы."]
+  ]
 }

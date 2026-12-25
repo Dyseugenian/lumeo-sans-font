@@ -2,25 +2,27 @@
 
 # Lumeo Sans
 
-A free, open-source sans serif font for Latin and Cyrillic interfaces. Lumeo Sans pairs open letterforms with TrueType hinting for small text on low-DPI screens. Both upright and italic fonts support weights from 100 to 900. Weights 100–200 share the ExtraLight design.
+Lumeo Sans is a free, open-source **Latin and Cyrillic UI font** for desktop apps and the web. Compact spacing helps longer labels fit in narrow columns. Open letterforms and TrueType hinting keep fine details visible in small text on low-DPI screens.
+
+Choose from **18 static styles** or **two variable fonts** with upright and italic designs. Both variable fonts cover 100–900. Weights 100–200 share the ExtraLight drawing to keep thin strokes visible.
 
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 
 ## Type in use
 
-![Northern lights and Северное сияние in upright and italic, followed by a bilingual timetable, prices, temperatures, percentages, currencies and mathematical signs.](docs/usage.svg)
+![Night train and Ночной поезд in upright and italic, with matching English and Russian passages, train times, fares, measurements and symbols.](docs/usage.svg)
 
-Use proportional digits in running text and **tabular figures** for clocks, prices and tables. Each tabular digit occupies the same width, so the columns stay aligned as values change. Math symbols include ±, ≈, ≡, ∼, ≪, ≫, ∝ and circled operators.
+Use proportional digits in running text and **tabular figures** for clocks, prices and tables. With tabular figures, `11:11` takes the same space as `08:45`, so a changing value stays aligned.
 
 ## Small text on screen
 
-[![Lumeo Sans Regular at 100, 75 and 50 DPI. Gate and Выход appear at 20, 15 and 10 pixels alongside magnified timestamps.](docs/density.png)](docs/density.png)
+[![Lumeo Sans Regular at 100, 75 and 50 DPI. Gate and Выход appear at 20, 15 and 10 pixels alongside magnified views of 06:45.](docs/density.png)](docs/density.png)
 
-[View at native size](docs/density.png) to inspect the pixels. Chrome rendered the same 14.4 pt label at 20, 15 and 10 px to simulate three screen densities. The enlarged crops show the exact pixels of each timestamp at the same height.
+[View the original PNG](docs/density.png) at 100% zoom. Chrome rendered the same 14.4 pt label at 20, 15 and 10 px to simulate three pixel densities. The right column magnifies the original pixels without smoothing them further.
 
 ## Get started
 
-**Try it offline.** Extract the Complete download and open `examples/index.html`. Type your own text, adjust the weight and size, and switch between light and dark backgrounds.
+**Try it offline.** Extract the Complete download and open `examples/index.html`. Explore the character map, try longer passages or type your own text. Adjust size, weight and theme. [Side-by-side comparisons](docs/build.md#offline-specimen-comparisons) use separate reference fonts.
 
 **Desktop.** Install the styles you need from [fonts/static](fonts/static), or install both [variable fonts](fonts/variable) and select **Lumeo Sans Variable** in your app.
 

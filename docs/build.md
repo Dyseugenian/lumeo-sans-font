@@ -127,7 +127,7 @@ Run `python tools/dev.py artwork` after building the fonts. The local `verify --
 - Edit [artwork.py](../tools/artwork.py) for layout, colors and typography. It shapes the current static TTFs with HarfBuzz and draws the outlines directly into the cover and usage SVGs.
 - Keep the low-DPI panel as a PNG. Chrome renders Regular at 20, 15 and 10 pixels. Each timestamp crop is enlarged to the same scale without interpolation. Separate SVG pixel rectangles lose strokes when GitHub resizes the image.
 
-Review all three images at native size and README width. Commit updated images with the font changes. The release workflow packages the committed fonts and leaves the README artwork outside the ZIPs.
+Review the three README images at native size and README width. The same command also generates [social-preview.png](social-preview.png) at 1280 × 640 without the release number. GitHub stores the social preview separately in repository settings. Commit updated images with the font changes. The release workflow packages the committed fonts and leaves the README artwork outside the ZIPs.
 
 ## Offline specimen comparisons
 

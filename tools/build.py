@@ -21,7 +21,7 @@ from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIABLE = ("Regular", "Italic")
-VERSION = "1.019"
+VERSION = "1.020"
 
 
 def hint_bold_ve(font):

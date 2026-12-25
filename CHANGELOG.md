@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.020
+
+- Tightened Latin and Cyrillic spacing while keeping word spaces unchanged. Existing layouts may wrap differently.
+- Improved small-size rendering of digits, Cyrillic letters, quotation marks, currency signs and math operators. Refined monochrome rendering in Regular.
+- Smoothed transitions between variable weights, including fractional weights. Both variable fonts retain the 100–900 range. Thin and ExtraLight now share the same drawing so fine strokes stay visible.
+- Expanded the offline specimen with longer English and Russian passages, a character map and side-by-side comparisons using separately supplied reference fonts.
+- Added automated checks for shape regressions and abrupt changes in stroke coverage in grayscale and ClearType.
+
 ## 1.019
 
 - Added ≡, ∼, ≪, ≫ and ∝. Resized ⊕, ⊖, ⊗ and ⊘ for inline formulas.

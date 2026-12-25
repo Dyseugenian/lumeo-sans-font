@@ -2,6 +2,7 @@
 *.ttf binary
 *.woff2 binary
 *.png binary
+*.svg text eol=lf
 OFL.txt -text
 *.md text eol=lf
 *.html text eol=lf
