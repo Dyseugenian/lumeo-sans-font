@@ -126,19 +126,23 @@ mode. A move lists an axis (0 for Y, 1 for X), a signed shift in 1/64 px
 and individual point indices. `gray` includes ClearType. Review the
 monochrome and antialiased results separately after point changes.
 
-### Crowded symbols at 9 ppem
+### Crowded symbols at 9–12 ppem
 
 [symbol_fit.py](../tools/symbol_fit.py) applies the reviewed point positions
-in [symbols-9.json](../sources/hinting/symbols-9.json) after selecting the
-weight. Each pair is an absolute X and Y coordinate in 1/64 px, in the
+in [symbols-9.json](../sources/hinting/symbols-9.json) and
+[symbols-10-12.json](../sources/hinting/symbols-10-12.json) after selecting
+the weight. Each pair is an absolute X and Y coordinate in 1/64 px, in the
 original contour order. Check the contour ends and redraw the fits if that
 order changes. No advance or kerning data is stored in these records.
 
 The shared records apply to both slopes. For antialiased text the interpreter
-interpolates from the light fit to Bold in normalized weight coordinates.
+interpolates between the light fit and the size-specific ceiling in
+normalized weight coordinates. The `bold` coordinates are the endpoint
+at 700, 750, 800 or 850 for 9, 10, 11 or 12 ppem respectively. The
+symbol fit and the rest of the family share the limits in `small_sizes.CAPS`.
 The starting weight defaults to 200. Upright ‰ holds its light fit through
-250 to keep all three openings. The 9 ppem ceiling holds the Bold positions
-for heavier weights. The separate monochrome records keep narrow counters
+250 at 9 ppem to keep all three openings. At heavier weights each fit
+holds its endpoint. The separate monochrome records keep narrow counters
 and gaps on whole pixel rows. Run the [reading review](../tests/README.md#viewing-distance)
 before accepting a change that improves only the shape counts.
 

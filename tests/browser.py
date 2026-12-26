@@ -27,8 +27,9 @@ CHECKS += len(STEM_WEIGHTS) * 2
 CHECKS += 2 * 2 * 100  # both slopes and formats, every weight below 200
 # Exercise actual canvas transforms at fractional and high backing-store scales.
 SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+SCALED_SIZES = [9, 10, 11, 12, 12.5, 14]
 SCALED_TEXT = ["Il1 (б) Ыы Ёё", "№ 69÷3 ≈ 23", "@ § … 9% 8‰", "«Ээ» № 3% 8‰ © ® ™ ¢"]
-CHECKS += len(FACES) * len(SCALES) * 4 * len(SCALED_TEXT) * 2 * 3
+CHECKS += len(FACES) * len(SCALES) * len(SCALED_SIZES) * len(SCALED_TEXT) * 2 * 3
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){
   const canvas = document.createElement("canvas");
@@ -81,7 +82,7 @@ async function run(){
     }
     for(let px=9;px<=32;px++)for(const text of strings)for(const dark of [false,true])
       compare(px,text,dark);
-    for(const scale of SCALES)for(const px of [9,11,12.5,14])
+    for(const scale of SCALES)for(const px of SCALED_SIZES)
       for(const text of SCALED_TEXT)for(const dark of [false,true]) compare(px,text,dark,scale);
     if(name === "LumeoSans-Regular"){
       for(const w of STEM_WEIGHTS)for(const dark of [false,true]){
@@ -175,6 +176,7 @@ def main():
                 page = page.replace(b"STEM_WEIGHTS", json.dumps(STEM_WEIGHTS).encode())
                 page = page.replace(b"STEM_TEXT", json.dumps("ы ф").encode())
                 page = page.replace(b"SCALES", json.dumps(SCALES).encode())
+                page = page.replace(b"SCALED_SIZES", json.dumps(SCALED_SIZES).encode())
                 page = page.replace(b"SCALED_TEXT", json.dumps(SCALED_TEXT).encode())
                 content, mime = page.replace(b"SAMPLES", json.dumps(SAMPLES).encode()), "text/html"
             elif self.path in files:

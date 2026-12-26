@@ -1,29 +1,32 @@
-"""Fit crowded symbols to the 9 ppem grid after weight selection."""
+"""Fit crowded symbols to the small pixel grid after weight selection."""
 import json
 from functools import lru_cache
 
 from consistency import AA
 from masters import SOURCES
 from mono_hints import program as monochrome
-from small_sizes import append
+from small_sizes import CAPS, append
 from weight_hints import WEIGHT, assemble, normalized
 
 
 @lru_cache(maxsize=1)
 def profiles():
-    return json.loads((SOURCES / "hinting/symbols-9.json").read_text("utf8"))
+    data = SOURCES / "hinting"
+    rows = json.loads((data / "symbols-10-12.json").read_text("utf8"))
+    return {9: json.loads((data / "symbols-9.json").read_text("utf8")),
+            **{px: rows[str(px)] for px in (10, 11, 12)}}
 
 
-def positions(ends, start, end=None, weight=None, first=200):
+def positions(ends, start, end=None, weight=None, first=200, cap=700):
     """Set contour coordinates only. Keep both phantom advance points intact."""
     if len(start) != ends[-1] + 1:
-        raise ValueError("Review 9 ppem symbol point count")
+        raise ValueError("Review small symbol point count")
     code = ["PUSH[] 1 SZPS[]"]
     if end is not None:
         # Use identical interpreter rounding on both exports. A single
-        # fraction spans the light fit to Bold, then stays at the 9 ppem cap.
+        # fraction spans the light fit to the visible ceiling for this size.
         low = normalized(first)
-        span = normalized(700) - low
+        span = normalized(cap) - low
         # Thin shares ExtraLight's complete glyph program, including constants.
         axis = (f"PUSH[] {WEIGHT} RS[]" if weight is None else
                 f"PUSH[] {normalized(max(weight, 200))}")
@@ -48,18 +51,21 @@ def positions(ends, start, end=None, weight=None, first=200):
 
 def fit_symbols(font, italic, weight):
     cmap = font.getBestCmap()
-    for section in ("Shared", "Italic" if italic else "Regular"):
-        for char, record in profiles()[section].items():
+    for px, rows in profiles().items():
+        cap = max(limit for first, limit in CAPS if first <= px)
+        slope = rows["Italic" if italic else "Regular"]
+        for char, record in (*rows["Shared"].items(), *slope.items()):
             ends = record["ends"]
             code = b""
             if "light" in record:
-                moves = positions(ends, record["light"], record["bold"], weight, record.get("start", 200))
+                moves = positions(ends, record["light"], record["bold"], weight,
+                                  record.get("start", 200), cap)
                 code += assemble(f"""
-                    MPPEM[] PUSH[] 9 EQ[] PUSH[] {AA} GETINFO[] AND[]
+                    MPPEM[] PUSH[] {px} EQ[] PUSH[] {AA} GETINFO[] AND[]
                     IF[] {moves} EIF[]
                 """)
             if "mono" in record:
                 # The same 1-bit fit is used throughout the axis. The flag
                 # disables the Regular-only restriction in mono_hints.
-                code += monochrome({9: positions(ends, record["mono"])}, variable=False)
+                code += monochrome({px: positions(ends, record["mono"])}, variable=False)
             append(font, cmap[ord(char)], ends, code)

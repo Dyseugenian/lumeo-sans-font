@@ -116,7 +116,7 @@ The FreeType matrix combines 8–48 integer sizes with 9–16 px requests at
 100%, 110%, 125%, 150%, 175%, 200%, 250% and 300%. Duplicate requests are
 removed after rounding to 1/64 px. A native hinter may snap several sizes to
 the same ppem. Browser tests separately apply all eight transforms to the
-drawing context at 9, 11, 12.5 and 14 CSS px. They exercise mixed strings,
+drawing context at 9, 10, 11, 12, 12.5 and 14 CSS px. They exercise mixed strings,
 counters, arithmetic, punctuation and numeric contexts.
 These are simulated backing-store scales. The tests do not change monitor
 settings or measure hardware subpixel patterns.
@@ -153,10 +153,10 @@ and the number of connected parts stay unchanged. They cannot judge every
 attached spur or whether a word is easy to read. Inspect the Latin and
 Cyrillic reading samples in the specimen at actual size as well.
 
-At 9 ppem the same test covers each integer weight from 200 through 701
-for the revised antialiased symbols. It checks for isolated ink, limits
+At 9–12 ppem the same test covers each integer weight from 200 through
+one step above each ceiling for selected symbols. It checks for isolated ink, limits
 the change in total coverage to 5% and the sum of pixel changes to 10%,
-and checks the cap at 700→701. At 50-weight intervals it also tests gaps
+and checks the exact step into the capped range. At 50-weight intervals it also tests gaps
 in selected symbols in grayscale and monochrome. Thirteen pairs use
 HarfBuzz advances to check for overlapping ink at half coverage in each
 rendering mode, including Cyrillic text next to quotes and digits next

@@ -9,6 +9,9 @@ from fontTools.ttLib.tables.ttProgram import Program
 from mono_hints import edge, move, program
 from weight_hints import WEIGHT, assemble, normalized
 
+# First ppem of each step and the heaviest visible weight at that size.
+CAPS = ((1, 700), (10, 750), (11, 800), (12, 850))
+
 
 def append(font, name, ends, code):
     glyph = font["glyf"][name]

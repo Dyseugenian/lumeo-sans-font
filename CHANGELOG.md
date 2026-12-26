@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improved the separation of quotation marks, the numero sign, percentages
+  and circled symbols at 10–12 ppem. Refined selected monochrome Latin
+  and Cyrillic letters and expanded browser and weight checks.
 - Opened crowded 9 ppem symbols including « », №, %, ‰ and ©. Adjusted
   monochrome quotes and circled marks and checked adjacent weights.
 - Stabilized small punctuation, currency signs and variable weight

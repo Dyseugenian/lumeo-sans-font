@@ -5,6 +5,7 @@ import json
 
 from consistency import AA
 from masters import SOURCES
+from small_sizes import CAPS
 from small_strokes import fit_strokes
 from optical_steps import blend_steps, finish_details, shifted_points
 
@@ -14,8 +15,6 @@ from fontTools.ttLib import TTFont
 from variable import bytecode, set_bytecode
 from weight_hints import WEIGHT, assemble, normalized, select
 
-# The first row also covers smaller sizes. Keep the requested advance and GPOS.
-CAPS = ((1, 700), (10, 750), (11, 800), (12, 850))
 END = 13
 POINT = 142  # follows the height function in consistency.py
 
