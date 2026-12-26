@@ -1,6 +1,7 @@
 """Shared screen alignment and spacing rules for the Lumeo masters."""
 from copy import deepcopy
 from functools import lru_cache
+from unicodedata import category
 from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphs, buildValue
 
 from small_sizes import aperture, append
@@ -205,8 +206,9 @@ def math_axis(name, count):
 DESIGN_FIT = "BEFGIJPRUZБВЕЁЛПРШЭЯ12"
 
 
-def design_fit(glyph, char):
-    end = glyph.endPtsOfContours[0] + 1 if char == "Ё" else len(glyph.coordinates)
+def design_fit(glyph, char, end=None):
+    if end is None:
+        end = glyph.endPtsOfContours[0] + 1 if char == "Ё" else len(glyph.coordinates)
     ys = [y for x, y in glyph.coordinates[:end]]
     lo, hi = ys.index(min(ys)), ys.index(max(ys))
     commands = " ".join(f"""
@@ -217,6 +219,68 @@ def design_fit(glyph, char):
         MPPEM[] PUSH[] 10 EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
         SVTCA[0] PUSH[] 1 SZPS[] {commands} EIF[]
     """)
+
+
+def shared_body(font, name):
+    """Find the longest reviewed capital that begins this glyph's outline."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    glyph = glyf[name]
+    best = None, 0
+    for ch in CAPS:
+        body = glyf[cmap[ord(ch)]].coordinates
+        count = len(body)
+        if ch.isdigit() or count <= best[1] or count - 1 not in glyph.endPtsOfContours:
+            continue
+        # Horizontal placement can differ, by a rounded unit in light italics.
+        pairs = list(zip(glyph.coordinates, body))
+        shifts = [a[0] - b[0] for a, b in pairs]
+        if all(a[1] == b[1] for a, b in pairs) and max(shifts) - min(shifts) <= 2:
+            best = ch, count
+    return best
+
+
+def other_capitals(font):
+    """Encoded capitals outside CAPS and their alternates."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    reviewed = {cmap[ord(ch)] for ch in CAPS}
+    capitals = {name for code, name in cmap.items() if category(chr(code)) in ("Lu", "Lt")}
+    for name in font.getGlyphOrder():
+        base, _, suffix = name.partition(".")
+        if name in reviewed or not (name in capitals or base in capitals and
+                                    suffix in ("1", "ss03", "ss07", "1.ss03", "1.ss07")):
+            continue
+        # Composites inherit the adjustment from their component letters.
+        if glyf[name].numberOfContours > 0:
+            yield name
+
+
+# These capitals have no source hints or have hints that miss the shared
+# level at several sizes.
+LEVEL_CAPITALS = """
+    degreekelvin uni212B uni0222 uni01C4 uniA78D uniA7AA uniA7AE uniA7AD uniA7B2 uni052E Fturn
+    uni0401.ss07 uni0226.ss07 uni022A.ss07 uni022E.ss07 uni03D4.ss07
+    uni04DA.ss07 uni04DC.ss07 uni04DE.ss07 uni04E4.ss07 uni04EA.ss07
+    uni04EC.ss07 uni04F0.ss07 uni04F4.ss07 uni04F8.ss07
+""".split()
+CAP_ROWS = (6, 7, 8, 9, 9, 10, 10, 11, 12, 13, 13, 14,
+            14, 15, 15, 16, 17, 18, 19, 19, 20, 20, 21, 21)
+
+
+def level_capital(glyph):
+    """Scale the fitted body to the cap height and carry its accents along."""
+    ys = [y for _, y in glyph.coordinates]
+    # Flat tops reach 1386 units and round ones about 1404. Accents start higher.
+    top = ys.index(max(y for y in ys if y <= 1410))
+    target = select([(px, assemble(f"PUSH[] {rows*64}")) for px, rows in enumerate(CAP_ROWS, 9)], size=True)
+    # Keep (difference, old height) below each point's clipped contribution.
+    steps = " ".join(f"""
+        PUSH[] {i} {i} GC[0] DUP[] PUSH[] 0 MAX[] PUSH[] 4 CINDEX[] MIN[]
+        PUSH[] 5 CINDEX[] MUL[] PUSH[] 4 CINDEX[] DIV[] ADD[] SCFS[]
+    """ for i in range(len(ys)))
+    return (assemble(f"""
+        MPPEM[] PUSH[] 9 GTEQ[] MPPEM[] PUSH[] 32 LTEQ[] AND[]
+        PUSH[] {AA} GETINFO[] AND[] IF[] SVTCA[0] PUSH[] 1 SZPS[]
+    """) + target + assemble(f"PUSH[] {top} GC[0] DUP[] ROLL[] SWAP[] SUB[] SWAP[] {steps} POP[] POP[] EIF[]"))
 
 
 def fit_consistency(font, italic):
@@ -230,6 +294,14 @@ def fit_consistency(font, italic):
                 append(font, n, None, height_program(len(glyf[n].coordinates)))
                 if ch in DESIGN_FIT and suffix in ("", ".tf"):
                     append(font, n, None, design_fit(glyf[n], ch))
+    for name in other_capitals(font):
+        append(font, name, None, height_program(len(glyf[name].coordinates)))
+        # Match the inside of accented letters to their base at 10 ppem too.
+        ch, count = shared_body(font, name)
+        if ch and ch in DESIGN_FIT:
+            append(font, name, None, design_fit(glyf[name], ch, count))
+    for name in LEVEL_CAPITALS:
+        append(font, name, None, level_capital(glyf[name]))
     for ch in "bdhkl":
         name = cmap[ord(ch)]
         points = [i for i, (_, y) in enumerate(glyf[name].coordinates) if y == 1445]

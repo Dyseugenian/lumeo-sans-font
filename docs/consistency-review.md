@@ -34,7 +34,8 @@ followed by j. The Black w advance also increases by 8 units on the
 gap from 600 to 700 contracts by about 29 units, previously 63. The
 change is shared by its two parts and the related accented forms.
 
-The cap and digit grid moves one row at 10, 17 and 25 px. At 16, 17 and
+The cap and digit grid moves one row at 10, 17 and 25 px. Accented and
+other encoded capitals follow the same change. At 16, 17 and
 18 px the fitted height of Regular О now progresses through 11, 12 and
 13 rows. The old sequence was 11, 11 and 13. At 10 px a direct fit of
 selected crossbars and curves to the design reduces weight instability.

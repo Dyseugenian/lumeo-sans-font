@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Aligned accented and other capitals with A–Z and А–Я at 10, 17 and
+  25 ppem in all styles, including É, Ü, Ł, Ї, Ґ, Greek and Vietnamese.
+  Aligned 25 rare letters and dotted alternates at 9–32 ppem. Added a
+  height check for all of these capitals.
+
 - Separated the bowl and stem of light ы at 13 and 14 ppem. Opened the
   upper curve of heavy monochrome € and aligned its bar ends. Refined
   small italic symbols, counters and diagonal joins at 13–15 ppem.

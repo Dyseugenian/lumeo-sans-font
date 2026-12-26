@@ -72,6 +72,16 @@ The flat ascender schedule is specified independently in the test.
 Baseline and descender expectations remain unchanged. The adjustments
 to these grid heights are limited to antialiased rendering.
 
+## Height of all capitals
+
+Run `python tests/capitals.py` to compare every encoded capital outside
+A–Z and А–Я, and its alternates, with H for flat tops or O for round tops.
+It samples all static faces and both variable slopes at every 50 units of
+weight, at integer sizes from 9 through 32 px, in FreeType. A top may miss
+by at most half a pixel. Use `--fonts` to measure an earlier font directory.
+The results go to `build/capitals.json`. Letters with no top near either
+level, such as Φ, are counted as `no shared top` and are not compared.
+
 ## Internal shape across sizes
 
 Run `python tests/proportions.py` to compare the 192 core characters and
