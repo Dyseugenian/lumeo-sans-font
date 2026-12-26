@@ -90,7 +90,7 @@ for style, weight in STYLES.items():
             expected_code = b"\x1b" + expected_code + b"\x59"
         if char in clearances()[slope]:
             ttf["glyf"][glyph].program.fromBytecode(expected_code)
-            open_details(ttf, slope, {slope: {char: clearances()[slope][char]}})
+            open_details(ttf, slope, {slope: {char: clearances()[slope][char]}}, weight)
             expected_code = ttf["glyf"][glyph].program.getBytecode()
         actual = woff["glyf"][glyph].program.getBytecode()
         if weight > 700:

@@ -8,6 +8,7 @@ import freetype as ft
 from consistency import AA
 from detail_fit import interpolate, move_groups, static_moves
 from masters import SOURCES
+from mono_hints import MONO
 from small_sizes import append
 from symbol_fit import fit_symbols
 from weight_hints import WEIGHT, assemble, normalized
@@ -28,6 +29,8 @@ WINDOWS = {
         (800, 900): {15: "↕"},
     },
     "Italic": {
+        (228, 245): {14: "Й"},
+        (550, 600): {14: "4"},
         (300, 350): {13: "б", 15: "б"},
         (400, 450): {13: "б", 15: "б"},
         (600, 650): {9: "ij", 12: "~[]", 13: "[]"},
@@ -119,6 +122,13 @@ def blend_steps(font, face, slope, targets):
                     code.append(f"SVTCA[{1-axis}]")
                     for i, (u, v) in enumerate(zip(rows[0][c], rows[1][c], strict=True)):
                         a, b = u[axis], v[axis]
+                        if c == "Й":
+                            # Only the breve jumps. Support the middle of its
+                            # arc while it crosses the row between 236 and 237.
+                            if i < 28:
+                                continue
+                            lift = -8 if i in (28, 29, 44) else 8 if i in (35, 36, 37) else 0
+                            a, b = a + lift, b + lift
                         code.append(f"PUSH[] {i} {a} {b-a} PUSH[] 4 CINDEX[] MUL[]")
                         if px == 15 and c in ROUNDING_15:
                             stride, phase = ROUNDING_15[c]
@@ -126,7 +136,13 @@ def blend_steps(font, face, slope, targets):
                             code.append(f"PUSH[] {bias} ADD[]")
                         code.append("PUSH[] 1 MUL[] ADD[] SCFS[]")
                 code.append("POP[] EIF[]")
-                append(font, cmap[ord(c)], None, assemble(" ".join(code)))
+                name = cmap[ord(c)]
+                program = assemble(" ".join(code))
+                ends = {"Й": [27, 44], "4": [9, 15]}.get(c)
+                append(font, name, ends, program)
+                if c == "4":
+                    # The tabular form shares the same vertical coordinates.
+                    append(font, name + ".tf", ends, program)
 
 
 def membership_shift(i):
@@ -231,37 +247,80 @@ def anchor_quotes(font, italic, weight):
 
 @lru_cache(maxsize=1)
 def clearances():
-    return json.loads((SOURCES / "hinting/clearances.json").read_text("utf8"))
+    def unique(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError(f"Duplicate clearance key {key!r}")
+            result[key] = value
+        return result
+
+    source = SOURCES / "hinting/clearances.json"
+    return json.loads(source.read_text("utf8"), object_pairs_hook=unique)
 
 
-def open_details(font, slope, profiles):
+def clearance_moves(char, size, ends, moves):
+    for axis, shift, *points in moves:
+        if axis not in (0, 1) or abs(shift) > 64 or min(points) < 0 or max(points) > ends[-1]:
+            raise ValueError(f"Review {char} clearance at {size}")
+    return static_moves([[a, *ids] for a, v, *ids in moves], [v for a, v, *ids in moves])
+
+
+def mono_joins(char, profile, weight):
+    """Keep one-bit joins intact only where an edge crosses a pixel center.
+
+    Rows contain the first weight, exclusive upper bound and point shifts
+    in 1/64 px. Thin uses the same small drawing as ExtraLight.
+    """
+    body = []
+    for size, rows in profile.get("mono_ranges", {}).items():
+        if not 13 <= int(size) <= 15:
+            raise ValueError(f"Review {char} monochrome size {size}")
+        end = 200
+        for lo, hi, *moves in rows:
+            if not (end <= lo < hi <= 901 and moves):
+                raise ValueError(f"Review {char} weight range at {size}")
+            end = hi
+            if weight is not None and not lo <= max(200, weight) < hi:
+                continue
+            guard = f"MPPEM[] PUSH[] {int(size)} EQ[]"
+            if weight is None:
+                guard += (f" PUSH[] {WEIGHT} RS[] PUSH[] {normalized(lo - .5)} GTEQ[] AND[]"
+                          f" PUSH[] {WEIGHT} RS[] PUSH[] {normalized(hi - .5)} LT[] AND[]")
+            body.append(assemble(f"{guard} IF[]"))
+            body.append(clearance_moves(char, size, profile["ends"], moves))
+            body.append(assemble("EIF[]"))
+    if not body:
+        return b""
+    return assemble(f"{MONO} IF[] PUSH[] 1 SZPS[]") + b"".join(body) + assemble("EIF[]")
+
+
+def open_details(font, slope, profiles, weight):
     """Apply the same small optical shifts after size and weight dispatch."""
     cmap = font.getBestCmap()
     for char, profile in profiles[slope].items():
         ends = profile["ends"]
         body = []
-        for size, modes in profile["sizes"].items():
+        for size, modes in profile.get("sizes", {}).items():
             body.append(assemble(f"MPPEM[] PUSH[] {int(size)} EQ[] IF[]"))
             for mode, moves in modes.items():
                 if mode == "gray":
                     condition = f"PUSH[] {AA} GETINFO[]"
                 elif mode == "mono":
                     # Match the monochrome-only guard in mono_hints.
-                    condition = "PUSH[] 1 GETINFO[] PUSH[] 40 GTEQ[] PUSH[] 7398 GETINFO[] NOT[] AND[]"
+                    condition = MONO
                 else:
                     raise ValueError(mode)
-                for axis, shift, *points in moves:
-                    if axis not in (0, 1) or abs(shift) > 64 or min(points) < 0 or max(points) > ends[-1]:
-                        raise ValueError(f"Review {char} clearance at {size}")
                 body.append(assemble(condition + " IF[] PUSH[] 1 SZPS[]"))
-                body.append(static_moves([[a, *ids] for a, v, *ids in moves],
-                                         [v for a, v, *ids in moves]))
+                body.append(clearance_moves(char, size, ends, moves))
                 body.append(assemble("EIF[]"))
             body.append(assemble("EIF[]"))
-        append(font, cmap[ord(char)], ends, b"".join(body))
+        code = b"".join(body) + mono_joins(char, profile, weight)
+        if code:
+            append(font, cmap[ord(char)], ends, code)
 
 
 def finish_details(font, italic, weight):
     anchor_quotes(font, italic, weight)
-    open_details(font, "Italic" if italic else "Regular", clearances())
+    open_details(font, "Italic" if italic else "Regular", clearances(), weight)
     fit_symbols(font, italic, weight)

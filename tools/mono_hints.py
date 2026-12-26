@@ -105,11 +105,13 @@ def alphabet(font):
     return rules
 
 
+# Exclude rotated, stretched, grayscale and subpixel rendering, and
+# older rasterizers that may not report all these GETINFO flags.
+MONO = f"PUSH[] 1 GETINFO[] PUSH[] 40 GTEQ[] PUSH[] {0x1CE6} GETINFO[] NOT[] AND[]"
+
+
 def program(sizes, variable):
-    # Reject rotated, stretched, grayscale and subpixel rendering. Older
-    # rasterizers may not report the extra GETINFO flags.
-    flags = 0x1CE6  # rotation, stretch, gray and subpixel rendering flags
-    guard = f"PUSH[] 1 GETINFO[] PUSH[] 40 GTEQ[] PUSH[] {flags} GETINFO[] NOT[] AND[]"
+    guard = MONO
     if variable:
         guard += f" PUSH[] {WEIGHT} RS[] PUSH[] 0 EQ[] AND[]"
     body = " ".join(f"MPPEM[] PUSH[] {size} EQ[] IF[] {code} EIF[]"

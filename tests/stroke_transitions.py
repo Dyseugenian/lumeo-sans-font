@@ -51,6 +51,37 @@ def compare(dw, faces, gid, px, limit, tag, check_ink=False):
                 *tag, mode, phase, delta / sum(a.values()))
 
 
+# Check both sides of the local fits, including the original sub-integer
+# crossings. A scan of total ink alone misses a moving bar or accent.
+LOCAL_SWEEPS = {
+    "Regular": [
+        (13, "Ы", 200, 212), (13, "Ы", 252, 264), (13, "Ы", 286, 298),
+        (13, "Ы", 343, 353), (14, "Ы", 200, 216), (14, "ы", 200, 250),
+        (14, "$", 225, 236),
+    ],
+    "Italic": [(14, "Й", 225, 250), (14, "4", 548, 602), (14, "4.tf", 548, 602)],
+}
+
+
+def check_local(dw, path, slope, ids):
+    count = 0
+    for px, char, lo, hi in LOCAL_SWEEPS[slope]:
+        left = instance(dw, path, lo)
+        try:
+            for tick in range(lo * 4 + 1, hi * 4 + 1):
+                right = instance(dw, path, tick / 4)
+                try:
+                    compare(dw, (left, right), ids[char], px, 10,
+                            (slope, char, px, tick / 4), check_ink=slope == "Italic")
+                    count += 6
+                finally:
+                    release(left)
+                    left = right
+        finally:
+            release(left)
+    return count
+
+
 def check(folder):
     count = 0
     with ExitStack() as stack:
@@ -60,6 +91,8 @@ def check(folder):
             path = folder / f"LumeoSansVariable-{slope}.ttf"
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
+                ids["4.tf"] = font.getGlyphID(font.getBestCmap()[ord("4")] + ".tf")
+            count += check_local(dw, path, slope, ids)
             for mid, sweep in (LIGHT_BE[slope] | SWEEPS).items():
                 left = instance(dw, path, mid - 50)
                 try:

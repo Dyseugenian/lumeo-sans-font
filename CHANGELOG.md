@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Smoothed light variable Ы, ы and $ at 13–14 ppem, the italic Й accent
+  and both widths of italic 4 at 14 ppem. Repaired monochrome joins and
+  openings in small letters, figures and punctuation at 13–15 ppem.
+
 - Opened small Cyrillic joins and dollar-sign counters at 13–15 ppem.
   Smoothed light variable weights of б and improved the separation of
   dots, terminals and small rings in monochrome text.

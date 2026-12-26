@@ -196,8 +196,27 @@ def check_details(dw, folder, failures):
             cases.extend(((9, "mono", "¥₽"), (10, "mono", "¥"), (13, "mono", "ы")))
             if weight >= 500:
                 cases.append((12, "mono", "₽"))
-        elif weight <= 350:
-            cases.append((10, "gray", "GЫ"))
+            if 400 <= weight <= 700:
+                cases.append((14, "mono", "MМ"))
+            if 250 <= weight <= 350:
+                cases.append((15, "mono", "ИЙ1"))
+            if weight >= 700:
+                cases.append((13, "mono", "4"))
+            if weight <= 250:
+                cases.append((14, "mono", "g"))
+        else:
+            if weight <= 350:
+                cases.append((10, "gray", "GЫ"))
+            if 450 <= weight <= 550:
+                cases.append((13, "mono", '"'))
+            if weight in (450, 500):
+                cases.append((14, "mono", "9"))
+            if weight >= 750:
+                cases.append((14, "mono", "aа"))
+            if weight == 750:
+                cases.append((15, "mono", "aа"))
+            if weight >= 800:
+                cases.append((15, "mono", "s"))
         if not cases:
             continue
         path = folder / relative
