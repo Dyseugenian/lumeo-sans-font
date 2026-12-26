@@ -9,6 +9,7 @@ from symbols import build_symbols
 from variable import build_variable
 from weight_cap import finish as cap_weights
 from small_strokes import fit_strokes
+from optical_steps import finish_details, stable_marks
 from mono_hints import apply_regular
 from small_sizes import fit_small_sizes
 from tiny_hints import fit_tiny, fit_transitions
@@ -233,6 +234,7 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_tiny(font, None, base == "Italic")
             fit_transitions(font, base == "Italic")
             fit_details(font, None, base == "Italic")
+            stable_marks(font)
             save(font, variable, name, defer_web=True)
             rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
         (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
@@ -248,8 +250,11 @@ def build(output=ROOT, weight_hints="reviewed"):
             fit_consistency(font, style.endswith("Italic"))
             fit_tiny(font, STYLES[style], style.endswith("Italic"))
             fit_details(font, STYLES[style], style.endswith("Italic"))
+            stable_marks(font)
             if STYLES[style] in (600, 700):
                 fit_strokes(font, STYLES[style], style.endswith("Italic"))
+            if STYLES[style] <= 700:
+                finish_details(font, style.endswith("Italic"), STYLES[style])
             save(font, static, name, defer_web=STYLES[style] > 700)
         cap_weights(static, variable)
         install(static, output, "static")

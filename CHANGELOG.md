@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Stabilized small punctuation, currency signs and variable weight
+  transitions. Separated crowded strokes in selected Cyrillic letters,
+  quotes and symbols in grayscale, ClearType and monochrome rendering.
 - Adjusted small upright s, S, Э, э and З and the bowls of 3. Refined
   selected currency and math symbols at 9 px and added checks for
   misplaced strokes and stray pixels.

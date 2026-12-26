@@ -6,6 +6,7 @@ import json
 from consistency import AA
 from masters import SOURCES
 from small_strokes import fit_strokes
+from optical_steps import blend_steps, finish_details, shifted_points
 
 import freetype as ft
 from fontTools.ttLib import TTFont
@@ -48,18 +49,12 @@ def targets(path):
                 row = result[int(px)]
                 gid = font.getGlyphID(name)
                 row[gid] = (row[gid], modes)
-    return result
+    return result, face
 
 
 def adjusted(data, moves):
     """Shift selected contour ranges in 26.6 pixels, leaving advances alone."""
-    points = list(struct.iter_unpack(">hh", data))
-    for first, stop, dx, dy in moves:
-        if not 0 <= first < stop <= len(points) or max(abs(dx), abs(dy)) > 40:
-            raise ValueError("Review small-size cap correction")
-        for i in range(first, stop):
-            x, y = points[i]
-            points[i] = x + dx, y + dy
+    points = shifted_points(data, moves)
     return push_points(b"".join(struct.pack(">hh", *pt) for pt in points))
 
 
@@ -117,7 +112,18 @@ def apply_cap(font, weight, rows):
             else:
                 code = push_points(data)
             sizes.append((px, code))
-        code = (guard + select(sizes, size=True) +
+        # At an exact half-weight DirectWrite can select a different
+        # master for a single axis value. Reuse the plateau at that value.
+        test = guard
+        if weight is None and name in ("question", "registered", "uni0414", "uni0432",
+                                       "threequarters", "arrowupdn"):
+            px, cap = (12, 850) if name in ("threequarters", "arrowupdn") else (10, 750)
+            test = assemble(f"""
+                PUSH[] {slot} RS[] MPPEM[] PUSH[] {px} EQ[]
+                PUSH[] {WEIGHT} RS[] PUSH[] {normalized(cap)-1} GTEQ[] AND[]
+                PUSH[] {AA} GETINFO[] AND[] OR[] IF[]
+            """)
+        code = (test + select(sizes, size=True) +
                 assemble(f'PUSH[] {n} {POINT} LOOPCALL[] ELSE[]') + bytecode(g) + b'\x59')
         if len(code) > 65535:
             raise ValueError(f'Weight cap exceeds instruction limit for {name}')
@@ -129,13 +135,16 @@ def apply_cap(font, weight, rows):
 def finish(static, variable):
     for base in ('Regular', 'Italic'):
         source = variable / f'LumeoSansVariable-{base}.ttf'
-        rows = targets(source)
+        rows, face = targets(source)
         suffix = 'Italic' if base == 'Italic' else ''
         for path, weight in ((source, None), (static / f'LumeoSans-ExtraBold{suffix}.ttf', 800),
                              (static / f'LumeoSans-Black{suffix}.ttf', 900)):
             font = TTFont(path, recalcTimestamp=False, lazy=False)
             apply_cap(font, weight, rows)
             fit_strokes(font, weight, base == "Italic")
+            if weight is None:
+                blend_steps(font, face, base, rows)
+            finish_details(font, base == "Italic", weight)
             font.save(path)
             font.flavor = 'woff2'
             font.save(path.with_suffix('.woff2'))

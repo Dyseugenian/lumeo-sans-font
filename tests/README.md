@@ -153,6 +153,16 @@ and the number of connected parts stay unchanged. They cannot judge every
 attached spur or whether a word is easy to read. Inspect the Latin and
 Cyrillic reading samples in the specimen at actual size as well.
 
+Run `python tests/stroke_transitions.py` to check all 278 characters in
+both variable fonts at 9–14 px across 549→550, 649→650, 749→750 and
+849→850. The test also steps through nearby integer weights for selected
+glyphs. It compares grayscale and averaged RGB at three horizontal origins.
+Absolute pixel differences may total at most 10% of the preceding mask's
+ink. Four upright grayscale cases have separate limits of 11–15% because
+a straight stem edge changes coverage along its full height at once.
+At 10 px for ? ® в Д and 12 px for ¾ ↕, the ceiling and the next integer
+weight must give identical masks, including individual RGB channels.
+
 Run `python tests/legibility.py` on Windows. The short check renders the same
 192 characters as the core FontBakery audit, plus three division alternates,
 in all 18 static faces at 9–18 px. It checks for blank glyphs in DirectWrite

@@ -66,7 +66,7 @@ The variable build places ExtraLight at the light endpoint and uses the OpenType
 
 The native TrueType instructions use the rasterizer's pixels per em (ppem).
 They cap the visible weight at 700 through 9 ppem, 750 at 10, 800 at 11
-and 850 at 12. At 13 ppem and above the original program runs. The cap
+and 850 at 12. At 13 ppem and above the ceiling is inactive. The cap
 leaves the requested advances, kerning, outline data and weight metadata
 intact. A capped Black label therefore has more room between letters than
 the corresponding Bold label. Zoom and display scaling affect ppem.
@@ -92,7 +92,7 @@ glyphs at the same origin when assessing the effect on stroke density.
 [small_strokes.py](../tools/small_strokes.py) adjusts selected antialiased
 strokes at 9–11 ppem. It runs after the weight ceiling on heavy faces so
 the same correction reaches Bold, capped instances and the web exports.
-Monochrome rendering retains the original instructions.
+This pass leaves monochrome rendering unchanged.
 
 In [small-strokes.json](../sources/hinting/small-strokes.json) the outer key
 is ppem. Each glyph records its contour ends and a starting weight. Each
@@ -103,6 +103,28 @@ Only the listed points change. The italic uses the shared vertical fits
 for 3, its tabular form, ₴ and ₸ at 9 ppem. The original advance and the
 size-dependent weight ceiling still apply. Review the point ranges after
 topology edits.
+
+## Small marks and variable transitions
+
+[optical_steps.py](../tools/optical_steps.py) aligns selected marks before
+sampling the weight ceiling. This keeps the rupee and tenge bars distinct
+on both sides of the ceiling. At the ceiling itself, a few variable glyphs
+use the same fitted coordinates as the next weight to prevent a one-step
+flicker.
+
+The variable build samples the uncapped font made in the current build.
+Each `WINDOWS` entry gives the weight interval and glyphs by ppem. Most
+intervals run from a named style to the next midpoint. Italic ¾ at 14 ppem
+uses the full 600–700 interval because its numerator jumps on both sides
+of 650. The instructions interpolate vertical coordinates, and horizontal
+coordinates for ® at 10 ppem. These adjustments affect antialiased text.
+
+After weight selection, both static and variable builds align the quotes
+and apply [clearances.json](../sources/hinting/clearances.json). Each
+entry records contour ends for validation, then moves by ppem and render
+mode. A move lists an axis (0 for Y, 1 for X), a signed shift in 1/64 px
+and individual point indices. `gray` includes ClearType. Review the
+monochrome and antialiased results separately after point changes.
 
 ## Export
 

@@ -7,11 +7,34 @@ from fontTools.ttLib import TTFont
 
 from grid import ROOT, release
 from instances import factory, instance
-from legibility import CORE, rgb_average
+from legibility import CORE, TARGETS, rgb_average, shape
 from monochrome import SYMBOLS, components, mask
 
 CHARS = "".join(dict.fromkeys(CORE + SYMBOLS))
 NEIGHBORS = [(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]
+DETAILS = {
+    ("Regular", 400): [(9, "gray", '"Ы”'), (12, "gray", "«»")],
+    ("Regular", 500): [(11, "gray", "ы"), (9, "mono", "ы")],
+    ("Regular", 700): [(12, "gray", "№"), (9, "mono", "Ы9g"), (12, "mono", "б№ы")],
+    ("Regular", 900): [(14, "mono", "69б")],
+    ("Italic", 400): [(11, "gray", "Ы"), (9, "mono", "9")],
+    ("Italic", 900): [(9, "mono", "Ыы"), (12, "mono", "№ы"), (14, "mono", "69")],
+}
+
+
+def check_clearances(dw, path, ids, slope):
+    for (style, weight), cases in DETAILS.items():
+        if style != slope:
+            continue
+        face = instance(dw, path, weight)
+        try:
+            for px, mode, chars in cases:
+                for c in chars:
+                    for phase in range(1 if mode == "mono" else 3):
+                        b = mask(dw, face, ids[c], px, mode, phase)
+                        assert shape(b, TARGETS[c], mode == "mono"), (style, weight, px, mode, c, phase)
+        finally:
+            release(face)
 
 
 def check_strokes(char, bitmap, px, weight, mode, phase):
@@ -93,6 +116,7 @@ def check(folder):
             path = folder / "variable" / f"LumeoSansVariable-{slope}.ttf"
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
+            check_clearances(dw, path, ids, slope)
             if slope == "Regular":
                 check_switches(dw, path, ids)
             for weight in (600, 649, 650, 700, 900):
