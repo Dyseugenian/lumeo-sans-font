@@ -15,12 +15,20 @@ from monochrome import SYMBOLS, components, mask
 CHARS = "".join(dict.fromkeys(CORE + SYMBOLS))
 NEIGHBORS = [(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]
 DETAILS = {
+    ("Regular", 200): [(13, "gray", "Ы"), (14, "gray", "Ы"), (15, "gray", "б")],
+    ("Regular", 350): [(13, "gray", "б")],
     ("Regular", 400): [(9, "gray", '"Ы”'), (12, "gray", "«»")],
     ("Regular", 500): [(11, "gray", "ы"), (9, "mono", "ы")],
     ("Regular", 700): [(12, "gray", "№"), (9, "mono", "Ы9g"), (12, "mono", "б№ы")],
+    ("Regular", 800): [(13, "mono", "ЁЭ"), (14, "gray", "$"), (15, "gray", "$")],
     ("Regular", 900): [(14, "mono", "69б")],
-    ("Italic", 400): [(11, "gray", "Ы"), (9, "mono", "9")],
-    ("Italic", 900): [(9, "mono", "Ыы"), (12, "mono", "№ы"), (14, "mono", "69")],
+    ("Italic", 200): [(13, "gray", "4МMИЙжй6"), (14, "gray", "4ИЙм"), (15, "gray", "йы")],
+    ("Italic", 250): [(13, "gray", "МMы6"), (15, "gray", "ИЙ¶")],
+    ("Italic", 350): [(13, "gray", "б¶"), (14, "gray", "¶"), (15, "gray", "б¶")],
+    ("Italic", 400): [(11, "gray", "Ы"), (9, "mono", "9"), (14, "gray", "б"), (15, "gray", "б")],
+    ("Italic", 650): [(13, "gray", "б"), (15, "gray", "б")],
+    ("Italic", 900): [(9, "mono", "Ыы"), (12, "mono", "№ы"), (13, "gray", "$"),
+                      (14, "mono", "69sS"), (15, "mono", "sS"), (15, "gray", "ИЙ")],
 }
 
 # These origins lost detail in averaged RGB without a new grayscale flag.

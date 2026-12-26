@@ -12,6 +12,8 @@ from build import STYLES, VARIABLE, VERSION, hint_m
 from masters import WEIGHTS
 from mono_hints import alphabet, program
 from consistency import height_program
+from detail_fit import program as detail_program
+from optical_steps import clearances, open_details
 from tiny_hints import M_SMALL, M_VERTEX, detail
 
 desktop = ROOT / "fonts/static"
@@ -22,6 +24,7 @@ assert {p.stem for p in desktop.glob("*.ttf")} == expected
 assert {p.stem for p in web.glob("*.woff2")} == expected
 assert set(re.findall(r"url\('./(.*?)\.woff2'\)", css)) == expected
 required = set(range(32, 127)) | set(range(0x410, 0x450)) | set(map(ord, "Ёё₽№‰±≡∼≪≫∝⊕⊖⊗⊘"))
+details = json.loads((ROOT / "sources/hinting/details.json").read_text("utf8"))
 for style, weight in STYLES.items():
     name = "LumeoSans-" + style
     ttf = TTFont(desktop / (name + ".ttf"))
@@ -68,6 +71,7 @@ for style, weight in STYLES.items():
     hint_m(ttf)
     # Reconstruct the full hint sequence for the three M forms.
     profile = alphabet(ttf) if style == "Regular" else {}
+    slope = "Italic" if italic else "Regular"
     for char in "MМм":
         glyph = ttf.getBestCmap()[ord(char)]
         expected_code = ttf["glyf"][glyph].program.getBytecode()
@@ -79,10 +83,18 @@ for style, weight in STYLES.items():
                 expected_code += detail(10, weight, 300, [M_VERTEX])
         elif italic:
             expected_code += detail(10, weight, 200, [M_SMALL])
+        if char in details[slope]:
+            expected_code += detail_program(details[slope][char], weight)
+        # The clearance pass follows the cap, outside its uncapped branch.
+        if weight > 700:
+            expected_code = b"\x1b" + expected_code + b"\x59"
+        if char in clearances()[slope]:
+            ttf["glyf"][glyph].program.fromBytecode(expected_code)
+            open_details(ttf, slope, {slope: {char: clearances()[slope][char]}})
+            expected_code = ttf["glyf"][glyph].program.getBytecode()
         actual = woff["glyf"][glyph].program.getBytecode()
         if weight > 700:
-            # The complete original M program is the uncapped branch.
-            assert actual.endswith(b"\x1b" + expected_code + b"\x59"), (name, glyph)
+            assert actual.endswith(expected_code), (name, glyph)
         else:
             assert expected_code == actual, (name, glyph)
     print(name, len(ttf.getGlyphOrder()), "glyphs OK")

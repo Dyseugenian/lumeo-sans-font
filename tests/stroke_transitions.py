@@ -25,6 +25,11 @@ SWEEPS_15 = {
     "Regular": {550: "₹?", 650: "б←→?~¾", 750: "☆?∈в←", 850: "↕"},
     "Italic": {550: "₹", 750: "☆", 850: "↕"},
 }
+# The light б fit changes height before the heavier midpoint sweeps.
+LIGHT_BE = {
+    "Regular": {350: {14: "б"}},
+    "Italic": {350: {13: "б", 15: "б"}, 450: {13: "б", 15: "б"}},
+}
 
 
 def compare(dw, faces, gid, px, limit, tag, check_ink=False):
@@ -55,13 +60,15 @@ def check(folder):
             path = folder / f"LumeoSansVariable-{slope}.ttf"
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
-            for mid, sweep in SWEEPS.items():
+            for mid, sweep in (LIGHT_BE[slope] | SWEEPS).items():
                 left = instance(dw, path, mid - 50)
                 try:
                     for weight in range(mid - 49, mid + 51):
                         right = instance(dw, path, weight)
                         try:
-                            if weight == mid:
+                            if mid in LIGHT_BE[slope]:
+                                sizes = sweep
+                            elif weight == mid:
                                 sizes = dict.fromkeys(range(9, 16), CHARS)
                             else:
                                 sizes = sweep.copy()
@@ -75,7 +82,8 @@ def check(folder):
                                     if (weight == 751 and px == 10 and c in "?®вД" or
                                             weight == 851 and px == 12 and c in "¾↕"):
                                         limit = 0
-                                    check_ink = px == 15 and c in SWEEPS_15[slope].get(mid, "")
+                                    check_ink = (mid in LIGHT_BE[slope] or
+                                                 px == 15 and c in SWEEPS_15[slope].get(mid, ""))
                                     compare(dw, (left, right), ids[c], px, limit, (slope, c, px, weight), check_ink)
                                     count += 6
                         finally:

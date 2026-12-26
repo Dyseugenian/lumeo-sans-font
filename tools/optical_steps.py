@@ -17,6 +17,7 @@ from weight_hints import WEIGHT, assemble, normalized
 # midpoint. Full windows keep both named weights and smooth the midpoint.
 WINDOWS = {
     "Regular": {
+        (300, 350): {14: "б"},
         (500, 550): {9: "§", 10: "~§", 11: "~§°", 12: "~", 13: "?~", 14: "s"},
         (600, 650): {9: "ij§", 10: "8g§вз", 11: "з", 12: "&?[]§°~", 13: "[]", 14: "?~→¾"},
         (700, 750): {10: "?®", 11: "?gДв", 13: "&", 14: "?"},
@@ -27,6 +28,8 @@ WINDOWS = {
         (800, 900): {15: "↕"},
     },
     "Italic": {
+        (300, 350): {13: "б", 15: "б"},
+        (400, 450): {13: "б", 15: "б"},
         (600, 650): {9: "ij", 12: "~[]", 13: "[]"},
         (600, 700): {14: "¾"},
         (700, 750): {10: "®", 11: "®ж", 12: "9я", 13: "®"},
@@ -108,8 +111,9 @@ def blend_steps(font, face, slope, targets):
                     PUSH[] {WEIGHT} RS[] PUSH[] {low} SUB[]
                     PUSH[] 4096 MUL[] PUSH[] {high-low} DIV[]
                 """]
-                # At 15 ppem use the two named endpoints. The membership
-                # sign already has a continuous horizontal fit.
+                # At 15 ppem smooth both axes, including the approach
+                # to the light italic б midpoints. The membership sign
+                # already has a continuous horizontal fit.
                 both = (c == "®" and px == 10) or (px == 15 and c != "∈")
                 for axis in ((1, 0) if both else (1,)):
                     code.append(f"SVTCA[{1-axis}]")

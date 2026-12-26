@@ -185,6 +185,9 @@ ink. The corrected 15 px intervals also limit each step in total raw
 coverage to 5% for every integer weight between the named endpoints.
 Four upright grayscale cases have separate limits of 11–15% because
 a straight stem edge changes coverage along its full height at once.
+The light б checks cover 300–400 upright at 14 px and 300–500 italic
+at 13 and 15 px. They check every weight step for both ink and movement
+so a sudden shift cannot hide behind a similar amount of total coverage.
 At 10 px for ? ® в Д and 12 px for ¾ ↕, the ceiling and the next integer
 weight must give identical masks, including individual RGB channels.
 
