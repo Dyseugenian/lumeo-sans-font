@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Separated the bowl and stem of light ы at 13 and 14 ppem. Opened the
+  upper curve of heavy monochrome € and aligned its bar ends. Refined
+  small italic symbols, counters and diagonal joins at 13–15 ppem.
+
 - Smoothed light variable Ы, ы and $ at 13–14 ppem, the italic Й accent
   and both widths of italic 4 at 14 ppem. Repaired monochrome joins and
   openings in small letters, figures and punctuation at 13–15 ppem.

@@ -186,7 +186,7 @@ def check_details(dw, folder, failures):
             if weight <= 300:
                 cases.append((10, "gray", "K4ЙЁ6MМЖ¥"))
             if weight <= 250:
-                cases.append((14, "gray", "k"))
+                cases.extend(((14, "gray", "k"), (14, "mono", "g")))
             if weight >= 300:
                 cases.append((10, "gray", "Ю"))
             if weight <= 650:
@@ -202,9 +202,21 @@ def check_details(dw, folder, failures):
                 cases.append((15, "mono", "ИЙ1"))
             if weight >= 700:
                 cases.append((13, "mono", "4"))
-            if weight <= 250:
-                cases.append((14, "mono", "g"))
+            if weight <= 200:
+                cases.append((14, "gray", "§"))
+            if weight == 250:
+                cases.append((14, "gray", "¢"))
+            if weight == 300:
+                cases.extend(((13, "gray", "$"), (14, "gray", "$")))
+            if weight == 750:
+                cases.extend(((15, "gray", "g"), (15, "mono", "W")))
+            if weight >= 850:
+                cases.extend(((13, "mono", "&"), (15, "mono", "&")))
+            if weight == 900:
+                cases.extend(((13, "mono", "Qю"), (15, "mono", "Q")))
         else:
+            if weight <= 250:
+                cases.extend(((13, "gray", "ы"), (14, "gray", "ы")))
             if weight <= 350:
                 cases.append((10, "gray", "GЫ"))
             if 450 <= weight <= 550:
@@ -217,6 +229,10 @@ def check_details(dw, folder, failures):
                 cases.append((15, "mono", "aа"))
             if weight >= 800:
                 cases.append((15, "mono", "s"))
+            if weight == 800:
+                cases.append((15, "mono", "G"))
+        if weight >= 750:
+            cases.extend(((14, "mono", "€"), (15, "mono", "€")))
         if not cases:
             continue
         path = folder / relative
@@ -241,6 +257,14 @@ def check_details(dw, folder, failures):
                         for phase in range(1 if mode == "mono" else 3):
                             bitmap = mask(dw, face, gid, px, mode, phase)
                             count += 1
+                            if char == "€" and mode == "mono":
+                                # A tip attached only diagonally looks like a speck
+                                # even when the main shape has no closed opening.
+                                _, _, width, data = bitmap
+                                ink = {(i % width, i // width) for i, v in enumerate(data) if v}
+                                if any(not ink.intersection(((x-1, y), (x+1, y), (x, y-1), (x, y+1)))
+                                       for x, y in ink):
+                                    failures.append(("loose euro tip", label, px))
                             if not shape(bitmap, TARGETS[char], mode == "mono"):
                                 failures.append(("detail", label, px, mode, phase, char))
             finally:
