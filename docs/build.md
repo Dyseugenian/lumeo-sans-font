@@ -191,7 +191,14 @@ a jump displaced to a nearby weight.
    locate merged shapes. It cannot reproduce the display's
    [blend parameters](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwriteglyphrunanalysis-getalphablendparams).
    Use the original channels when checking contact between glyphs.
-4. Inspect the accepted candidate at reading size and across sizes, then
+4. Compare Lumeo at 40 px Medium and at the intended weight in both slopes.
+   Identify the features the small rendering must preserve, such as the
+   opening at the end of @ or the two diagonals in ™. A scaled sample is
+   a diagnostic control. It can lose strokes or merge marks on the small
+   grid, even when the larger original is clear. For monochrome, check
+   silhouettes separately. A shared one-bit fit can make the heaviest
+   weights look lighter despite preserving identification.
+5. Inspect the accepted candidate at reading size and across sizes, then
    run the complete family checks. Keep experiments outside the build
    inputs. Never use the successful test count alone to select a design.
 

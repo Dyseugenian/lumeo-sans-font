@@ -53,9 +53,11 @@ def check_crowding(dw, path, ids, slope):
                     check_neighbors(dw, face, font, weight, slope, px)
                 if px == 12 and slope == "Regular":
                     continue
-                chars = "©«»№‰®" if px > 12 else "®"
+                chars = "©«»№‰®@™" if px > 12 else "®"
                 if px > 12:
-                    mono = '«»©®' + ('!?' if px >= 14 else '')
+                    if slope == "Regular" or px != 14:
+                        chars += "¢"
+                    mono = '«»©®@™*' + ('!?' if px >= 14 else '')
                     for c in mono:
                         b = mask(dw, face, ids[c], px, "mono")
                         assert shape(b, TARGETS[c], True), (slope, weight, px, c, "mono")
@@ -147,7 +149,10 @@ def coverage(bitmap, channels):
 def check_neighbors(dw, face, font, weight, slope, px):
     """Do the two shaped glyphs put half-coverage ink in the same cell?"""
     font.set_variations({"wght": weight})
-    for pair in ("“Э", "“T", "«э", "«S", "7%", "7‰", "т»", "%o", "»!", "”]", "®?", "y®", "№3"):
+    pairs = ("“Э", "“T", "«э", "«S", "7%", "7‰", "т»", "%o", "»!", "”]", "®?", "y®", "№3")
+    if 13 <= px <= 15:
+        pairs += ("W™", "Y™", "o™", "™?", "a@", "@s", "@Я", "5¢", "*1", "1*")
+    for pair in pairs:
         (a, _, advance, x, y), (b, _, _, x2, y2) = layout(font, pair)
         assert a and b and not (y or y2), pair
         distance = (advance + x2 - x) * px / font.face.upem

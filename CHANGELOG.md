@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improved the openings of @ and ¢ and separated the two letters of ™
+  at small sizes. Refined monochrome asterisks, digits and Cyrillic joins
+  at 13–15 ppem. Added checks for collisions in email and trademark text.
 - Smoothed 15 ppem variable weight changes in the hollow star, rupee,
   arrows, question mark, tilde, membership sign, ¾ and Cyrillic б and в.
 - Separated crowded quotation marks and the details of ©, ®, № and ‰

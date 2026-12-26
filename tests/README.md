@@ -169,8 +169,11 @@ of grayscale, plus italic ® at 12 px and selected symbols and shaped
 pairs at 13–15 px. It steps by 50 from 200 to 900. At 12 px, italic ®
 must resolve at all three grayscale origins and at its clearest averaged
 RGB origin (0 below 500 and 1/3 pixel from 500). At 13–15 px the test
-requires all three origins in both modes for © ® « » № ‰. It checks
-monochrome quotes, circled signs and the separation of dots in ! and ?.
+requires all three origins in both modes for © ® « » № ‰ @ ™ and for
+the fitted ¢ sizes (upright 13–15 px, italic 13 and 15 px). It checks
+monochrome quotes, circled signs, @, ™, the asterisk and the separation
+of dots in ! and ?. Ten additional pairs at 13–15 px cover surrounding
+letters, digits and punctuation, including W™, ™?, a@ and @Я.
 Check individual origins against a known build whenever changing these fits.
 
 Run `python tests/stroke_transitions.py` to check all 278 characters in

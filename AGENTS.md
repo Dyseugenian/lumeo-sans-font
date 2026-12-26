@@ -23,6 +23,14 @@ Resolve trade-offs in this order, highest priority first.
 
 For file-size optimizations, preserve the small-size weight cap and require pixel-identical rendering. Compare the candidate against the current fonts under matching conditions across affected static and variable faces in TTF and WOFF2. Reject the optimization if even one pixel changes. Report what was tested and any gaps in coverage.
 
+## Letterform review
+
+- Use the current verified Lumeo build as the baseline. Reproduce a suspected defect in text. Identify what becomes hard to distinguish and check whether the problem persists in the enlarged outline or appears only on a particular pixel grid.
+- Use Lumeo at 40 px and weight 500 in the relevant slope to identify characteristic features. Check those features at 40 px at the target weight and in the master outlines. For example, keep the inner counter and exit of @ open, and preserve the gap between T and M and the central notch of M in ™.
+- Judge the result at its actual raster size and target weight. A reduced large sample can help diagnose a lost feature. Do not use it as a pixel target or match the darkness of every weight to Medium. When evaluating a proposed rule, check previously clear cases as well as flagged cases and report both gains and regressions.
+- Develop each correction from Lumeo's own forms. Compare related glyphs, proportions, stroke darkness, joins, openings and spacing within the family. A lower flag count alone is insufficient reason to change a glyph.
+- Accept changes only when a matched Lumeo before-and-after comparison shows a readability or consistency benefit under the conditions below. Preserve a clearer existing fit and document unresolved trade-offs.
+
 ## Small-text visual review
 
 - Review small text in context at actual size as well as enlarged glyphs. Include Latin and Cyrillic words, numbers and crowded symbols in light and dark text samples. Check upright and italic styles, light through heavy weights, and variable weights near transitions.
