@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Opened crowded 9 ppem symbols including « », №, %, ‰ and ©. Adjusted
+  monochrome quotes and circled marks and checked adjacent weights.
 - Stabilized small punctuation, currency signs and variable weight
   transitions. Separated crowded strokes in selected Cyrillic letters,
   quotes and symbols in grayscale, ClearType and monochrome rendering.

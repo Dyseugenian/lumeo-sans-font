@@ -23,6 +23,12 @@ Resolve trade-offs in this order, highest priority first.
 
 For file-size optimizations, preserve the small-size weight cap and require pixel-identical rendering. Compare the candidate against the current fonts under matching conditions across affected static and variable faces in TTF and WOFF2. Reject the optimization if even one pixel changes. Report what was tested and any gaps in coverage.
 
+## Small-text visual review
+
+- Review small text in context at actual size as well as enlarged glyphs. Include Latin and Cyrillic words, numbers and crowded symbols in light and dark text samples. Check upright and italic styles, light through heavy weights, and variable weights near transitions.
+- Compare matched before and after samples at several display scales, including fractional scaling. Check five viewing distances from very close through close, medium, mid-range and far. When physical checks are unavailable, simulate the change in apparent size from the same rendered pixels. Label the distance assumptions and distinguish simulation from physical observation.
+- Check for uneven darkness, abrupt changes in weight, closed openings, merged marks, stray pixels and loss of readability in the line. Report the sizes, weights, scales, viewing conditions and any remaining limitations. Passing a glyph test alone does not establish readability.
+
 ## Efficient local checks
 
 - Use the project virtual environment and patched FreeType as described in docs/build.md. Run `python tools/dev.py` from the root. On this workstation, `./tools/dev.ps1` is the equivalent launcher when present. Prefer one long wait for a running command. Do not poll temporary folders.

@@ -153,6 +153,15 @@ and the number of connected parts stay unchanged. They cannot judge every
 attached spur or whether a word is easy to read. Inspect the Latin and
 Cyrillic reading samples in the specimen at actual size as well.
 
+At 9 ppem the same test covers each integer weight from 200 through 701
+for the revised antialiased symbols. It checks for isolated ink, limits
+the change in total coverage to 5% and the sum of pixel changes to 10%,
+and checks the cap at 700→701. At 50-weight intervals it also tests gaps
+in selected symbols in grayscale and monochrome. Thirteen pairs use
+HarfBuzz advances to check for overlapping ink at half coverage in each
+rendering mode, including Cyrillic text next to quotes and digits next
+to percentage marks.
+
 Run `python tests/stroke_transitions.py` to check all 278 characters in
 both variable fonts at 9–14 px across 549→550, 649→650, 749→750 and
 849→850. The test also steps through nearby integer weights for selected
@@ -307,6 +316,26 @@ unchanged.
   at the intended scale, contrast and viewing distance for human review.
   The pixel sizes and cutoffs above are project regression criteria. They
   do not establish a universal minimum readable size.
+
+## Viewing distance
+
+Run `python tests/viewing.py --size 9 --scale 100` on Windows with the
+test dependencies. Add `--baseline build/previous/fonts` to compare an
+earlier build that contains both variable TTFs. The command writes four
+standalone SVG sheets to `build/viewing/` with upright and italic text on
+light and dark backgrounds. Review them at 100% zoom. Repeat with display
+scales of 110, 125, 150, 175 and 200 and compare several sizes.
+
+HarfBuzz shapes each line. DirectWrite renders it in grayscale at the
+requested size and display scale. Each sheet reuses those pixels at
+25, 40, 60, 80 and 120 cm of simulated viewing distance. The apparent
+size is multiplied by 60 divided by the distance in cm. Only the 60 cm
+row is at native resolution. The viewer resamples the other rows, so
+actual eyesight, monitor density, color filtering and display gamma
+can produce different results. Check physical viewing distances when
+available. Watch for changes in darkness between adjacent weights,
+crowded pairs such as 7% and «Текст», and symbols that become ambiguous
+in context.
 
 ## Review an intentional change
 

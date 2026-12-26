@@ -9,6 +9,7 @@ from consistency import AA
 from detail_fit import interpolate, move_groups, static_moves
 from masters import SOURCES
 from small_sizes import append
+from symbol_fit import fit_symbols
 from weight_hints import WEIGHT, assemble, normalized
 
 
@@ -238,3 +239,4 @@ def open_details(font, slope, profiles):
 def finish_details(font, italic, weight):
     anchor_quotes(font, italic, weight)
     open_details(font, "Italic" if italic else "Regular", clearances())
+    fit_symbols(font, italic, weight)

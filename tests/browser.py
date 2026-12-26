@@ -27,7 +27,7 @@ CHECKS += len(STEM_WEIGHTS) * 2
 CHECKS += 2 * 2 * 100  # both slopes and formats, every weight below 200
 # Exercise actual canvas transforms at fractional and high backing-store scales.
 SCALES = [1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]
-SCALED_TEXT = ["Il1 (б) Ыы Ёё", "№ 69÷3 ≈ 23", "@ § … 9% 8‰"]
+SCALED_TEXT = ["Il1 (б) Ыы Ёё", "№ 69÷3 ≈ 23", "@ § … 9% 8‰", "«Ээ» № 3% 8‰ © ® ™ ¢"]
 CHECKS += len(FACES) * len(SCALES) * 4 * len(SCALED_TEXT) * 2 * 3
 PAGE = b"""<!doctype html><meta charset=utf-8><script>
 async function run(){

@@ -3,8 +3,10 @@ from contextlib import ExitStack
 from pathlib import Path
 import sys
 
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
+from contexts import shape as layout
 from grid import ROOT, release
 from instances import factory, instance
 from legibility import CORE, TARGETS, rgb_average, shape
@@ -88,6 +90,67 @@ def coverage(bitmap, channels):
             for i, v in enumerate(data) if v}
 
 
+def check_neighbors(dw, face, font, weight, slope):
+    """Do the two shaped glyphs put half-coverage ink in the same cell?"""
+    font.set_variations({"wght": weight})
+    for pair in ("“Э", "“T", "«э", "«S", "7%", "7‰", "т»", "%o", "»!", "”]", "®?", "y®", "№3"):
+        (a, _, advance, x, y), (b, _, _, x2, y2) = layout(font, pair)
+        assert a and b and not (y or y2), pair
+        distance = (advance + x2 - x) * 9 / font.face.upem
+        for mode, channels in (("gray", 1), ("rgb", 3), ("mono", 1)):
+            for phase in range(1 if mode == "mono" else 3):
+                if mode == "mono":
+                    shift, right_phase = round(distance), 0
+                else:
+                    shift, right_phase = divmod(round(distance * 3) + phase, 3)
+                left = coverage(mask(dw, face, a, 9, mode, phase), channels)
+                right = coverage(mask(dw, face, b, 9, mode, right_phase), channels)
+                overlap = any(v >= 128 and left.get((i + shift * channels, j), 0) >= 128
+                              for (i, j), v in right.items())
+                assert not overlap, ("overlapping symbols", slope, weight, pair, mode, phase)
+
+
+def check_symbols(dw, path, ids, slope):
+    """Check the 9 ppem symbol fits between masters and across the cap."""
+    chars = "©«»№%‰™¢§" + ("®" if slope == "Regular" else "")
+    previous = {}
+    count = 0
+    font = hb.Font(hb.Face(path.read_bytes()))
+    for weight in range(200, 702):
+        face = instance(dw, path, weight)
+        try:
+            if weight % 50 == 0:
+                check_neighbors(dw, face, font, weight, slope)
+                for c in '«»№%“”"':
+                    b = mask(dw, face, ids[c], 9, "mono")
+                    assert shape(b, TARGETS[c], True), (slope, weight, c, "mono")
+            for c in chars:
+                for mode in ("gray", "rgb"):
+                    for phase in range(3):
+                        key = c, mode, phase
+                        tag = slope, weight, *key
+                        raw = mask(dw, face, ids[c], 9, mode, phase)
+                        ink = sum(raw[3])
+                        b = rgb_average(raw) if mode == "rgb" else raw
+                        check_pixels(b, TARGETS[c][1], tag)
+                        if mode == "gray" and weight % 50 == 0 and c in "«»№%™¢":
+                            assert shape(b, TARGETS[c]), ("crowded symbol", tag)
+                        current = coverage(b, 1)
+                        if key in previous:
+                            old, old_ink = previous[key]
+                            assert 20 * abs(ink - old_ink) <= old_ink, ("ink step", tag)
+                            delta = sum(abs(old.get(k, 0) - current.get(k, 0))
+                                        for k in old.keys() | current.keys())
+                            assert 10 * delta <= sum(old.values()), ("shifted symbol", tag)
+                            if weight == 701:
+                                assert current == old, ("cap flicker", tag)
+                        previous[key] = current, ink
+                        count += 1
+        finally:
+            release(face)
+    return count
+
+
 def check_switches(dw, path, ids):
     # Equal total ink can hide a stroke jumping a whole row. Measure the
     # absolute change at each pixel before summing across the glyph.
@@ -117,6 +180,7 @@ def check(folder):
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
             check_clearances(dw, path, ids, slope)
+            count += check_symbols(dw, path, ids, slope)
             if slope == "Regular":
                 check_switches(dw, path, ids)
             for weight in (600, 649, 650, 700, 900):
