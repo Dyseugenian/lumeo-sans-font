@@ -82,6 +82,14 @@ by at most half a pixel. Use `--fonts` to measure an earlier font directory.
 The results go to `build/capitals.json`. Letters with no top near either
 level, such as Φ, are counted as `no shared top` and are not compared.
 
+Run `python tests/capital_details.py` on Windows to check the 10 px
+DirectWrite masks in both slopes. It checks the bars of Ħ, the openings
+of Ә and Ə, and the two dots of each Cyrillic square-dot alternate at
+three grayscale and RGB origins. Above the cap, both square dots must
+occupy one pixel each in monochrome. It also checks that Greek breathing
+marks stay distinct in monochrome at and above the 750 weight cap,
+including static ExtraBold and Black.
+
 ## Internal shape across sizes
 
 Run `python tests/proportions.py` to compare the 192 core characters and

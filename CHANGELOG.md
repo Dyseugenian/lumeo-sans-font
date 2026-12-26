@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Kept the bars of Ħ, the openings in Ә and Ə and square Cyrillic dots
+  clear at 10 ppem while retaining the common cap height. Distinguished
+  Greek breathing marks in monochrome above weight 750.
+
 - Aligned accented and other capitals with A–Z and А–Я at 10, 17 and
   25 ppem in all styles, including É, Ü, Ł, Ї, Ґ, Greek and Vietnamese.
   Aligned 25 rare letters and dotted alternates at 9–32 ppem. Added a

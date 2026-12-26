@@ -283,6 +283,102 @@ def level_capital(glyph):
     """) + target + assemble(f"PUSH[] {top} GC[0] DUP[] ROLL[] SWAP[] SUB[] SWAP[] {steps} POP[] POP[] EIF[]"))
 
 
+def hbar_crossbar(upper, lower, center):
+    # Measure the original thickness, independent of the fitted stem height.
+    # Keep the two centers two rows apart and leave the middle row clear.
+    half = f"""
+        PUSH[] {upper[0]} GC[1] PUSH[] {lower[0]} GC[1] SUB[]
+        PUSH[] 32 MUL[] PUSH[] 16 MAX[] PUSH[] 39 MIN[]
+    """
+    return " ".join(f"PUSH[] {point} {center} {half} {op}[] SCFS[]"
+                    for side, op in ((upper, "ADD"), (lower, "SUB")) for point in side)
+
+
+def schwa_body(name, italic):
+    # Ə has one extra point before the crossbar. Shift both edges together
+    # and lift the open terminal without pulling its controls below the tip.
+    first = 6 if name == "uni018F" else 5
+    center, tip = (204, 320) if italic and name == "uni04DA" else (210, 336)
+    bar = " ".join(map(str, range(first, first + 5)))
+    code = f"""
+        PUSH[] {center} PUSH[] {first} GC[0] PUSH[] {first+2} GC[0]
+        ADD[] PUSH[] 32 MUL[] SUB[]
+        PUSH[] {bar} PUSH[] 6 MINDEX[] PUSH[] 5 SLOOP[] SHPIX[]
+        PUSH[] {first+21} {tip} SCFS[] PUSH[] {first+22} {tip} SCFS[]
+    """
+    for i in (first + 20, first + 23):
+        code += f" PUSH[] {i} {i} GC[0] PUSH[] {tip} MAX[] SCFS[]"
+    if italic and name == "uni018F":
+        code += " SVTCA[1] PUSH[] 9 10 11 12 4 PUSH[] 4 SLOOP[] SHPIX[]"
+    if name == "uni04DA":
+        # Move both round dots of Ӛ as a unit if they encroach on the gap.
+        dots = " ".join(map(str, range(41, 65)))
+        code += f"""
+            PUSH[] 512 PUSH[] 41 GC[0] SUB[] PUSH[] 0 MAX[]
+            PUSH[] {dots} PUSH[] 25 MINDEX[] PUSH[] 24 SLOOP[] SHPIX[]
+        """
+    return code
+
+
+# Outward displacement of each square dot, in 1/64 px (upright, italic).
+# The two four-point contours follow the body in both slopes.
+DOT_SPREAD = {
+    "uni0401.ss07": (16, 16), "uni04DA.ss07": (12, 16),
+    "uni04DC.ss07": (16, 28), "uni04DE.ss07": (24, 16),
+    "uni04E4.ss07": (20, 24), "uni04EA.ss07": (20, 20),
+    "uni04EC.ss07": (16, 12), "uni04F0.ss07": (10, 16),
+    "uni04F4.ss07": (16, 24), "uni04F8.ss07": (12, 24),
+}
+
+
+def square_dots(name, first, italic):
+    # Anchor the dots independently of the body fit. A seven-row capital
+    # leaves row eight empty. Retain the slant and bound the dot height.
+    spread = DOT_SPREAD[name][int(italic)]
+    # Keep the italic dots clear of the diagonal strokes below. On Ӝ
+    # let the ink grow from half a row to one row between the light
+    # and regular cuts, keeping three-quarter-row dots unchanged.
+    tall = italic and name == "uni04DC.ss07"
+    scale = "PUSH[] 128 MUL[] PUSH[] 48 SUB[]" if tall else ""
+    maximum = 64 if tall else 72
+    left = 9 if italic and name == "uni04E4.ss07" else spread
+    minimum = 32 if italic and name in ("uni04DC.ss07", "uni04E4.ss07") else 48
+    code = []
+    for i in (first, first + 4):
+        for j in (i, i + 3):
+            code.append(f"PUSH[] {j} 512 SCFS[]")
+        for j in (i + 1, i + 2):
+            code.append(f"""
+                PUSH[] {j} {j} GC[1] PUSH[] {first} GC[1] SUB[]
+                {scale} PUSH[] {minimum} MAX[] PUSH[] {maximum} MIN[] PUSH[] 512 ADD[] SCFS[]
+            """)
+    code.append("SVTCA[1]")
+    for i, dx in ((first, -left), (first + 4, spread)):
+        code.append(f"PUSH[] {i} {i+1} {i+2} {i+3} {dx} PUSH[] 4 SLOOP[] SHPIX[]")
+    return " ".join(code)
+
+
+def capital_details(font, italic):
+    """Restore inner clearances after the shared seven-row fit at 10 ppem."""
+    def add(name, ends, body):
+        append(font, name, ends, assemble(f"""
+            MPPEM[] PUSH[] 10 EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+            PUSH[] 1 SZPS[] SVTCA[0] {body} EIF[]
+        """))
+
+    add("Hbar", [3, 15], hbar_crossbar((0, 3), (1, 2), 352) + " " +
+        hbar_crossbar((7, 8), (13, 14), 224))
+    for name, ends in (("uni04D8", [40]), ("uni018F", [40]),
+                       ("uni04DA", [40, 52, 64]), ("uni04DA.ss07", [40, 44, 48])):
+        add(name, ends, schwa_body(name, italic))
+    for name in DOT_SPREAD:
+        glyph = font["glyf"][name]
+        first = len(glyph.coordinates) - 8
+        if list(glyph.endPtsOfContours[-3:]) != [first - 1, first + 3, first + 7]:
+            raise ValueError(f"Review square dot contours of {name}")
+        add(name, None, square_dots(name, first, italic))
+
+
 def fit_consistency(font, italic):
     install_height_function(font)
     cmap, glyf = font.getBestCmap(), font["glyf"]
@@ -302,6 +398,7 @@ def fit_consistency(font, italic):
             append(font, name, None, design_fit(glyf[name], ch, count))
     for name in LEVEL_CAPITALS:
         append(font, name, None, level_capital(glyf[name]))
+    capital_details(font, italic)
     for ch in "bdhkl":
         name = cmap[ord(ch)]
         points = [i for i, (_, y) in enumerate(glyf[name].coordinates) if y == 1445]
