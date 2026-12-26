@@ -1,0 +1,124 @@
+"""Check actual stroke placement, disconnected pixels and heavy UI text."""
+from contextlib import ExitStack
+from pathlib import Path
+import sys
+
+from fontTools.ttLib import TTFont
+
+from grid import ROOT, release
+from instances import factory, instance
+from legibility import CORE, rgb_average
+from monochrome import SYMBOLS, components, mask
+
+CHARS = "".join(dict.fromkeys(CORE + SYMBOLS))
+NEIGHBORS = [(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]
+
+
+def check_strokes(char, bitmap, px, weight, mode, phase):
+    """Keep the spine of s/S and the middle bars in their intended rows."""
+    _, _, width, data = bitmap
+    rows = [sum(data[i:i+width]) for i in range(0, len(data), width)]
+    tag = char, px, weight, mode, phase, rows
+    if px != 9:
+        # At six rows the crossbar of э sits above the midpoint. The
+        # diagonal of s shares the two center rows at heavy weights.
+        if char == "э" and px in (10, 11):
+            assert rows[-4] > 1.5 * rows[-3], tag
+        if char == "s" and px == 10 and weight >= 700:
+            assert min(rows[-4:-2]) > .8 * max(rows[-4:-2]), tag
+        return
+    if char == "s":
+        assert len(rows) == 5 and rows[2] > max(rows[1], rows[3]), tag
+    elif char == "S":
+        assert len(rows) == 6 and min(rows[2:4]) > .8 * max(rows[2:4]), tag
+    elif char == "Э":
+        assert len(rows) == 6 and .85 <= rows[0] / rows[-1] <= 1.15, tag
+    elif char == "э":
+        assert len(rows) == 5 and rows[2] > min(rows[1], rows[3]), tag
+    elif char == "3":
+        assert len(rows) == 6 and rows[2] > 1.25 * rows[3], tag
+    elif char == "₸" and weight >= 700:
+        assert rows[1] < .2 * min(rows[0], rows[2]), tag
+
+
+def check_pixels(bitmap, expected, tag):
+    """Allow separate dots/accents present at 64 ppem, flag extra ink islands."""
+    _, _, width, data = bitmap
+    assert any(data), ("empty", tag)
+    pixels = {(i % width, i // width) for i, v in enumerate(data) if v}
+    assert components(pixels, True) <= expected, ("disconnected ink", tag)
+    # A dark orphan can be connected to another stroke by faint AA fringes.
+    solid = {(i % width, i // width) for i, v in enumerate(data) if v >= 64}
+    for i, v in enumerate(data):
+        if v < 145:
+            continue
+        x, y = i % width, i // width
+        if not any((x+dx, y+dy) in solid for dx, dy in NEIGHBORS):
+            assert components(solid.copy(), True) <= expected, ("stray pixel", tag, x, y)
+
+
+def coverage(bitmap, channels):
+    """Retain the origin and individual RGB channels when comparing positions."""
+    x, y, width, data = bitmap
+    stride = width * channels
+    return {(x * channels + i % stride, y + i // stride): v
+            for i, v in enumerate(data) if v}
+
+
+def check_switches(dw, path, ids):
+    # Equal total ink can hide a stroke jumping a whole row. Measure the
+    # absolute change at each pixel before summing across the glyph.
+    for weight in (550, 650, 750, 850):
+        with ExitStack() as stack:
+            a = instance(dw, path, weight - 1)
+            stack.callback(release, a)
+            b = instance(dw, path, weight)
+            stack.callback(release, b)
+            for px, chars in ((9, "ЭэsS3З€₸₴₩$≠®"), (10, "эs"), (11, "э")):
+                for c in chars:
+                    for mode, channels in (("gray", 1), ("rgb", 3)):
+                        for phase in range(3):
+                            left, right = [coverage(mask(dw, face, ids[c], px, mode, phase),
+                                                    channels) for face in (a, b)]
+                            delta = sum(abs(left.get(k, 0) - right.get(k, 0))
+                                        for k in left.keys() | right.keys())
+                            assert 20 * delta <= sum(left.values()), (weight, c, px, mode, phase)
+
+
+def check(folder):
+    dw = factory()
+    count = 0
+    try:
+        for slope in ("Regular", "Italic"):
+            path = folder / "variable" / f"LumeoSansVariable-{slope}.ttf"
+            with TTFont(path) as font:
+                ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
+            if slope == "Regular":
+                check_switches(dw, path, ids)
+            for weight in (600, 649, 650, 700, 900):
+                face = instance(dw, path, weight)
+                try:
+                    letters = CHARS if weight == 900 else "ЭэsS3₸"
+                    for c in letters:
+                        gid = ids[c]
+                        _, _, k, ref = mask(dw, face, gid, 64, "gray")
+                        expected = components({(i % k, i // k) for i, v in enumerate(ref) if v >= 96}, True)
+                        for px in range(9, 15 if weight == 900 else 12):
+                            for mode in ("gray", "rgb"):
+                                for phase in range(3):
+                                    b = mask(dw, face, gid, px, mode, phase)
+                                    if mode == "rgb":
+                                        b = rgb_average(b)
+                                    check_pixels(b, expected, (slope, weight, c, px, mode, phase))
+                                    if slope == "Regular" or c == "₸":
+                                        check_strokes(c, b, px, weight, mode, phase)
+                                    count += 1
+                finally:
+                    release(face)
+    finally:
+        release(dw)
+    print(f"DirectWrite small text: {count:,} mask checks across {len(CHARS)} characters")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "fonts")

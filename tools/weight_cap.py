@@ -5,6 +5,7 @@ import json
 
 from consistency import AA
 from masters import SOURCES
+from small_strokes import fit_strokes
 
 import freetype as ft
 from fontTools.ttLib import TTFont
@@ -134,6 +135,7 @@ def finish(static, variable):
                              (static / f'LumeoSans-Black{suffix}.ttf', 900)):
             font = TTFont(path, recalcTimestamp=False, lazy=False)
             apply_cap(font, weight, rows)
+            fit_strokes(font, weight, base == "Italic")
             font.save(path)
             font.flavor = 'woff2'
             font.save(path.with_suffix('.woff2'))

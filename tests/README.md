@@ -140,6 +140,19 @@ this logic.
 
 ## Small-size legibility review
 
+Run `python tests/small_text.py` on Windows to inspect 278 characters in
+both variable fonts at weight 900 and 9–14 px, plus selected lower weights
+around the 650 switch. The test checks for extra ink islands relative to a
+64 px reference, including dark pixels connected only by faint fringes.
+It also checks the distribution of ink across rows for selected strokes.
+For the corrected upright forms it compares individual pixels across the
+550, 650, 750 and 850 switches. The sum of absolute changes must stay
+within 5% of the previous mask's ink at each origin and rendering mode.
+These checks can catch a displaced spine in s or S even when the total ink
+and the number of connected parts stay unchanged. They cannot judge every
+attached spur or whether a word is easy to read. Inspect the Latin and
+Cyrillic reading samples in the specimen at actual size as well.
+
 Run `python tests/legibility.py` on Windows. The short check renders the same
 192 characters as the core FontBakery audit, plus three division alternates,
 in all 18 static faces at 9–18 px. It checks for blank glyphs in DirectWrite

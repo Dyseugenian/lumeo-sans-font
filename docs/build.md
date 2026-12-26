@@ -87,6 +87,23 @@ to compare static and variable rendering, including fractional weights at
 the boundaries. The cap preserves only visible weight, so compare isolated
 glyphs at the same origin when assessing the effect on stroke density.
 
+## Small text stroke placement
+
+[small_strokes.py](../tools/small_strokes.py) adjusts selected antialiased
+strokes at 9–11 ppem. It runs after the weight ceiling on heavy faces so
+the same correction reaches Bold, capped instances and the web exports.
+Monochrome rendering retains the original instructions.
+
+In [small-strokes.json](../sources/hinting/small-strokes.json) the outer key
+is ppem. Each glyph records its contour ends and a starting weight. Each
+axis row gives a first point, consecutive starting coordinates and the
+corresponding Bold targets in 1/64 px. The variable program interpolates
+between those two fits, then holds the target coordinates above Bold.
+Only the listed points change. The italic uses the shared vertical fits
+for 3, its tabular form, ₴ and ₸ at 9 ppem. The original advance and the
+size-dependent weight ceiling still apply. Review the point ranges after
+topology edits.
+
 ## Export
 
 Thin and Thin Italic use their own name and STAT tables. Their visible outlines and hinting still come from ExtraLight. The build retains the complete source glyph order through interpolation. At export, fontTools follows all encoded characters, OpenType layout features and component references, then removes unused glyphs. This changes glyph IDs. Compare the exports by name when checking an older baseline.

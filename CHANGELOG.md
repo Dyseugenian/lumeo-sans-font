@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Adjusted small upright s, S, Э, э and З and the bowls of 3. Refined
+  selected currency and math symbols at 9 px and added checks for
+  misplaced strokes and stray pixels.
+
 - Added a size-dependent weight ceiling to the TrueType hints for static
   and variable fonts. Heavy styles retain their layout widths at 1–12 ppem.
 
