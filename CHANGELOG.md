@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Smoothed 15 ppem variable weight changes in the hollow star, rupee,
+  arrows, question mark, tilde, membership sign, ¾ and Cyrillic б and в.
+- Separated crowded quotation marks and the details of ©, ®, № and ‰
+  at 13–15 ppem. Refined small monochrome letters, italic ® and RGB
+  rendering of ‰, %, ¢ and ® at 10–12 ppem. Added an independent RGB
+  comparison and a focused check for symbol spacing and openings.
 - Improved the separation of quotation marks, the numero sign, percentages
   and circled symbols at 10–12 ppem. Refined selected monochrome Latin
   and Cyrillic letters and expanded browser and weight checks.

@@ -21,15 +21,22 @@ SWEEPS = {
 # A full straight grayscale edge changes by a single sampling step along
 # the entire stem. Keep this allowance local to those four cases.
 EDGES = {("T", 9, 650): 11, ("Т", 9, 650): 11, ("i", 11, 750): 12, ("l", 11, 750): 15}
+SWEEPS_15 = {
+    "Regular": {550: "₹?", 650: "б←→?~¾", 750: "☆?∈в←", 850: "↕"},
+    "Italic": {550: "₹", 750: "☆", 850: "↕"},
+}
 
 
-def compare(dw, faces, gid, px, limit, tag):
+def compare(dw, faces, gid, px, limit, tag, check_ink=False):
     for mode in ("gray", "rgb"):
         for phase in range(3):
             masks = [mask(dw, face, gid, px, mode, phase) for face in faces]
             if limit == 0:
                 assert masks[0] == masks[1], ("cap flicker", *tag, mode, phase)
                 continue
+            if check_ink:
+                old, new = (sum(b[3]) for b in masks)
+                assert 20 * abs(new - old) <= old, ("ink step", *tag, mode, phase)
             if mode == "rgb":
                 masks = [rgb_average(b) for b in masks]
             a, b = (coverage(m, 1) for m in masks)
@@ -55,9 +62,10 @@ def check(folder):
                         right = instance(dw, path, weight)
                         try:
                             if weight == mid:
-                                sizes = dict.fromkeys(range(9, 15), CHARS)
+                                sizes = dict.fromkeys(range(9, 16), CHARS)
                             else:
                                 sizes = sweep.copy()
+                                sizes[15] = SWEEPS_15[slope].get(mid, "")
                                 if slope == "Italic" and mid == 650:
                                     sizes[12] += "[]"
                                     sizes[13] += "[]"
@@ -67,7 +75,8 @@ def check(folder):
                                     if (weight == 751 and px == 10 and c in "?®вД" or
                                             weight == 851 and px == 12 and c in "¾↕"):
                                         limit = 0
-                                    compare(dw, (left, right), ids[c], px, limit, (slope, c, px, weight))
+                                    check_ink = px == 15 and c in SWEEPS_15[slope].get(mid, "")
+                                    compare(dw, (left, right), ids[c], px, limit, (slope, c, px, weight), check_ink)
                                     count += 6
                         finally:
                             release(left)

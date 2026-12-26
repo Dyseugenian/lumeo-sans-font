@@ -120,6 +120,15 @@ def scan(dw, face, font, label, full, report, failures, baseline, evidence=None)
                         before = mask(dw, baseline, gid, px, mode, phase)
                         if before != bitmap:
                             report["changed"][mode][char] += 1
+                            # A gray success can hide a change at one RGB origin.
+                            # Reuse the two masks, even when gray needs no review.
+                            if full and mode == "rgb" and char in TARGETS:
+                                target = TARGETS[char]
+                                old = shape(rgb_average(before), target)
+                                new = shape(rgb_average(bitmap), target)
+                                if old != new:
+                                    field = "resolved_rgb" if new else "new_rgb"
+                                    report[field].append(tag)
                     if char in DIVISION and mode != "mono":
                         report["division"] += 1
                         if not bands(bitmap, mode):
@@ -367,6 +376,8 @@ def main():
     changed = {mode: Counter() for mode in ("gray", "rgb", "mono")}
     report = dict(samples=0, pairs=0, division=0, terminals=0, shape_samples=0,
                   review=[], failures=failures, changed=changed, steps={})
+    if args.full and args.baseline:
+        report.update(new_rgb=[], resolved_rgb=[])
     try:
         for label, relative, weight in samples(args.full):
             with ExitStack() as stack:

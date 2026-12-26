@@ -126,11 +126,12 @@ mode. A move lists an axis (0 for Y, 1 for X), a signed shift in 1/64 px
 and individual point indices. `gray` includes ClearType. Review the
 monochrome and antialiased results separately after point changes.
 
-### Crowded symbols at 9–12 ppem
+### Crowded symbols at 9–15 ppem
 
 [symbol_fit.py](../tools/symbol_fit.py) applies the reviewed point positions
-in [symbols-9.json](../sources/hinting/symbols-9.json) and
-[symbols-10-12.json](../sources/hinting/symbols-10-12.json) after selecting
+in [symbols-9.json](../sources/hinting/symbols-9.json),
+[symbols-10-12.json](../sources/hinting/symbols-10-12.json) and
+[symbols-13-15.json](../sources/hinting/symbols-13-15.json) after selecting
 the weight. Each pair is an absolute X and Y coordinate in 1/64 px, in the
 original contour order. Check the contour ends and redraw the fits if that
 order changes. No advance or kerning data is stored in these records.
@@ -138,13 +139,61 @@ order changes. No advance or kerning data is stored in these records.
 The shared records apply to both slopes. For antialiased text the interpreter
 interpolates between the light fit and the size-specific ceiling in
 normalized weight coordinates. The `bold` coordinates are the endpoint
-at 700, 750, 800 or 850 for 9, 10, 11 or 12 ppem respectively. The
+at 700, 750, 800 or 850 for 9, 10, 11 or 12 ppem respectively.
+At 13–15 ppem the endpoint is Black (900), with no weight cap. The
 symbol fit and the rest of the family share the limits in `small_sizes.CAPS`.
 The starting weight defaults to 200. Upright ‰ holds its light fit through
 250 at 9 ppem to keep all three openings. At heavier weights each fit
-holds its endpoint. The separate monochrome records keep narrow counters
+holds its endpoint.
+
+At 10 ppem, ‰ also has a `ramp` with a start, a stop and a list of
+point movements. Both limits use the same 0–64 interpolation fraction
+as the fit. Each movement gives the TrueType axis (1 for X, 0 for Y),
+the displacement in 1/64 px and the inclusive first and last point.
+The displacement grows from zero to its full value between those limits.
+This keeps the lower rings separate without moving the lightest weights.
+Test the compiled instructions in DirectWrite. Rounding a design weight
+in advance can select a different step from the interpreter.
+
+The separate monochrome records keep narrow counters
 and gaps on whole pixel rows. Run the [reading review](../tests/README.md#viewing-distance)
 before accepting a change that improves only the shape counts.
+
+### Smoothing variable weights at 15 ppem
+
+For the corrected intervals in [optical_steps.py](../tools/optical_steps.py),
+`blend_steps` samples the two named endpoints and interpolates between them.
+The hollow star and several other glyphs move on both axes. Changing only Y
+leaves the horizontal jump in place. For ∈ only Y needs correction.
+
+When several points cross a sampling boundary together, `ROUNDING_15` spreads
+their rounding thresholds. The signed offset before the last multiply is
+at most 31/64 of one 26.6 unit. It can change the rounded result by one
+unit (1/64 pixel). Recheck the point order, every integer step and both
+endpoints before modifying these values. Testing only the midpoint can miss
+a jump displaced to a nearby weight.
+
+### Iterating on a small symbol
+
+1. Save the current, verified `fonts/` tree under `build/` for comparisons.
+   Check the affected sizes, both slopes and the first failing weight in
+   `build/shape-analysis.md`. Reproduce the problem at the reported origin.
+2. During experiments use `python tests/small_text.py --focused` with the
+   directory containing the candidate's `variable/` folder. It checks
+   compiled instructions, including the normalized weight and the position
+   of the next glyph after shaping. A static coordinate calculation can miss
+   [axis mapping](https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview)
+   or [interpreter rounding](https://learn.microsoft.com/en-us/typography/opentype/spec/tt_instructions).
+3. Compare grayscale, aliased and RGB samples independently. In a full
+   baseline comparison, inspect `new_rgb` even if `new_shapes` is empty.
+   [DirectWrite](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/ne-dwrite-dwrite_texture_type)
+   provides three coverage values per ClearType pixel. Their mean helps
+   locate merged shapes. It cannot reproduce the display's
+   [blend parameters](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwriteglyphrunanalysis-getalphablendparams).
+   Use the original channels when checking contact between glyphs.
+4. Inspect the accepted candidate at reading size and across sizes, then
+   run the complete family checks. Keep experiments outside the build
+   inputs. Never use the successful test count alone to select a design.
 
 ## Export
 

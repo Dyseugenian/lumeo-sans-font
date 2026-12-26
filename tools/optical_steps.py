@@ -13,22 +13,35 @@ from symbol_fit import fit_symbols
 from weight_hints import WEIGHT, assemble, normalized
 
 
-# Weight switches with a visible jump in the fitted Y coordinates. Keep
-# named weights and the reviewed upper fit at each midpoint unchanged.
+# Blend jumps between two reviewed positions. Short windows end at the
+# midpoint. Full windows keep both named weights and smooth the midpoint.
 WINDOWS = {
     "Regular": {
         (500, 550): {9: "§", 10: "~§", 11: "~§°", 12: "~", 13: "?~", 14: "s"},
         (600, 650): {9: "ij§", 10: "8g§вз", 11: "з", 12: "&?[]§°~", 13: "[]", 14: "?~→¾"},
         (700, 750): {10: "?®", 11: "?gДв", 13: "&", 14: "?"},
         (800, 850): {13: "¾", 14: "↕"},
+        (500, 600): {15: "₹?"},
+        (600, 700): {15: "б←→?~¾"},
+        (700, 800): {15: "☆?∈в←"},
+        (800, 900): {15: "↕"},
     },
     "Italic": {
         (600, 650): {9: "ij", 12: "~[]", 13: "[]"},
         (600, 700): {14: "¾"},
         (700, 750): {10: "®", 11: "®ж", 12: "9я", 13: "®"},
         (800, 850): {13: "¾", 14: "↕"},
+        (500, 600): {15: "₹"},
+        (700, 800): {15: "☆"},
+        (800, 900): {15: "↕"},
     },
 }
+
+# Several edges can hit the same raster row in a single weight step.
+# Stagger their rounding by less than half a 26.6 unit. The stride and
+# starting phase are calibrated across the full 100-weight interval.
+ROUNDING_15 = {"☆": (11, 0), "₹": (5, 0), "∈": (8, 45),
+               "←": (41, 0), "→": (45, 0), "~": (5, 0)}
 
 
 def gate(px):
@@ -95,11 +108,19 @@ def blend_steps(font, face, slope, targets):
                     PUSH[] {WEIGHT} RS[] PUSH[] {low} SUB[]
                     PUSH[] 4096 MUL[] PUSH[] {high-low} DIV[]
                 """]
-                for axis in ((1, 0) if c == "®" and px == 10 else (1,)):
+                # At 15 ppem use the two named endpoints. The membership
+                # sign already has a continuous horizontal fit.
+                both = (c == "®" and px == 10) or (px == 15 and c != "∈")
+                for axis in ((1, 0) if both else (1,)):
                     code.append(f"SVTCA[{1-axis}]")
                     for i, (u, v) in enumerate(zip(rows[0][c], rows[1][c], strict=True)):
                         a, b = u[axis], v[axis]
-                        code.append(f"PUSH[] {i} {a} {b-a} PUSH[] 4 CINDEX[] MUL[] PUSH[] 1 MUL[] ADD[] SCFS[]")
+                        code.append(f"PUSH[] {i} {a} {b-a} PUSH[] 4 CINDEX[] MUL[]")
+                        if px == 15 and c in ROUNDING_15:
+                            stride, phase = ROUNDING_15[c]
+                            bias = (stride * i + phase) % 63 - 31
+                            code.append(f"PUSH[] {bias} ADD[]")
+                        code.append("PUSH[] 1 MUL[] ADD[] SCFS[]")
                 code.append("POP[] EIF[]")
                 append(font, cmap[ord(c)], None, assemble(" ".join(code)))
 

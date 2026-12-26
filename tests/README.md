@@ -162,12 +162,25 @@ HarfBuzz advances to check for overlapping ink at half coverage in each
 rendering mode, including Cyrillic text next to quotes and digits next
 to percentage marks.
 
+Run `python tests/small_text.py --focused` for a quick check of built
+fonts while adjusting crowded symbols. This subset also runs in the
+standard check. It tests 16 specific RGB origins at 10–12 px independently
+of grayscale, plus italic ® at 12 px and selected symbols and shaped
+pairs at 13–15 px. It steps by 50 from 200 to 900. At 12 px, italic ®
+must resolve at all three grayscale origins and at its clearest averaged
+RGB origin (0 below 500 and 1/3 pixel from 500). At 13–15 px the test
+requires all three origins in both modes for © ® « » № ‰. It checks
+monochrome quotes, circled signs and the separation of dots in ! and ?.
+Check individual origins against a known build whenever changing these fits.
+
 Run `python tests/stroke_transitions.py` to check all 278 characters in
-both variable fonts at 9–14 px across 549→550, 649→650, 749→750 and
+both variable fonts at 9–15 px across 549→550, 649→650, 749→750 and
 849→850. The test also steps through nearby integer weights for selected
 glyphs. It compares grayscale and averaged RGB at three horizontal origins.
 Absolute pixel differences may total at most 10% of the preceding mask's
-ink. Four upright grayscale cases have separate limits of 11–15% because
+ink. The corrected 15 px intervals also limit each step in total raw
+coverage to 5% for every integer weight between the named endpoints.
+Four upright grayscale cases have separate limits of 11–15% because
 a straight stem edge changes coverage along its full height at once.
 At 10 px for ? ® в Д and 12 px for ¾ ↕, the ceiling and the next integer
 weight must give identical masks, including individual RGB channels.
@@ -223,7 +236,11 @@ python tests/core_warnings.py
 The standard Windows check runs the full scan. It adds seven intermediate
 weights per slope and two more horizontal phases for each antialiasing mode.
 The optional comparison counts exact mask or origin changes per glyph and
-mode. It requires the same cmap and glyph order. The report in
+mode. It requires the same cmap and glyph order. With `--full --baseline`
+the report also lists `new_rgb` and `resolved_rgb` for changed core
+glyphs at each origin, including those that pass grayscale. These use
+mean channel coverage before display blending. Review them independently
+of the grayscale and monochrome flags. The report in
 `build/legibility.json` includes `operators` for 1,344,000 adjacent-weight
 comparisons from 9 to 18 px, covering all four forms, both slopes, three
 positions and two smoothing paths. Every step must be within 5% in total

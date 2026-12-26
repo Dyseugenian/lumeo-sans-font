@@ -1,7 +1,7 @@
 """Check actual stroke placement, disconnected pixels and heavy UI text."""
+from argparse import ArgumentParser
 from contextlib import ExitStack
 from pathlib import Path
-import sys
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
@@ -22,6 +22,60 @@ DETAILS = {
     ("Italic", 400): [(11, "gray", "Ы"), (9, "mono", "9")],
     ("Italic", 900): [(9, "mono", "Ыы"), (12, "mono", "№ы"), (14, "mono", "69")],
 }
+
+# These origins lost detail in averaged RGB without a new grayscale flag.
+# Keep the weights above the cap to exercise the actual capped instances.
+RGB_DETAILS = (
+    ("Regular", 10, "‰", 1, (650, 700, 750, 800, 850, 900)),
+    ("Regular", 11, "‰", 1, (700,)),
+    ("Regular", 12, "®", 1, (900,)),
+    ("Italic", 10, "‰", 1, (350, 400, 500, 750)),
+    ("Italic", 10, "¢", 2, (250, 300)),
+    ("Italic", 10, "%", 1, (400,)),
+    ("Italic", 11, "®", 2, (300,)),
+)
+
+
+def check_crowding(dw, path, ids, slope):
+    """Check RGB independently and test the new fits in shaped pairs."""
+    font = hb.Font(hb.Face(path.read_bytes()))
+    count = 0
+    for weight in range(200, 901, 50):
+        face = instance(dw, path, weight)
+        try:
+            for style, px, c, phase, weights in RGB_DETAILS:
+                if slope == style and weight in weights:
+                    b = mask(dw, face, ids[c], px, "rgb", phase)
+                    assert shape(rgb_average(b), TARGETS[c]), (style, px, c, weight, phase)
+                    count += 1
+            for px in range(12, 16):
+                if px > 12:
+                    check_neighbors(dw, face, font, weight, slope, px)
+                if px == 12 and slope == "Regular":
+                    continue
+                chars = "©«»№‰®" if px > 12 else "®"
+                if px > 12:
+                    mono = '«»©®' + ('!?' if px >= 14 else '')
+                    for c in mono:
+                        b = mask(dw, face, ids[c], px, "mono")
+                        assert shape(b, TARGETS[c], True), (slope, weight, px, c, "mono")
+                        count += 1
+                for c in chars:
+                    for mode in ("gray", "rgb"):
+                        for phase in range(3):
+                            b = mask(dw, face, ids[c], px, mode, phase)
+                            if mode == "rgb":
+                                b = rgb_average(b)
+                            tag = slope, weight, px, c, mode, phase
+                            check_pixels(b, TARGETS[c][1], tag)
+                            # The tiny italic R resolves at one RGB origin
+                            # at 12 ppem. Keep that specific origin intact.
+                            if px != 12 or mode == "gray" or phase == int(weight >= 500):
+                                assert shape(b, TARGETS[c]), ("crowded symbol", tag)
+                            count += 1
+        finally:
+            release(face)
+    return count
 
 
 def check_clearances(dw, path, ids, slope):
@@ -115,7 +169,7 @@ def check_symbols(dw, path, ids, slope, px, cap):
     chars = "©«»№%‰"
     if px == 9:
         chars += "™¢§" + ("®" if slope == "Regular" else "")
-    elif px == 10 or (px, slope) in ((11, "Italic"), (12, "Regular")):
+    elif px in (10, 12) or (px, slope) == (11, "Italic"):
         chars += "®"
     previous = {}
     count = 0
@@ -180,7 +234,7 @@ def check_switches(dw, path, ids):
                             assert 20 * delta <= sum(left.values()), (weight, c, px, mode, phase)
 
 
-def check(folder):
+def check(folder, focused=False):
     dw = factory()
     count = 0
     try:
@@ -188,6 +242,9 @@ def check(folder):
             path = folder / "variable" / f"LumeoSansVariable-{slope}.ttf"
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CHARS}
+            count += check_crowding(dw, path, ids, slope)
+            if focused:
+                continue
             check_clearances(dw, path, ids, slope)
             for px, cap in ((9, 700), (10, 750), (11, 800), (12, 850)):
                 count += check_symbols(dw, path, ids, slope, px, cap)
@@ -215,8 +272,13 @@ def check(folder):
                     release(face)
     finally:
         release(dw)
-    print(f"DirectWrite small text: {count:,} mask checks across {len(CHARS)} characters")
+    scope = "crowded symbols" if focused else f"{len(CHARS)} characters"
+    print(f"DirectWrite small text: {count:,} mask checks across {scope}")
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "fonts")
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="?", type=Path, default=ROOT / "fonts")
+    parser.add_argument("--focused", action="store_true", help="Quick RGB and symbol checks at 10–15 px")
+    args = parser.parse_args()
+    check(args.folder, args.focused)
