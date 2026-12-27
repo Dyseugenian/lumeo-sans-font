@@ -196,7 +196,9 @@ def audit(folder, baseline):
         probe = hb.Font(variable[base])
         for w in (*range(100, 201), 199.99, 201):
             probe.set_variations({"wght": w})
-            coordinate, = probe.get_var_coords_normalized()
+            coordinate, optical = probe.get_var_coords_normalized()
+            if optical != 0:
+                errors.append(f"{base} weight {w} changed default optical size")
             if (coordinate == -1) != (w <= 200):
                 errors.append(f"{base} weight {w} has unexpected floor coordinate {coordinate}")
     for style, weight in STYLES.items():

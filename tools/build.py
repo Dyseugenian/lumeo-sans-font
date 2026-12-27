@@ -16,6 +16,7 @@ from tiny_hints import fit_tiny, fit_transitions
 from detail_fit import fit_details
 from rounding import match_static
 from compact import compact
+from optical_size import TEXT, DISPLAY, static_size
 from consistency import prepare_spacing, fit_consistency
 from core_outlines import resolve
 from export_glyphs import prune
@@ -188,7 +189,9 @@ def install(stage, output, kind):
             file.replace(folder / file.name)
 
 
-def build(output=ROOT, weight_hints="reviewed"):
+def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
+    if static_opsz is not None and (not TEXT <= static_opsz <= DISPLAY or output.resolve() == ROOT):
+        raise ValueError(f"Use a separate output folder and a static optical size of {TEXT}–{DISPLAY}")
     with TemporaryDirectory(dir=ROOT) as tmp:
         static, variable = Path(tmp) / "static", Path(tmp) / "variable"
         static.mkdir()
@@ -257,15 +260,27 @@ def build(output=ROOT, weight_hints="reviewed"):
                 finish_details(font, style.endswith("Italic"), STYLES[style])
             save(font, static, name, defer_web=STYLES[style] > 700)
         cap_weights(static, variable)
+        if static_opsz is not None:
+            # Apply only after all variable and small-size fitting has finished.
+            # The regular release always ships the named text-size instances.
+            for style, weight in STYLES.items():
+                name = f"LumeoSans-{style}"
+                with TTFont(static / (name + ".ttf"), recalcTimestamp=False) as font:
+                    static_size(font, weight, static_opsz)
+                    font.save(static / (name + ".ttf"))
+                    font.flavor = "woff2"
+                    font.save(static / (name + ".woff2"))
         install(static, output, "static")
-        install(variable, output, "variable")
+        if static_opsz is None:
+            install(variable, output, "variable")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT)
+    parser.add_argument("--static-opsz", type=float, help="Export only fixed-size static faces to --output")
     parser.add_argument("--weight-hints", choices=["reviewed", "original", "blended"], default="reviewed")
     args = parser.parse_args()
     if args.weight_hints != "reviewed" and args.output.resolve() == ROOT:
         parser.error("Use --output build/... for calibration builds")
-    build(args.output, args.weight_hints)
+    build(args.output, args.weight_hints, args.static_opsz)

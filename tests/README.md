@@ -33,6 +33,8 @@ Review flagged runs at native size, including adjacent weights and positions. Th
 
 ## Static and variable fonts
 
+Static comparisons use the text setting (`opsz=16`). The browser canvas pins that coordinate for parity, and the specimen tests automatic and manual sizing separately. [optical_spacing.py](optical_spacing.py) runs in the family checks. It checks the small-size plateau, progressive tightening of mixed-script and numeric strings, stable tabular columns, and agreement between HarfBuzz and FreeType advances in both slopes.
+
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
 On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. The same area comparison covers upright B, В and 8 at 14–19 px for each integer weight from 200 through 900. Browser tests include Свет в мастерской and At 06:45.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added an optical size axis to both variable fonts for weights 100–900.
+  Text spacing stays unchanged through optical size 18. Larger sizes use
+  tighter spacing for Latin, Cyrillic, proportional figures and signs.
+  The specimen includes an automatic setting and a text-size comparison.
+
 - Tightened proportional digits, common currency signs, operators and
   punctuation to match the spacing of Latin and Cyrillic text. Preserved
   tabular digits and separators for clocks and prices. Text may reflow.

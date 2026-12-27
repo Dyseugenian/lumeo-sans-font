@@ -239,6 +239,27 @@ Full-size proportional digits and common signs use the same spacing groups. Roun
 
 [Pair adjustments](../tools/consistency.py) preserve clearance between a decimal separator and a footed 1, between selected digits and after % before Latin or Cyrillic o. These pairs risk touching at 9–10 px. Outlines, left sidebearings and mark anchors stay in the original coordinate system. Matching isolated glyphs can still land on different subpixels in running text. Check both letter clearance and paragraphs after changing advances.
 
+## Optical sizing
+
+The upright and italic variables use the registered [OpenType optical size axis](https://learn.microsoft.com/en-us/typography/opentype/spec/dvaraxistag_opsz). Its values represent typographic points. Apps decide whether to follow the displayed size and how to map it to the axis. A fixed `font-variation-settings: "opsz" 32` overrides automatic sizing. For comparisons keep the same font size and weight on both sides.
+
+| Optical size | Fraction of display adjustment |
+| --- | ---: |
+| 16 (default) through 18 | 0% |
+| 24 | 32% |
+| 32 | 75% |
+| 48 and above | 100% |
+
+The [spacing classes](../sources/optical-size.json) contain the full reductions in 2048-unit em coordinates at Regular and Black, followed by the affected characters. The first reduction applies through Regular. Above Regular the reduction tapers linearly to the second value. The [compiler](../tools/optical_size.py) applies the same relationship to related accents and proportional alternates, respecting inherited composite metrics. Tight pairs, overhangs and tabular digits and separators keep extra clearance. The curve changes horizontal advances only. Point order, stroke shapes, vertical metrics and the small-size weight cap stay in place.
+
+The compiler adds the axis after the weight-only fitting passes. It extends the weight variation stores with a neutral optical coordinate, adds matching advance deltas to HVAR and the second gvar phantom point, and removes the extra coordinate from the hint stack before the weight program runs.
+
+The 18 standard static files use the text setting. For an application that requires a fixed display fit, export all 18 static styles in both formats to a separate folder. This local export uses the normal family and file names, so use it separately from the text files.
+
+```sh
+python tools/build.py --static-opsz 48 --output build/display
+```
+
 ## Local preview
 
 Open [examples/index.html](../examples/index.html) from a checkout or the extracted Complete archive. Both stylesheets load the current WOFF2 files directly. Refresh the page after a build. Use **Thin · 64 px** to inspect the light endpoint or **Swap scripts** to change the reading order. The controls are in English. If Unicode coverage changes, update the character map ranges in the same file.

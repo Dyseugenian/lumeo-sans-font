@@ -25,12 +25,15 @@ def factory():
     return result
 
 
-def instance(dw, path, weight):
+def instance(dw, path, weight, opsz=None):
     file, reference, face = PTR(), PTR(), PTR()
     method(dw, 7, W.LPCWSTR, PTR, PTR)(dw, str(Path(path).resolve()), None, C.byref(file))
-    axis = AxisValue(int.from_bytes(b"wght", "little"), weight)
+    values = [AxisValue(int.from_bytes(b"wght", "little"), weight)]
+    if opsz is not None:
+        values.append(AxisValue(int.from_bytes(b"opsz", "little"), opsz))
+    axes = (AxisValue * len(values))(*values)
     method(dw, 48, PTR, C.c_uint32, C.c_int, PTR, C.c_uint32, PTR)(
-        dw, file, 0, 0, C.byref(axis), 1, C.byref(reference))
+        dw, file, 0, 0, axes, len(values), C.byref(reference))
     method(reference, 17, PTR)(reference, C.byref(face))
     release(reference)
     release(file)

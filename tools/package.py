@@ -38,8 +38,8 @@ def collect(version):
                 if bool(face["OS/2"].fsSelection & 1) != italic:
                     raise ValueError(f"Wrong slope in {path.name}")
                 if path.parent.name == "variable":
-                    axes = [(a.axisTag, a.minValue, a.maxValue) for a in face["fvar"].axes]
-                    if axes != [("wght", 100, 900)]:
+                    axes = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in face["fvar"].axes]
+                    if axes != [("wght", 100, 400, 900), ("opsz", 16, 16, 48)]:
                         raise ValueError(f"Wrong axis range in {path.name}: {axes}")
                 elif face["OS/2"].usWeightClass != STYLES[path.stem.split("-")[1]]:
                     raise ValueError(f"Wrong weight in {path.name}")

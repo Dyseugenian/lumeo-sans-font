@@ -46,6 +46,27 @@
       el('all').childElementCount === Number(el('count').textContent), 'Glyph map')
   }
   el('reset').click()
+  check(el('optical').value === 'auto', 'Optical default')
+  el('reference').value = 'text'
+  el('passage').value = 'numbers'
+  el('reference').dispatchEvent(new Event('change'))
+  const lineWidth = id => {
+    const p = el(id).querySelector('p')
+    p.style.width = 'max-content'
+    const width = p.getBoundingClientRect().width
+    p.style.removeProperty('width')
+    return width
+  }
+  check(lineWidth('currentText') === lineWidth('otherText'), 'Small text spacing')
+  el('bodySize').value = 'var(--size)'
+  el('bodySize').dispatchEvent(new Event('change'))
+  for (const mode of ['auto','16','48']) {
+    el('optical').value = mode
+    el('optical').dispatchEvent(new Event('input', {bubbles:true}))
+    const current = lineWidth('currentText'), reference = lineWidth('otherText')
+    check(mode === '16' ? current === reference : current < reference, 'Optical size '+mode)
+  }
+  el('reset').click()
   check(el('weight').value === '400' && !el('dark').checked && !el('italic').checked, 'Reset')
   check(bodyMatches('16px'), 'Reading reset')
   el('compare').click()

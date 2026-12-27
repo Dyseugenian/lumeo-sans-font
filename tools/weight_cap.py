@@ -132,6 +132,8 @@ def apply_cap(font, weight, rows):
 
 
 def finish(static, variable):
+    from optical_size import add_axis
+
     for base in ('Regular', 'Italic'):
         source = variable / f'LumeoSansVariable-{base}.ttf'
         rows, face = targets(source)
@@ -144,6 +146,8 @@ def finish(static, variable):
             if weight is None:
                 blend_steps(font, face, base, rows)
             finish_details(font, base == "Italic", weight)
+            if weight is None:
+                add_axis(font)
             font.save(path)
             font.flavor = 'woff2'
             font.save(path.with_suffix('.woff2'))

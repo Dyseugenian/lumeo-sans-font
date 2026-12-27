@@ -125,8 +125,10 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
         assert names.getDebugName(16) == "Lumeo Sans Variable", name
         assert names.getDebugName(5) == f"Version {VERSION}", name
         assert names.getDebugName(6) == name, name
-        axis, = font["fvar"].axes
-        assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 100, 400, 900), name
+        axes = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes]
+        assert axes == [("wght", 100, 400, 900), ("opsz", 16, 16, 48)], name
+        assert all(i.coordinates["opsz"] == 16 for i in font["fvar"].instances), name
+        assert any(a.AxisTag == "opsz" for a in font["STAT"].table.DesignAxisRecord.Axis)
         mapping = font["avar"].segments["wght"]
         assert mapping[-1] == mapping[-10922 / 16384] == -1, name
         assert mapping[-5461 / 16384] == -5461 / 16384, name
@@ -146,7 +148,10 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
         assert a.getCoordinates(ttf["glyf"]) == static["glyf"][glyph].getCoordinates(static["glyf"]), (name, glyph)
         assert getattr(a, "program", None) == getattr(b, "program", None), (name, glyph)
         assert ttf["gvar"].variations[glyph] == woff["gvar"].variations[glyph], (name, glyph)
-    print(name, "wght 100-900 OK")
+    print(name, "wght 100-900, opsz 16-48 OK")
+
+from optical_spacing import check_optical
+check_optical()
 
 if sys.platform == "win32":
     import subprocess

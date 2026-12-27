@@ -59,8 +59,12 @@ async function run(){
     for (const [file, weights] of [[name+".ttf", weight], [name+".woff2", weight],
                                    [variable+".ttf", "100 900"], [variable+".woff2", "100 900"]]){
       const family = file.replace(/[^a-zA-Z0-9]/g, "");
-      if (![...document.fonts].some(f=>f.family===family))
-        document.fonts.add(await new FontFace(family, "url("+file+")", {weight:String(weights)}).load());
+      if (![...document.fonts].some(f=>f.family===family)){
+        // Match the native static text instance even at large canvas sizes.
+        const props={weight:String(weights)};
+        if(weights==="100 900") props.variationSettings='"opsz" 16';
+        document.fonts.add(await new FontFace(family, "url("+file+")", props).load());
+      }
       families.push(family);
     }
     function compare(px,text,dark,scale=1){

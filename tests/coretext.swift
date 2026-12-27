@@ -28,9 +28,12 @@ for (style, instances) in faces {
         if weight > 0 {
             let tag = NSNumber(value: 0x77676874)  // wght
             let axes = CTFontCopyVariationAxes(base) as? [[String: Any]] ?? []
-            precondition(axes.count == 1
+            precondition(axes.count == 2
                          && (axes[0][kCTFontVariationAxisMinimumValueKey as String] as? NSNumber)?.intValue == 100
-                         && (axes[0][kCTFontVariationAxisMaximumValueKey as String] as? NSNumber)?.intValue == 900,
+                         && (axes[0][kCTFontVariationAxisMaximumValueKey as String] as? NSNumber)?.intValue == 900
+                         && (axes[1][kCTFontVariationAxisIdentifierKey as String] as? NSNumber)?.intValue == 0x6f70737a
+                         && (axes[1][kCTFontVariationAxisMinimumValueKey as String] as? NSNumber)?.intValue == 16
+                         && (axes[1][kCTFontVariationAxisMaximumValueKey as String] as? NSNumber)?.intValue == 48,
                          "Unexpected axes in \(style)")
             let descriptor = CTFontDescriptorCreateWithAttributes(
                 [kCTFontVariationAttribute: [tag: NSNumber(value: weight)]] as CFDictionary)

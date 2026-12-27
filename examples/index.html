@@ -29,7 +29,9 @@ section,details{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .pair>*{min-width:0;overflow-wrap:anywhere}
 .sample{font-weight:var(--weight);font-style:var(--style);font-size:var(--size);line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
-.abc{letter-spacing:.02em}.card,.editor{background:var(--panel);border-radius:12px;padding:20px}
+.card,.editor{background:var(--panel);border-radius:12px;padding:20px}
+#optical{font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px}
+#otherText{font-variation-settings:normal}
 .reading-head{margin-bottom:20px}.reading-head h2{margin:0}
 #reading{container-type:inline-size}
 #reading [hidden]{display:none}
@@ -68,6 +70,13 @@ footer{padding:22px 0;font-size:14px}
 <div id="presets" role="group" aria-label="Weight presets"></div>
 </div>
 <label>Size <input id="size" type="range" min="9" max="96" value="32"><output id="sizeValue"></output></label>
+<label>Optical size <select id="optical">
+<option value="auto">Auto</option>
+<option value="16">Text · 16</option>
+<option value="24">24</option>
+<option value="32">32</option>
+<option value="48">Display · 48</option>
+</select></label>
 <label><input id="italic" type="checkbox"> Italic</label>
 <label><input id="dark" type="checkbox"> Dark</label>
 <button id="swap">Swap scripts</button><button id="thin">Thin · 64 px</button><button id="reset">Reset</button>
@@ -91,6 +100,7 @@ footer{padding:22px 0;font-size:14px}
 <h2>Reading</h2>
 <label>Compare with <select id="reference">
 <option value="">Off</option>
+<option value="text">Lumeo · Text spacing</option>
 <option value="original">Lumeo · Before spacing</option>
 <option value="inter">Inter</option>
 <option value="roboto">Roboto</option>
@@ -214,6 +224,15 @@ let activeFace
 function comparisonFont() {
   const ref = el('reference').value
   if (!ref) { activeFace = null; return }
+  el('otherText').style.fontVariationSettings = ref === 'text' ? '"opsz" 16' : 'normal'
+  if (ref === 'text') {
+    activeFace = null
+    el('otherTitle').textContent = 'Lumeo Sans · Text spacing'
+    el('otherText').style.fontFamily = '"Lumeo Sans Variable"'
+    el('otherText').hidden = false
+    el('fontNote').textContent = ''
+    return
+  }
   const requested = Number(el('weight').value)
   const italic = el('italic').checked && ref !== 'golos'
   const style = italic ? 'italic' : 'normal'
@@ -278,6 +297,8 @@ el('passage').onchange = comparisonText
 for (const editor of document.querySelectorAll('.editor')) editor.oninput = comparisonText
 function update() {
   const italic = el('italic').checked
+  const optical = el('optical').value
+  document.querySelector('main').style.fontVariationSettings = optical === 'auto' ? 'normal' : '"opsz" '+optical
   root.style.setProperty('--weight', el('weightValue').value = el('weight').value)
   for (const button of el('presets').children) {
     button.setAttribute('aria-pressed', button.textContent === el('weight').value)
@@ -312,6 +333,7 @@ function setStyle(w,px) {
 el('bodySize').onchange = () => el('reading').style.setProperty('--body-size', el('bodySize').value)
 el('thin').onclick = () => setStyle(100,64)
 el('reset').onclick = () => {
+  el('optical').value = 'auto'
   el('reference').value = ''
   el('passage').value = 'both'
   showComparison()

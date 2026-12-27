@@ -6,6 +6,8 @@ Lumeo Sans is a free, open-source **Latin and Cyrillic UI font** for desktop app
 
 Choose from **18 static styles** or **two variable fonts** with upright and italic designs. Both variable fonts cover 100–900. Weights 100–200 share the ExtraLight drawing to keep thin strokes visible.
 
+In this checkout, both variable fonts also include optical sizing. In supporting apps, headings and large numbers fit more compactly as the type gets larger. The text setting keeps the existing spacing through optical size 18. The effect reaches its maximum at 48. Static fonts retain the text setting.
+
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 
 ## Type in use
@@ -37,10 +39,15 @@ TrueType instructions use the original outlines.
 ```html
 <link rel="stylesheet" href="./web/variable/variable.css">
 <style>
-  body { font: 400 1rem/1.5 "Lumeo Sans Variable", sans-serif; }
+  body {
+    font: 400 1rem/1.5 "Lumeo Sans Variable", sans-serif;
+    font-optical-sizing: auto;
+  }
   time, .price { font-variant-numeric: tabular-nums; }
 </style>
 ```
+
+To compare both settings, open the [local specimen](examples/index.html), set **Body size** to **Match slider**, then choose **Lumeo · Text spacing** under **Compare with**. Move the size slider from 16 to 48. To keep the text spacing at all sizes on the web, use `font-optical-sizing: none`. See [optical sizing](docs/build.md#optical-sizing) for manual settings and fixed-size exports.
 
 ## License
 
