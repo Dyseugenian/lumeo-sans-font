@@ -28,23 +28,40 @@ def recipe():
 
 def outline_moves(font):
     """Full display offsets at Regular and Black, in the glyph's own slope."""
-    shear = recipe()["outlineShear"] if font["post"].italicAngle else 0
+    italic = bool(font["post"].italicAngle)
+    shear = recipe()["outlineShear"] if italic else 0
+    # In these masters accented forms start with the base contours.
+    # Only move points in that prefix, never the following mark contours.
+    families = {}
+    for code, name in font.getBestCmap().items():
+        root = unicodedata.normalize("NFD", chr(code))[0]
+        families.setdefault(root, set()).add(name)
 
     def offset(x, y):
         return otRound(x + shear * y), y
 
     for base, profile in recipe()["outlines"].items():
-        names = (base,) if base == "uni20BD" else (base, base + ".tf")
-        for name in names:
+        layout = profile.get("italic", profile) if italic else profile
+        ends = layout["ends"]
+        start, shift = layout.get("shift", (0, 0))
+        names = {base}
+        if profile.get("tabular"):
+            names.add(base + ".tf")
+        for root in profile.get("bases", ""):
+            names.update(families[root])
+        moves = {}
+        for indices, regular, black in profile["moves"]:
+            for point in indices:
+                i = point + shift if point >= start else point
+                if not 0 <= i <= ends[-1] or i in moves:
+                    raise ValueError(f"Invalid optical point {i} in {base}")
+                moves[i] = offset(*regular), offset(*black)
+        for name in sorted(names):
             glyph = font["glyf"][name]
-            if glyph.isComposite() or list(glyph.endPtsOfContours) != profile["ends"]:
+            if glyph.isComposite() or list(glyph.endPtsOfContours[:len(ends)]) != ends:
                 raise ValueError(f"Review optical point order for {name}")
-            moves = {}
-            for indices, regular, black in profile["moves"]:
-                for i in indices:
-                    if not 0 <= i < len(glyph.coordinates) or i in moves:
-                        raise ValueError(f"Invalid optical point {i} in {name}")
-                    moves[i] = offset(*regular), offset(*black)
+            if name in (base, base + ".tf") and len(glyph.endPtsOfContours) != len(ends):
+                raise ValueError(f"Review optical contour count for {name}")
             yield name, moves
 
 
@@ -94,15 +111,23 @@ def static_size(font, weight, size):
         advance, left = font["hmtx"][name]
         delta = t * (regular + heavy * (black - regular))
         font["hmtx"][name] = otRound(advance - delta), left
-    for name, moves in outline_moves(font):
-        glyph = font["glyf"][name]
-        old_min = glyph.xMin
+    glyf = font["glyf"]
+    outlines = dict(outline_moves(font))
+    for name, moves in outlines.items():
+        glyph = glyf[name]
         for i, (regular, black) in moves.items():
             glyph.coordinates[i] = tuple(
                 otRound(p + t * (a + heavy * (b - a)))
                 for p, a, b in zip(glyph.coordinates[i], regular, black, strict=True))
-        # Preserve the horizontal origin when the leftmost point moves.
-        glyph.recalcBounds(font["glyf"])
+    # Preserve the horizontal origin of the base and of composites that
+    # inherit its left edge, such as the Roman numerals starting with I.
+    for name in font.getGlyphOrder():
+        glyph = glyf[name]
+        if name not in outlines and not any(
+                part.glyphName in outlines for part in getattr(glyph, "components", ())):
+            continue
+        old_min = glyph.xMin
+        glyph.recalcBounds(glyf)
         advance, left = font["hmtx"][name]
         font["hmtx"][name] = advance, left + glyph.xMin - old_min
     font["OS/2"].recalcAvgCharWidth(font)

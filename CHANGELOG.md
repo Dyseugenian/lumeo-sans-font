@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Extended the bars of capital I in heavier weights, opened Latin e and
+  Cyrillic е, ё and з, and gave the tail of g more clearance. Both slopes
+  retain the text drawings through optical size 18. The display changes
+  preserve letter widths, kerning and accent positions.
+
 - Opened the tips of 6 and 9, widened the triangle in heavier 4s and
   lowered the second bar of ₽ at display sizes in upright and italic.
   The changes apply to both proportional and tabular figures above

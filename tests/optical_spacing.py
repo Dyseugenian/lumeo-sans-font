@@ -1,6 +1,7 @@
 """Check optical outlines and the matching advances in HVAR and gvar."""
 from pathlib import Path
 import sys
+import unicodedata
 
 import freetype as ft
 import uharfbuzz as hb
@@ -20,7 +21,45 @@ def outline(face, gid):
     return face.glyph.outline.points
 
 
-def check_figures(face, slope, folder):
+def check_letters(face, static, style, weight, italic):
+    """Guard the approved terminals and leave dots and accents in place."""
+    cmap = static.getBestCmap()
+    heavy = max(0, (weight - 400) / 500)
+    exit_point = 27 if italic else 23
+    # Landmarks at full display size, independently of the compiler's recipe.
+    expected = {
+        "I": ((0, 0, -20 * heavy), (2, 0, 6 * heavy), (6, 0, 20 * heavy)),
+        "e": ((exit_point, 1, -16 - 32 * heavy),),
+        "g": ((5, 1, -16 - 31 * heavy),),
+        "з": ((5, 1, -42 * heavy), (26 + italic, 1, 28 * heavy)),
+    }
+    expected["е"] = expected["e"]
+    for cp, name in cmap.items():
+        char = chr(cp)
+        base = unicodedata.normalize("NFD", char)[0]
+        if base not in expected or (base == "I" and char != base):
+            continue
+        gid = static.getGlyphID(name)
+        body = len(static["glyf"][cmap[ord(base)]].coordinates)
+        display = list(static["glyf"][name].coordinates)
+        face.set_var_design_coords([weight, 16])
+        text = outline(face, gid)
+        assert display[body:] == text[body:], (style, char, "moved accent")
+        for size, scale in ((18, 0), (32, .75), (48, 1)):
+            face.set_var_design_coords([weight, size])
+            points = outline(face, gid)
+            key = style, char, size
+            if size == 18 or (weight <= 400 and base in "Iз"):
+                assert points == text, key
+            if size == 48:
+                assert points == display, key
+            for i, axis, delta in expected[base]:
+                assert abs(points[i][axis] - text[i][axis] - scale * delta) <= 1, (key, i)
+    for name in ("romanone", "romantwo", "romanthree", "romanfour", "romannine"):
+        assert static["hmtx"][name][1] == static["glyf"][name].xMin, (style, name)
+
+
+def check_outlines(face, slope, folder):
     """Compare the fixed export with actual variable outlines at named weights."""
     for style, weight in STYLES.items():
         if style_slope(style) != slope:
@@ -28,6 +67,7 @@ def check_figures(face, slope, folder):
         with TTFont(folder / f"LumeoSans-{style}.ttf") as static:
             original = {n: list(static["glyf"][n].coordinates) for n in FIGURES}
             static_size(static, weight, 48)
+            check_letters(face, static, style, weight, slope == "Italic")
             heavy = max(0, (weight - 400) / 500)
             for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
                 face.set_var_design_coords([weight, size])
@@ -73,7 +113,7 @@ def check_optical(folder=ROOT / "fonts/variable"):
         path = folder / f"LumeoSansVariable-{slope}.ttf"
         face = ft.Face(str(path))
         font = hb.Font(hb.Face(path.read_bytes()))
-        check_figures(face, slope, folder.parent / "static")
+        check_outlines(face, slope, folder.parent / "static")
         for weight in (*range(100, 901, 50), 437, 649, 701):
             font.set_variations({"wght": weight, "opsz": 16})
             original = [run(font, line) for line in LINES]

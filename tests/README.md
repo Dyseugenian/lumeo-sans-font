@@ -37,7 +37,7 @@ Review flagged runs at native size, including adjacent weights and positions. Th
 
 Static comparisons use the text setting (`opsz=16`). The browser canvas pins that coordinate for parity, and the specimen tests automatic and manual sizing separately. [optical_spacing.py](optical_spacing.py) runs in the family checks. It checks the small-size plateau, progressive tightening of mixed-script and numeric strings, stable tabular columns, and agreement between HarfBuzz and FreeType advances in both slopes.
 
-At each named weight it also checks the unhinted points of 4, 6, 9, their tabular forms and ₽. Optical sizes 16 and 18 must match the static text outlines. At 32 the display adjustments must reach 75% strength, and at 48 they must match the fixed display export. Unaffected points must remain fixed.
+At each named weight it also checks the unhinted outlines of I, e, е, ё, з, g, 4, 6, 9, the tabular figures and ₽. Optical sizes 16 and 18 must match the static text outlines. At 32 the display adjustments must reach 75% strength, and at 48 they must match the fixed display export. Accents must stay fixed. The tests also check left bearings in Roman numerals that begin with I.
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
