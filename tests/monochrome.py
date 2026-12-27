@@ -14,6 +14,11 @@ SYMBOLS = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~±−×÷≈≠≤≥∞√∑∏�
 
 def mask(dw, face, gid, size, mode, phase=0, *, allow_empty=False):
     run = Run(face, size, 1, C.pointer(C.c_uint16(gid)))
+    return run_mask(dw, run, mode, phase, allow_empty=allow_empty)
+
+
+def run_mask(dw, run, mode, phase=0, *, allow_empty=False):
+    """Rasterize the complete run, retaining fractional advances and origin."""
     analysis, box = PTR(), W.RECT()
     # IDWriteFactory2::CreateGlyphRunAnalysis. Use natural symmetric for both AA paths.
     analyze = method(dw, 30, PTR, PTR, C.c_int, C.c_int, C.c_int, C.c_int,
@@ -28,7 +33,7 @@ def mask(dw, face, gid, size, mode, phase=0, *, allow_empty=False):
         if not length:
             if allow_empty:
                 return box.left, box.top, width, b""
-            raise AssertionError((gid, size, mode, "blank"))
+            raise AssertionError((list(run.indices[:run.count]), run.size, mode, "blank"))
         data = C.create_string_buffer(length)
         method(analysis, 4, C.c_int, PTR, PTR, W.UINT)(
             analysis, texture, C.byref(box), data, length)

@@ -6,7 +6,7 @@ from functools import lru_cache
 import freetype as ft
 
 from consistency import AA
-from detail_fit import interpolate, move_groups, static_moves
+from detail_fit import interpolate, move_groups, static_moves, validate_points
 from masters import SOURCES
 from mono_hints import MONO
 from small_sizes import append
@@ -320,7 +320,45 @@ def open_details(font, slope, profiles, weight):
             append(font, cmap[ord(char)], ends, code)
 
 
+@lru_cache(maxsize=1)
+def digit_spacing():
+    return json.loads((SOURCES / "hinting/digits-9.json").read_text("utf8"))
+
+
+def fit_digits(font, italic, weight):
+    """Keep adjacent figures separate at 9 ppem without changing advances."""
+    if weight is not None and weight <= 300:
+        return
+    profiles = digit_spacing()
+    slope = "Italic" if italic else "Regular"
+    for name, (ends, points, shifts) in (profiles["Shared"] | profiles[slope]).items():
+        # Signed horizontal shifts in 1/64 px, from Light through Bold.
+        groups = [[1, *ids] for ids in points]
+        seen = set()
+        for ids in points:
+            validate_points(1, ids, ends[-1] + 1, seen)
+        rows = list(zip(range(300, 701, 100), shifts, strict=True))
+        if any(len(row) != len(groups) for row in shifts) or any(shifts[0]):
+            raise ValueError(f"Review 9 px spacing for {name}")
+        guard = gate(9)
+        if weight is None:
+            guard += f" PUSH[] {WEIGHT} RS[] PUSH[] {normalized(300)+1} GT[] AND[]"
+            moves = interpolate(rows) + move_groups(groups)
+        else:
+            moves = static_moves(groups, dict(rows)[min(weight, 700)])
+        if name == "one":
+            # Use the scaled master thickness instead of snapping the foot
+            # to a full pixel at Regular. The Light fit ends at 31/64 px,
+            # one unit below the scaled outline. Bold reaches one full row.
+            moves += assemble("SVTCA[0] " + " ".join(
+                f"PUSH[] {i} 1 GC[1] PUSH[] 1 SUB[] PUSH[] 64 MIN[] SCFS[]" for i in (1, 2, 8, 9)))
+        if moves:
+            append(font, name, ends,
+                   assemble(f"{guard} IF[] PUSH[] 1 SZPS[]") + moves + assemble("EIF[]"))
+
+
 def finish_details(font, italic, weight):
     anchor_quotes(font, italic, weight)
     open_details(font, "Italic" if italic else "Regular", clearances(), weight)
     fit_symbols(font, italic, weight)
+    fit_digits(font, italic, weight)

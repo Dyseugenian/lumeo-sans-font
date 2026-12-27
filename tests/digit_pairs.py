@@ -1,0 +1,67 @@
+"""Check the space between shaped digits at 9 ppem in DirectWrite."""
+import ctypes as C
+from math import ceil, floor
+
+import uharfbuzz as hb
+
+from contexts import shape
+from grid import PTR, ROOT, Run, release
+from instances import factory, instance
+from monochrome import mask, run_mask
+
+
+def check_pair(dw, face, font, text, tabular, italic, weight):
+    pair = shape(font, text, {"tnum": tabular})
+    assert len(pair) == 2 and all(gid and not (x or y) for gid, _, _, x, y in pair)
+    ids = (C.c_uint16 * 2)(*(g[0] for g in pair))
+    advances = (C.c_float * 2)(*(g[2] * 9 / font.face.upem for g in pair))
+    run = Run(face, 9, 2, ids, C.cast(advances, PTR))
+    for mode, channels in (("gray", 1), ("rgb", 3)):
+        for phase in range(3):
+            left, top, width, data = run_mask(dw, run, mode, phase)
+            tag = text, tabular, italic, weight, mode, phase
+            assert top == -6 and len(data) == 6 * width * channels, tag
+            # Follow the boundary between the two advances, allowing for
+            # italic slant. Test complete rows, including both feet and caps.
+            for row in range(6):
+                center = advances[0] + phase / 3 - left - .5
+                if italic:
+                    center += .18 * (2.5 - row)
+                start, end = ceil(center - 1.25), floor(center + 1.25)
+                assert 0 <= start <= end < width, tag
+                offsets = ((row * width + x) * channels for x in range(start, end + 1))
+                gap = min(sum(data[i:i+channels]) for i in offsets)
+                # A dark bridge across the entire gap hides separation.
+                # Keep a lighter gap for the reported pair at the baseline.
+                limit = 128 if text == "12" and row == 5 else 150
+                assert gap < channels * limit, (tag, row, gap / channels)
+            if text == "12" and not tabular and weight == 400:
+                _, _, w, ink = mask(dw, face, ids[0], 9, mode, phase)
+                foot = sum(ink[-w * channels:]) / (255 * channels)
+                assert 1.5 < foot < 2.8, (tag, foot)
+
+
+def main():
+    dw = factory()
+    count = 0
+    try:
+        for slope in ("Regular", "Italic"):
+            path = ROOT / "fonts/variable" / f"LumeoSansVariable-{slope}.ttf"
+            font = hb.Font(hb.Face(path.read_bytes()))
+            for weight in sorted(set(range(100, 901, 50)) | {649, 675, 699, 701}):
+                font.set_variations({"wght": weight})
+                face = instance(dw, path, weight)
+                try:
+                    for tabular in (False, True):
+                        for n in range(100):
+                            check_pair(dw, face, font, f"{n:02}", tabular, slope == "Italic", weight)
+                            count += 6
+                finally:
+                    release(face)
+    finally:
+        release(dw)
+    print(f"{count:,} DirectWrite digit pairs passed at 9 px")
+
+
+if __name__ == "__main__":
+    main()

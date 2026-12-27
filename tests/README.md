@@ -13,6 +13,12 @@ Each entry in [grid.txt](grid.txt) records the height above the baseline and dep
 
 The test detects vertical alignment changes. It does not evaluate interior strokes, kerning, color contrast or other rasterizers. A different DirectWrite version can produce a different edge. Inspect failures before updating expectations.
 
+## Two-digit numbers at 9 px
+
+`python tests/digit_pairs.py` shapes 00 through 99 with proportional and tabular figures in both slopes. The Windows suite runs it at 21 weights, three horizontal origins and two antialiasing modes. It measures the lightest pixel near the boundary between digits on each row, following the italic slant. RGB samples use the channel mean before display gamma. A minimum of 150/255 or darker across the gap flags a possible join. The baseline of 12 must stay below 128/255. A separate check measures the foot of proportional 1 at Regular.
+
+Review flagged runs at native size, including adjacent weights and positions. The thresholds screen for crowding and do not measure human readability. The 9 ppem adjustments in `sources/hinting/digits-9.json` specify contour ends, groups of horizontal point indices and shifts in 1/64 px for weights 300, 400, 500, 600 and 700. Heavier weights share the Bold correction.
+
 ## Static and variable fonts
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
