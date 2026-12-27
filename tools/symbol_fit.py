@@ -13,7 +13,7 @@ from weight_hints import WEIGHT, assemble, normalized
 def profiles():
     data = SOURCES / "hinting"
     result = {9: json.loads((data / "symbols-9.json").read_text("utf8"))}
-    for first in (10, 13):
+    for first in (10, 13, 16):
         rows = json.loads((data / f"symbols-{first}-{first+2}.json").read_text("utf8"))
         for px in range(first, first + 3):
             result[px] = rows[str(px)]

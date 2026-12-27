@@ -1,0 +1,93 @@
+{
+  "ExtraLight": {
+    "11": "uni1FE0",
+    "12": "uni1E2A uni20A2",
+    "16": "Ucircumflex uhungarumlaut uni01D9 uni01D9.ss07 uni0215 uni02FF uni1E04 uni1E0C uni1E24 uni1E36 uni1E38 uni1E46 uni1E5A uni1E5C uni1E6C uni1E7E uni1E88 uni1E92 uni1EA0 uni1EAC uni1EB6 uni1EB8 uni1EC6 uni1ECA uni1ECA.1 uni1EF4 uni2094"
+  },
+  "Light": {
+    "14": "uni04C8 uni1E01.1",
+    "16": "Scircumflex gbreve ohungarumlaut uni01D9 uni01D9.ss07 uni0201.1 uni020D uni02F7 uni1ED4 uni2031"
+  },
+  "Medium": {
+    "10": "iotatonos uni1F76 uni1F77",
+    "12": "underscoredblcomb uni20A2",
+    "16": "integral uni0228 uni022C uni02FB uni02FC uni02FE uni1E1A uni1E1C uni1E4C uni1E4E uni1E4E.ss07 uni1E6B.1 uni1E97.1 uni1ECB.ccmp.ss07",
+    "17": "uni1DFD",
+    "18": "uni1DD0"
+  },
+  "SemiBold": {
+    "10": "brokenbar",
+    "12": "uni20A2",
+    "13": "ogonek.o",
+    "15": "rrthook",
+    "16": "gbar jcircumflex summation u1F12F ucircumflex.1 uni01D6.1 uni01D6.1.ss07 uni01F0 uni024F uni03F6 uni046F uni1FD2.ss07 uni1FE7.ss07",
+    "17": "ogonek.O"
+  },
+  "Bold": {
+    "10": "brokenbar",
+    "11": "uni1E37.ss02.ss07 uni1E6B.1 uni1E97.1 uni1EE7.1 uni1EED.1",
+    "12": "Utilde uni1EEE",
+    "15": "uni1FE7.ss07",
+    "16": "Yogonek iotasubcomb jhookdblbar ogonek spaceopenbox uni012F.ccmp uni01BD uni01EC uni0283 uni0328 uni1DFF uni1F06 uni1F07 uni1F86 uni1F87 uni2038"
+  },
+  "ExtraBold": {
+    "11": "uni1E97.1",
+    "12": "ogonek.o uni02FF",
+    "14": "uni1DFD",
+    "15": "uni01CE.1 uni1E6B.1 uni1E97.1",
+    "16": "gbar seagullsubcomb six.dnom.ss01 six.numr.ss01 uni0191 uni02EF uni02F0 uni0356",
+    "17": "uni04DF.ss07",
+    "18": "uni2E18"
+  },
+  "Black": {
+    "15": "uni1E6D.1",
+    "16": "degreecentigrade uni01EE uni020F uni02A7 uni03F5"
+  },
+  "ExtraLightItalic": {
+    "11": "uni1FE0",
+    "12": "uni1E2A uni20A2",
+    "16": "Scircumflex Ucircumflex uhungarumlaut uni01D9 uni01D9.ss07 uni0215 uni02FF uni1E04 uni1E0C uni1E24 uni1E36 uni1E38 uni1E46 uni1E5A uni1E5C uni1E6C uni1E7E uni1E88 uni1E92 uni1EA0 uni1EAC uni1EB6 uni1EB8 uni1EC6 uni1ECA uni1ECA.1 uni1EF4 uni2094"
+  },
+  "LightItalic": {
+    "14": "uni04C8 uni1E01",
+    "16": "Scircumflex circlewhite gbreve uni01D9 uni01D9.ss07 uni02F7 uni1ED4 uni2031"
+  },
+  "MediumItalic": {
+    "10": "iotatonos uni1F76 uni1F77",
+    "11": "ae aeacute uni01E3 uni04D5",
+    "12": "underscoredblcomb uni20A2",
+    "16": "integral lrthook uni0228 uni022C uni02FB uni02FC uni1E1A uni1E1C uni1E4C uni1E4E uni1E4E.ss07 uni1E6B.1 uni1E97.1 uni1ECB.ccmp.ss07",
+    "17": "uni1DFD",
+    "18": "uni1DD0"
+  },
+  "SemiBoldItalic": {
+    "10": "brokenbar",
+    "11": "ae aeacute uni01E3 uni04D5",
+    "12": "uni20A2",
+    "13": "ogonek.o",
+    "14": "uni1E3B.ss02",
+    "15": "rrthook",
+    "16": "gbar summation u1F12F uni01D6.1 uni01D6.1.ss07 uni024F uni03F6 uni1FD2.ss07 uni1FE7.ss07"
+  },
+  "BoldItalic": {
+    "10": "brokenbar",
+    "11": "uni1E6B.1 uni1E97.1 uni1EE7.1 uni1EED.1",
+    "12": "Utilde hooksubretrocomb seagullsubcomb uni1EEE",
+    "13": "uni1EAD.ss07 uni1ED9.ss07",
+    "15": "uni1FE7.ss07",
+    "16": "Yogonek _part.f_base aringogonek jhookdblbar ogonek six.dnom.ss01 six.numr.ss01 slongstroke spaceopenbox uni012F.ccmp uni01BD uni01EC uni0283 uni02F3 uni0328 uni1DFF uni1F06 uni1F07 uni1F86 uni1F87 uni2038"
+  },
+  "ExtraBoldItalic": {
+    "11": "uni1E97.1",
+    "12": "ogonek ogonek.O ogonek.o uni012F.ccmp uni02FF uni0328",
+    "14": "uni1DFD",
+    "15": "uni1E6B.1 uni1E97.1",
+    "16": "gbar uni0191 uni02EF uni02F0 uni0356",
+    "17": "eturn uni0259 uni04DB.ss07 uni04DF.ss07",
+    "18": "uni2E18"
+  },
+  "BlackItalic": {
+    "15": "uni1E6D.1",
+    "16": "degreecentigrade uni020F uni03F5"
+  }
+}

@@ -128,7 +128,8 @@ def temporary_profile():
     try:
         yield profile
     finally:
-        deadline = time.monotonic() + 15
+        # Firefox cache workers can outlive the main process under load.
+        deadline = time.monotonic() + 120
         while True:
             try:
                 shutil.rmtree(profile)
@@ -204,6 +205,10 @@ def main():
         flags = (["-headless", "-no-remote", "-profile", profile] if "firefox" in args.browser.lower()
                  else ["--headless", "--disable-background-networking", "--no-first-run",
                        "--user-data-dir=" + profile])
+        if args.specimen and "firefox" not in args.browser.lower():
+            # The specimen exercises wide and narrow containers within
+            # a desktop viewport. A mobile media query would stack both.
+            flags.append("--window-size=1440,1000")
         proc = subprocess.Popen([args.browser, *flags, url], stderr=subprocess.DEVNULL)
         try:
             limit = time.monotonic() + 300
@@ -212,7 +217,9 @@ def main():
         finally:
             if proc.poll() is None:
                 proc.terminate()
-            proc.wait(timeout=15)
+            # A busy Windows build can leave Chromium flushing its isolated
+            # cache after the last canvas assertion. Wait before cleanup.
+            proc.wait(timeout=120)
         if not results or results[0].get("checks") != (1 if args.specimen else CHECKS):
             raise SystemExit(str(results or "No browser result"))
     print(args.browser, "specimen passed" if args.specimen else f"{CHECKS} matching canvas renders")

@@ -13,6 +13,18 @@ Each entry in [grid.txt](grid.txt) records the height above the baseline and dep
 
 The test detects vertical alignment changes. It does not evaluate interior strokes, kerning, color contrast or other rasterizers. A different DirectWrite version can produce a different edge. Inspect failures before updating expectations.
 
+## Small characters at 9–18 px
+
+`python tests/small_consistency.py` checks nine accent pairs at 9 px and
+the shared Å and Å forms at 9–18 px. It samples both slopes every 50
+weight units in grayscale and RGB at three origins and in monochrome.
+It also checks the structure of @, ©, ® and ™ at 16–18 px, the two
+9 px timestamp dots, small raised and lowered eights, the one-bit fraction
+⅛, the space between the bars in ₴, repeated stems
+and selected adjacent weight steps. In FreeType it loads the case braces
+and enclosed forms with strict instruction validation and compares the
+origins of four Roman numerals in the static and variable fonts.
+
 ## Two-digit numbers at 9 px
 
 `python tests/digit_pairs.py` shapes 00 through 99 with proportional and tabular figures in both slopes. The Windows suite runs it at 21 weights, three horizontal origins and two antialiasing modes. It measures the lightest pixel near the boundary between digits on each row, following the italic slant. RGB samples use the channel mean before display gamma. A minimum of 150/255 or darker across the gap flags a possible join. The baseline of 12 must stay below 128/255. A separate check measures the foot of proportional 1 at Regular.

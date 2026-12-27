@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Distinguished small circumflexes, carons, tildes and Greek breathings.
+  Matched the fits of Å and Å and strengthened the dots in 9 px timestamps.
+  Balanced Cyrillic stems and joins, opened small figures and the two bars
+  of ₴, and stabilized the vertical placement of text operators and dashes.
+  Extended the optical fits of @, ©, ® and ™ through 18 px.
+
+- Fixed invalid contour references in case braces and enclosed symbols.
+  Corrected composite origins in Roman numerals and rounding differences
+  in small marks between static and variable faces.
+
 - Kept the bars of Ħ, the openings in Ә and Ə and square Cyrillic dots
   clear at 10 ppem while retaining the common cap height. Distinguished
   Greek breathing marks in monochrome above weight 750.

@@ -11,6 +11,7 @@ from masters import SOURCES
 from mono_hints import MONO
 from small_sizes import append
 from symbol_fit import fit_symbols
+from text_fit import fit_text
 from weight_hints import WEIGHT, assemble, normalized
 
 
@@ -362,3 +363,4 @@ def finish_details(font, italic, weight):
     open_details(font, "Italic" if italic else "Regular", clearances(), weight)
     fit_symbols(font, italic, weight)
     fit_digits(font, italic, weight)
+    fit_text(font, weight, italic)

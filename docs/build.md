@@ -126,21 +126,46 @@ mode. A move lists an axis (0 for Y, 1 for X), a signed shift in 1/64 px
 and individual point indices. `gray` includes ClearType. Review the
 monochrome and antialiased results separately after point changes.
 
-### Crowded symbols at 9–15 ppem
+### Small characters at 9–18 ppem
+
+[text_fit.py](../tools/text_fit.py) applies the final corrections after
+weight selection. It shares instructions only for reviewed copies whose
+coordinates, contour ends, point types and horizontal metrics match.
+[diacritics.py](../tools/diacritics.py) positions the last contour of
+selected accented letters relative to the fitted base. Recheck its point
+order when editing an accent.
+
+[small_details.py](../tools/small_details.py) uses
+[counter-gaps.json](../sources/hinting/counter-gaps.json) for local moves.
+Each entry gives the axis, signed displacement in 1/64 px and point indices.
+The grayscale-only corrections for vertical stems and crowded pairs leave
+the finer RGB fit in place. Review both modes when adjusting these points.
+
+[rounding-sizes.json](../sources/hinting/rounding-sizes.json) identifies
+marks that need a FreeType rounding check at specific sizes. The build
+compares unhinted and fitted positions against the variable instance and
+conditions each correction on both positions. For joined or enclosed
+outlines, check that every contour range passed to function 53 still fits
+the compiled glyph.
+
+### Crowded symbols at 9–18 ppem
 
 [symbol_fit.py](../tools/symbol_fit.py) applies the reviewed point positions
 in [symbols-9.json](../sources/hinting/symbols-9.json),
-[symbols-10-12.json](../sources/hinting/symbols-10-12.json) and
-[symbols-13-15.json](../sources/hinting/symbols-13-15.json) after selecting
+[symbols-10-12.json](../sources/hinting/symbols-10-12.json),
+[symbols-13-15.json](../sources/hinting/symbols-13-15.json) and
+[symbols-16-18.json](../sources/hinting/symbols-16-18.json) after selecting
 the weight. Each pair is an absolute X and Y coordinate in 1/64 px, in the
 original contour order. Check the contour ends and redraw the fits if that
 order changes. No advance or kerning data is stored in these records.
+The 9–11 ppem fit of ⅛ places all three components together. Check
+the numerator and slash alongside the small 8 when changing any component.
 
 The shared records apply to both slopes. For antialiased text the interpreter
 interpolates between the light fit and the size-specific ceiling in
 normalized weight coordinates. The `bold` coordinates are the endpoint
 at 700, 750, 800 or 850 for 9, 10, 11 or 12 ppem respectively.
-At 13–15 ppem the endpoint is Black (900), with no weight cap. The
+At 13–18 ppem the endpoint is Black (900), with no weight cap. The
 symbol fit and the rest of the family share the limits in `small_sizes.CAPS`.
 The starting weight defaults to 200. Upright ‰ holds its light fit through
 250 at 9 ppem to keep all three openings. At heavier weights each fit

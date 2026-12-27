@@ -1,0 +1,138 @@
+"""Check small-text details that can change meaning without moving the baseline."""
+from itertools import groupby
+
+import freetype as ft
+from fontTools.ttLib import TTFont
+
+from grid import ROOT, STYLES, release
+from instances import factory, instance
+from legibility import rgb_average, shape, TARGETS
+from monochrome import mask
+
+
+PHASES = [(mode, k) for mode in ("gray", "rgb") for k in range(3)] + [("mono", 0)]
+ACCENTS = ("ÊĚ", "ÂǍ", "ÎǏ", "ÔǑ", "ÛǓ", "ĤȞ", "ŜŠ", "ŽẐ", "ŨŪ")
+COLONS = ("colon.case", "colon.case.tf", "colon.case.ss07", "colon.case.tf.ss07")
+
+
+def rows(bitmap, mode):
+    _, _, width, raw = rgb_average(bitmap) if mode == "rgb" else bitmap
+    return [raw[k:k + width] for k in range(0, len(raw), width)]
+
+
+def check_details(dw, path, gid):
+    for weight in range(100, 901, 50):
+        face = instance(dw, path, weight)
+        try:
+            for mode, phase in PHASES:
+                label = path.stem, weight, mode, phase
+
+                def draw(char, px):
+                    return mask(dw, face, gid(char), px, mode, phase)
+
+                for a, b in ACCENTS:
+                    assert draw(a, 9) != draw(b, 9), (label, a, b)
+                # The two scripts have independently interpolated interior
+                # edges. Their exact reference matches are at named weights.
+                shared = ("ÅÅ", "HН", "MМ") if weight % 100 == 0 else ("ÅÅ",)
+                for px in range(9, 19):
+                    for a, b in shared:
+                        assert draw(a, px) == draw(b, px), (label, px, a, b)
+                for px in range(16, 19):
+                    for ch in "@©®™":
+                        bm = draw(ch, px)
+                        if mode == "rgb":
+                            bm = rgb_average(bm)
+                        assert shape(bm, TARGETS[ch], mode == "mono"), (label, px, ch)
+                for px in (9, 10, 11):
+                    if mode == "mono":
+                        assert shape(draw("⅛", px), (2, 3), True), (label, px, "⅛")
+                    if px > 9 or mode == "mono":
+                        for ch in "⁸₈":
+                            bm = draw(ch, px)
+                            if mode == "rgb":
+                                bm = rgb_average(bm)
+                            assert shape(bm, (2, 1), mode == "mono"), (label, px, ch)
+                if mode == "mono":
+                    continue
+                for name in COLONS:
+                    peaks = list(map(max, rows(draw(name, 9), mode)))
+                    dots = sum(ink for ink, _ in groupby(peaks, lambda v: v >= 96))
+                    assert dots == 2, (label, name, peaks)
+                for px in (10, 11):
+                    ink = list(map(sum, rows(draw("₴", px), mode)))
+                    assert len(ink) == 8 and ink[3] <= .72 * min(ink[2], ink[4]), (label, px, ink)
+        finally:
+            release(face)
+
+
+def check_steps(dw, path, gid, italic):
+    steps = [("−", 12, 269)] if italic else [
+        ("Г", 9, 205), ("l", 10, 214), ("1", 9, 225), ("=", 10, 364), ("—", 12, 677)]
+    for char, px, weight in steps:
+        pair = []
+        for w in (weight, weight + 1):
+            face = instance(dw, path, w)
+            try:
+                pair.append(mask(dw, face, gid(char), px, "gray", 0))
+            finally:
+                release(face)
+        a, b = pair
+        ink = sum(a[3])
+        assert a[1] == b[1] and abs(sum(b[3]) - ink) * 20 <= ink, (char, px, weight, a, b)
+    if not italic:
+        for ch, px, w in (("ш", 12, 600), ("Ш", 16, 800)):
+            face = instance(dw, path, w)
+            try:
+                row = rows(mask(dw, face, gid(ch), px, "gray", 0), "gray")[1]
+                stems = [sum(group) for ink, group in groupby(row, bool) if ink]
+                assert len(stems) == 3 and max(stems) - min(stems) <= 64, (ch, px, w, stems)
+            finally:
+                release(face)
+
+
+def check_references(path, gid, italic):
+    names = ["braceleft.case", "braceright.case", "multiply.squared"]
+    if italic:
+        names.extend(("Q.squared", "uni24C6", "plus.squared"))
+    variable = ft.Face(str(path))
+    for style, weight in STYLES.items():
+        if style.endswith("Italic") != italic:
+            continue
+        static = ft.Face(str(ROOT / f"fonts/static/LumeoSans-{style}.ttf"))
+        variable.set_var_design_coords([weight])
+        for px in range(9, 19):
+            for face in (static, variable):
+                face.set_pixel_sizes(0, px)
+                for name in names:
+                    face.load_glyph(gid(name), ft.FT_LOAD_NO_AUTOHINT | ft.FT_LOAD_PEDANTIC)
+                    assert face.glyph.outline.n_points, (style, name, px)
+            for ch in "ⅡⅢⅣⅨ":
+                origins = []
+                for face in (static, variable):
+                    face.load_glyph(gid(ch), ft.FT_LOAD_NO_HINTING)
+                    origins.append(min(x for x, _ in face.glyph.outline.points))
+                assert abs(origins[1] - origins[0]) <= 1, (style, ch, px, origins)
+
+
+def main():
+    dw = factory()
+    try:
+        for slope in ("Regular", "Italic"):
+            path = ROOT / f"fonts/variable/LumeoSansVariable-{slope}.ttf"
+            with TTFont(path) as font:
+                cmap = font.getBestCmap()
+
+                def gid(name):
+                    return font.getGlyphID(cmap[ord(name)] if len(name) == 1 else name)
+
+                check_details(dw, path, gid)
+                check_steps(dw, path, gid, slope == "Italic")
+                check_references(path, gid, slope == "Italic")
+    finally:
+        release(dw)
+    print("Small accents, shared forms, stroke balance, separators and composite references OK")
+
+
+if __name__ == "__main__":
+    main()
