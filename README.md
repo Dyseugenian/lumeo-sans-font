@@ -6,7 +6,7 @@ Lumeo Sans is a free, open-source **Latin and Cyrillic UI font** for desktop app
 
 Choose from **18 static styles** or **two variable fonts** with upright and italic designs. Both variable fonts cover 100–900. Weights 100–200 share the ExtraLight drawing to keep thin strokes visible.
 
-In this checkout, both variable fonts also include optical sizing. In supporting apps, headings and large numbers fit more compactly as the type gets larger. The text setting keeps the existing spacing through optical size 18. The effect reaches its maximum at 48. Static fonts retain the text setting.
+In this checkout, both variable fonts also include optical sizing. In supporting apps, headings and large numbers fit more compactly as the type gets larger. Above optical size 18, the tips of 6 and 9 open up, heavier 4s gain space inside the triangle and the lower bar of ₽ moves down. The effect reaches its maximum at 48. The standard static fonts retain the text setting.
 
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 

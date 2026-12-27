@@ -1,6 +1,7 @@
-"""Lumeo display spacing. Keep all outline coordinates and the text fit."""
+"""Lumeo display spacing and outline adjustments above the text plateau."""
 import json
 import unicodedata
+from functools import lru_cache
 
 from fontTools.misc.fixedTools import otRound
 from fontTools.ttLib.tables import otTables as ot
@@ -20,9 +21,36 @@ SIZE = (0, 1, 1)
 SUPPORTS = ({"opsz": SIZE}, {"wght": SIZE, "opsz": SIZE})
 
 
+@lru_cache(maxsize=1)
+def recipe():
+    return json.loads((SOURCES / "optical-size.json").read_text("utf8"))
+
+
+def outline_moves(font):
+    """Full display offsets at Regular and Black, in the glyph's own slope."""
+    shear = recipe()["outlineShear"] if font["post"].italicAngle else 0
+
+    def offset(x, y):
+        return otRound(x + shear * y), y
+
+    for base, profile in recipe()["outlines"].items():
+        names = (base,) if base == "uni20BD" else (base, base + ".tf")
+        for name in names:
+            glyph = font["glyf"][name]
+            if glyph.isComposite() or list(glyph.endPtsOfContours) != profile["ends"]:
+                raise ValueError(f"Review optical point order for {name}")
+            moves = {}
+            for indices, regular, black in profile["moves"]:
+                for i in indices:
+                    if not 0 <= i < len(glyph.coordinates) or i in moves:
+                        raise ValueError(f"Invalid optical point {i} in {name}")
+                    moves[i] = offset(*regular), offset(*black)
+            yield name, moves
+
+
 def reductions(font):
     """Return the full display reduction at Regular and Black in design units."""
-    classes = json.loads((SOURCES / "optical-size.json").read_text("utf8"))["classes"]
+    classes = recipe()["classes"]
     groups = {}
     for regular, black, chars in classes:
         for c in chars:
@@ -66,6 +94,17 @@ def static_size(font, weight, size):
         advance, left = font["hmtx"][name]
         delta = t * (regular + heavy * (black - regular))
         font["hmtx"][name] = otRound(advance - delta), left
+    for name, moves in outline_moves(font):
+        glyph = font["glyf"][name]
+        old_min = glyph.xMin
+        for i, (regular, black) in moves.items():
+            glyph.coordinates[i] = tuple(
+                otRound(p + t * (a + heavy * (b - a)))
+                for p, a, b in zip(glyph.coordinates[i], regular, black, strict=True))
+        # Preserve the horizontal origin when the leftmost point moves.
+        glyph.recalcBounds(font["glyf"])
+        advance, left = font["hmtx"][name]
+        font["hmtx"][name] = advance, left + glyph.xMin - old_min
     font["OS/2"].recalcAvgCharWidth(font)
 
 
@@ -114,6 +153,7 @@ def add_axis(font):
     regions = store.VarRegionList
     count = regions.RegionCount
     changes = reductions(font)
+    outlines = dict(outline_moves(font))
     rows, indices = {}, []
     for gid, name in enumerate(order):
         index = hvar.AdvWidthMap.mapping[name] if hvar.AdvWidthMap else gid
@@ -130,11 +170,19 @@ def add_axis(font):
         tuples = variations[name]
         glyph = font["glyf"][name]
         n = len(glyph.components) if glyph.isComposite() else len(getattr(glyph, "coordinates", ()))
-        for support, delta in zip(SUPPORTS, deltas, strict=True):
-            if delta:
-                # The second phantom point controls the horizontal advance.
-                points = [(0, 0)] * (n + 4)
-                points[-3] = (delta, 0)
+        moves = outlines.get(name)
+        for support_index, (support, delta) in enumerate(zip(SUPPORTS, deltas, strict=True)):
+            if not delta and not moves:
+                continue
+            # Use the same two supports for the outline and the advance.
+            # Explicit zeros keep unrelated points fixed during interpolation.
+            points = [(0, 0)] * (n + 4)
+            points[-3] = (delta, 0)
+            if moves:
+                for i, (regular, black) in moves.items():
+                    dx, dy = regular
+                    points[i] = regular if support_index == 0 else (black[0] - dx, black[1] - dy)
+            if delta or any(point != (0, 0) for point in points):
                 tuples.append(TupleVariation(support.copy(), points))
     for tag in ("GDEF", "MVAR", "HVAR"):
         extend_store(font[tag].table.VarStore)

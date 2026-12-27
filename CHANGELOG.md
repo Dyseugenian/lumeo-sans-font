@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Opened the tips of 6 and 9, widened the triangle in heavier 4s and
+  lowered the second bar of ₽ at display sizes in upright and italic.
+  The changes apply to both proportional and tabular figures above
+  optical size 18, with no change to advances or kerning.
+
 - Redrew the proportional and tabular 1 with an angled tip and a shorter,
   centered foot in every weight and both slopes. Preserved figure widths
   and adjusted small italic joins for grayscale, ClearType and monochrome.

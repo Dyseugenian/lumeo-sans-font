@@ -1,11 +1,62 @@
-"""Check the optical-size curve and matching advances in HVAR and gvar."""
+"""Check optical outlines and the matching advances in HVAR and gvar."""
 from pathlib import Path
+import sys
 
 import freetype as ft
 import uharfbuzz as hb
+from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from masters import STYLES, slope as style_slope
+from optical_size import static_size
+
 LINES = ("Daylight in the studio", "Свет в мастерской", "0123456789", "01:23:45", "+3.25%")
+FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
+
+
+def outline(face, gid):
+    face.load_glyph(gid, ft.FT_LOAD_NO_SCALE | ft.FT_LOAD_NO_HINTING)
+    return face.glyph.outline.points
+
+
+def check_figures(face, slope, folder):
+    """Compare the fixed export with actual variable outlines at named weights."""
+    for style, weight in STYLES.items():
+        if style_slope(style) != slope:
+            continue
+        with TTFont(folder / f"LumeoSans-{style}.ttf") as static:
+            original = {n: list(static["glyf"][n].coordinates) for n in FIGURES}
+            static_size(static, weight, 48)
+            heavy = max(0, (weight - 400) / 500)
+            for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
+                face.set_var_design_coords([weight, size])
+                for name, before in original.items():
+                    points = outline(face, static.getGlyphID(name))
+                    key = style, name, size
+                    if size <= 18:
+                        assert points == before, key
+                    if size == 48:
+                        assert points == list(static["glyf"][name].coordinates), key
+                    if name.startswith("four"):
+                        # Only widen the lower part of the triangle above Regular.
+                        expected = {6: (-30 * heavy, 0), 7: (-30 * heavy, 0)}
+                    elif name == "uni20BD":
+                        expected = {i: (0, -66 + 44 * heavy) for i in range(24, 28)}
+                    else:
+                        sign, start = (1, 13) if name.startswith("six") else (-1, 3)
+                        distances = (19, 20 + 14 * heavy, 62 + 18 * heavy, 23 + 12 * heavy)
+                        expected = {start + i: (-sign * x, sign * y)
+                                    for i, (x, y) in enumerate(zip((8, 12, 26, 19), distances))}
+                    for i, (a, b) in enumerate(zip(before, points, strict=True)):
+                        if i not in expected:
+                            assert a == b, (key, i)
+                            continue
+                        dx, dy = expected[i]
+                        if slope == "Italic":
+                            dx += .178 * dy
+                        assert abs(b[0] - a[0] - scale * dx) <= 1, (key, i)
+                        assert abs(b[1] - a[1] - scale * dy) <= 1, (key, i)
 
 
 def run(font, text, tabular=False):
@@ -22,6 +73,7 @@ def check_optical(folder=ROOT / "fonts/variable"):
         path = folder / f"LumeoSansVariable-{slope}.ttf"
         face = ft.Face(str(path))
         font = hb.Font(hb.Face(path.read_bytes()))
+        check_figures(face, slope, folder.parent / "static")
         for weight in (*range(100, 901, 50), 437, 649, 701):
             font.set_variations({"wght": weight, "opsz": 16})
             original = [run(font, line) for line in LINES]
