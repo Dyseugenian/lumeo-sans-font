@@ -116,6 +116,25 @@ def yeru_checks(font, style, errors):
             errors.append(f"{style} {ch} gap inside {inside:.0f}, next to {neighbour} {before:.0f} and {after:.0f}")
 
 
+def check_one(font, style, errors):
+    # Compare both sides of the foot on the same scanline, also in italics.
+    # The tabular stem overlaps a separate foot contour at the baseline.
+    for name, ends, edge, tip in (
+            ("one", [10], (1, 2, 8, 9), 4),
+            ("one.tf", [3, 11], (0, 6, 5, 3), 9)):
+        glyph = font["glyf"][name]
+        if list(glyph.endPtsOfContours) != ends:
+            errors.append(f"{style} {name} review point order")
+            continue
+        points = glyph.coordinates
+        a, b, c, d = (points[i][0] for i in edge)
+        if not (a < b < c < d and abs((b - a) - (d - c)) <= 1):
+            errors.append(f"{style} {name} unbalanced foot")
+        lower, upper = points[tip:tip+2]
+        if lower[0] <= upper[0] or lower[1] >= upper[1]:
+            errors.append(f"{style} {name} lost angled tip")
+
+
 def shape(font, text, features=None):
     buf = hb.Buffer()
     buf.add_str(text)
@@ -221,6 +240,7 @@ def audit(folder, baseline):
             totals["base_shapes"] += base_checks(font, style, errors)
             script_checks(font, style, errors)
             yeru_checks(font, style, errors)
+            check_one(font, style, errors)
             for cp in (0x323, 0x20DD, 0x20DE):
                 name = font.getBestCmap()[cp]
                 if font["hmtx"][name][0] or font["GDEF"].table.GlyphClassDef.classDefs.get(name) != 3:

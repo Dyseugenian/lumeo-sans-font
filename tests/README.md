@@ -29,6 +29,8 @@ origins of four Roman numerals in the static and variable fonts.
 
 `python tests/digit_pairs.py` shapes 00 through 99 with proportional and tabular figures in both slopes. The Windows suite runs it at 21 weights, three horizontal origins and two antialiasing modes. It measures the lightest pixel near the boundary between digits on each row, following the italic slant. RGB samples use the channel mean before display gamma. A minimum of 150/255 or darker across the gap flags a possible join. The baseline of 12 must stay below 128/255. A separate check measures the foot of proportional 1 at Regular.
 
+At 9–18 px the same test checks both forms of 1 for a continuous silhouette with no enclosed counter. It compares the monochrome silhouette with capital I and lowercase l and checks grayscale and averaged RGB at three origins. The outline audit checks the direction of the angled tip and compares the two foot extensions at the same height, including in italic.
+
 Review flagged runs at native size, including adjacent weights and positions. The thresholds screen for crowding and do not measure human readability. The 9 ppem adjustments in `sources/hinting/digits-9.json` specify contour ends, groups of horizontal point indices and shifts in 1/64 px for weights 300, 400, 500, 600 and 700. Heavier weights share the Bold correction.
 
 ## Static and variable fonts

@@ -231,6 +231,12 @@ a jump displaced to a nearby weight.
 
 Thin and Thin Italic use their own name and STAT tables. Their visible outlines and hinting still come from ExtraLight. The build retains the complete source glyph order through interpolation. At export, fontTools follows all encoded characters, OpenType layout features and component references, then removes unused glyphs. This changes glyph IDs. Compare the exports by name when checking an older baseline.
 
+## Figure one
+
+The full-size proportional and tabular forms live in `one.glif` and `one.tf.glif` in each UFO. Preserve the single contour of the proportional form and the two contours of the tabular form. Each foot is centered on its stem. The tabular form has a wider foot to suit its fixed cell. The slanted cut on the flag uses points 4–5 and 9–10 respectively.
+
+In [clearances.json](../sources/hinting/clearances.json), `1` addresses the proportional drawing and U+E072 addresses the tabular drawing. Review the narrow italic notch, the bottom join, and the gap after 2 at 9 px. Test `18`, `11:18` and `1Il` with and without tabular figures. The reduced fraction, superscript and subscript designs and the explicit stylistic alternate have their own drawings.
+
 ## Compact spacing
 
 [compact.py](../tools/compact.py) adjusts horizontal advances before variable interpolation. Four spacing groups cover the English and Russian alphabets, with smaller reductions at heavier weights. Shared forms in both scripts take the wider of their two advances. Ordinary and nonbreaking spaces retain the previous weight-specific ratio of 512/567.

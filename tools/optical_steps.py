@@ -275,7 +275,7 @@ def mono_joins(char, profile, weight):
     """
     body = []
     for size, rows in profile.get("mono_ranges", {}).items():
-        if not 13 <= int(size) <= 15:
+        if not 9 <= int(size) <= 18:
             raise ValueError(f"Review {char} monochrome size {size}")
         end = 200
         for lo, hi, *moves in rows:

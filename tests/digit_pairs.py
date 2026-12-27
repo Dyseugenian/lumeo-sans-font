@@ -1,4 +1,4 @@
-"""Check the space between shaped digits at 9 ppem in DirectWrite."""
+"""Check 9 ppem digit spacing and the two widths of 1 at 9–18 ppem."""
 import ctypes as C
 from math import ceil, floor
 
@@ -7,7 +7,26 @@ import uharfbuzz as hb
 from contexts import shape
 from grid import PTR, ROOT, Run, release
 from instances import factory, instance
+from legibility import rgb_average, shape as connected, silhouette
 from monochrome import mask, run_mask
+
+
+def check_one(dw, face, font, slope, weight):
+    digits = [shape(font, "1", {"tnum": tab})[0][0] for tab in (False, True)]
+    assert digits[0] != digits[1]
+    for px in range(9, 19):
+        letters = [silhouette(mask(dw, face, font.get_nominal_glyph(ord(c)), px, "mono"))
+                   for c in "Il"]
+        for gid in digits:
+            for mode in ("mono", "gray", "rgb"):
+                for phase in range(1 if mode == "mono" else 3):
+                    bitmap = mask(dw, face, gid, px, mode, phase)
+                    tag = slope, weight, px, font.get_glyph_name(gid), mode, phase
+                    if mode == "mono":
+                        assert silhouette(bitmap) not in letters, ("ambiguous 1", tag)
+                    elif mode == "rgb":
+                        bitmap = rgb_average(bitmap)
+                    assert connected(bitmap, (0, 1), mode == "mono"), ("broken or closed 1", tag)
 
 
 def check_pair(dw, face, font, text, tabular, italic, weight):
@@ -52,6 +71,7 @@ def main():
                 font.set_variations({"wght": weight})
                 face = instance(dw, path, weight)
                 try:
+                    check_one(dw, face, font, slope, weight)
                     for tabular in (False, True):
                         for n in range(100):
                             check_pair(dw, face, font, f"{n:02}", tabular, slope == "Italic", weight)

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Redrew the proportional and tabular 1 with an angled tip and a shorter,
+  centered foot in every weight and both slopes. Preserved figure widths
+  and adjusted small italic joins for grayscale, ClearType and monochrome.
+
 - Added an optical size axis to both variable fonts for weights 100–900.
   Text spacing stays unchanged through optical size 18. Larger sizes use
   tighter spacing for Latin, Cyrillic, proportional figures and signs.

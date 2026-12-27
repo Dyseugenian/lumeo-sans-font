@@ -4,17 +4,17 @@
   <unicode hex="0031"/>
   <outline>
     <contour>
-      <point x="-17" y="0" type="line"/>
-      <point x="3" y="113" type="line"/>
-      <point x="301" y="113" type="line"/>
-      <point x="506" y="1261" type="line"/>
-      <point x="159" y="986" type="line"/>
-      <point x="155" y="1165" type="line"/>
-      <point x="512" y="1386" type="line"/>
-      <point x="667" y="1386" type="line"/>
-      <point x="440" y="113" type="line"/>
-      <point x="676" y="113" type="line"/>
-      <point x="656" y="0" type="line"/>
+      <point x="37" y="0" type="line"/>
+      <point x="57" y="113" type="line"/>
+      <point x="277" y="113" type="line"/>
+      <point x="482" y="1252" type="line"/>
+      <point x="225" y="966" type="line"/>
+      <point x="133" y="1057" type="line"/>
+      <point x="488" y="1386" type="line"/>
+      <point x="643" y="1386" type="line"/>
+      <point x="416" y="113" type="line"/>
+      <point x="636" y="113" type="line"/>
+      <point x="616" y="0" type="line"/>
     </contour>
   </outline>
 </glyph>
