@@ -157,7 +157,7 @@ def coverage(bitmap, channels):
 def check_neighbors(dw, face, font, weight, slope, px):
     """Do the two shaped glyphs put half-coverage ink in the same cell?"""
     font.set_variations({"wght": weight})
-    pairs = ("“Э", "“T", "«э", "«S", "7%", "7‰", "т»", "%o", "»!", "”]", "®?", "y®", "№3")
+    pairs = ("“Э", "“T", "«э", "«S", "7%", "7‰", "т»", "%o", "%о", "»!", "”]", "®?", "y®", "№3")
     if 13 <= px <= 15:
         pairs += ("W™", "Y™", "o™", "™?", "a@", "@s", "@Я", "5¢", "*1", "1*")
     for pair in pairs:

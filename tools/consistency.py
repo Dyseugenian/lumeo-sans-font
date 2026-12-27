@@ -4,6 +4,7 @@ from functools import lru_cache
 from unicodedata import category
 from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphs, buildValue
 
+from compact import FIGURES, tracking
 from small_sizes import aperture, append
 from weight_hints import assemble, select
 
@@ -17,13 +18,19 @@ GAPS = {
 }
 
 
-def fit_pairs(font, weight):
+def fit_pairs(font, weight, italic):
     cmap = font.getBestCmap()
     pairs = {}
     for (a, b), (light, black) in GAPS.items():
         amount = round(light + (black - light) * (weight - 200) / 700)
         names = cmap[ord(a)], cmap[ord(b)]
         pairs[names] = (buildValue({"XAdvance": amount}), None)
+    # At 9–10 px the foot of 1 crowds a decimal separator and facing
+    # bowls can bridge, including the percent ring beside Latin/Cyrillic o.
+    protected = ("06", "38", "58", "68", "88") if italic else ("34", "64", "84")
+    for a, b in (".1", ",1", "%o", "%о", *protected):
+        names = cmap[ord(a)], cmap[ord(b)]
+        pairs[names] = (buildValue({"XAdvance": tracking(FIGURES[a], weight)}), None)
     table = font["GPOS"].table
     lookup = buildLookup(buildPairPosGlyphs(pairs, font.getReverseGlyphMap()))
     index = len(table.LookupList.Lookup)
@@ -82,7 +89,7 @@ def math_forms(font):
 
 
 def prepare_spacing(font, weight, italic):
-    fit_pairs(font, weight)
+    fit_pairs(font, weight, italic)
     if weight == 900:
         # The two overhangs of w otherwise touch even with kerning disabled.
         advance, left = font["hmtx"]["w"]

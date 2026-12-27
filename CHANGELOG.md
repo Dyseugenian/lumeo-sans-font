@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Tightened proportional digits, common currency signs, operators and
+  punctuation to match the spacing of Latin and Cyrillic text. Preserved
+  tabular digits and separators for clocks and prices. Text may reflow.
+
 - Distinguished small circumflexes, carons, tildes and Greek breathings.
   Matched the fits of Å and Å and strengthened the dots in 9 px timestamps.
   Balanced Cyrillic stems and joins, opened small figures and the two bars

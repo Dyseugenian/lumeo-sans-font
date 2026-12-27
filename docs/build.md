@@ -235,7 +235,9 @@ Thin and Thin Italic use their own name and STAT tables. Their visible outlines 
 
 [compact.py](../tools/compact.py) adjusts horizontal advances before variable interpolation. Four spacing groups cover the English and Russian alphabets, with smaller reductions at heavier weights. Shared forms in both scripts take the wider of their two advances. Ordinary and nonbreaking spaces retain the previous weight-specific ratio of 512/567.
 
-Outlines, left sidebearings, mark anchors and kerning stay in the original coordinate system. Matching isolated glyphs can still land on different subpixels in running text. Check both letter clearance and paragraphs after changing advances.
+Full-size proportional digits and common signs use the same spacing groups. Round figures follow O, the footed 1 and the 7 follow A, and the colon and middle dot follow H. Apply the same reduction to the corresponding case and stylistic forms. Keep tabular figures and separators, fractions, superscripts, subscripts and enclosed forms at their original widths.
+
+[Pair adjustments](../tools/consistency.py) preserve clearance between a decimal separator and a footed 1, between selected digits and after % before Latin or Cyrillic o. These pairs risk touching at 9–10 px. Outlines, left sidebearings and mark anchors stay in the original coordinate system. Matching isolated glyphs can still land on different subpixels in running text. Check both letter clearance and paragraphs after changing advances.
 
 ## Local preview
 

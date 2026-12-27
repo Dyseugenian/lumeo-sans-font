@@ -12,6 +12,7 @@ import unicodedata
 import freetype
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import USE_MY_METRICS
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -139,8 +140,14 @@ def text_checks(path, baseline, variable, weight, errors):
             errors.append(f"{path.stem} shapes differently from the variable font {text}")
         if old and run != shape(old, text):
             errors.append(f"{path.stem} changed shaping {text}")
-    if len({p[1] for p in shape(font, DIGITS, {"tnum": True})}) != 1:
-        errors.append(f"{path.stem} tabular widths")
+    for face in (font, instance):
+        cell = shape(face, "0", {"tnum": True})[0][1]
+        for text in (DIGITS, "11:11", "08:45", "1,111.11", "6,584.06"):
+            run = shape(face, text, {"tnum": True})
+            if [p[1] for p in run] != [cell if c.isdigit() else 550 for c in text]:
+                errors.append(f"{path.stem} tabular widths {text}")
+        if len({shape(face, c)[0][1] for c in "+−×÷=≤≥±≠≈∼≡"}) != 1:
+            errors.append(f"{path.stem} unequal operator widths")
     for base in CORE:
         for mark in "\u0323\u20dd\u20de":
             run = shape(font, base + mark)
@@ -201,6 +208,14 @@ def audit(folder, baseline):
         face = freetype.Face(str(path))
         with TTFont(path) as font:
             os2 = font["OS/2"]
+            if slope(style) == "Regular":
+                # Upright O and zero share the same round margins at each weight.
+                def margins(name):
+                    advance, left = font["hmtx"][name]
+                    return left, advance - font["glyf"][name].xMax
+
+                if any(abs(a-b) > 1 for a, b in zip(margins("O"), margins("zero"))):
+                    errors.append(f"{style} inconsistent O and zero spacing")
             totals["base_shapes"] += base_checks(font, style, errors)
             script_checks(font, style, errors)
             yeru_checks(font, style, errors)
@@ -210,6 +225,11 @@ def audit(folder, baseline):
                     errors.append(f"{style} invalid combining mark {name}")
             for name in font.getGlyphOrder():
                 g = font["glyf"][name]
+                if name in ("colon", "colon.case", "periodcentered"):
+                    for part in getattr(g, "components", ()):
+                        if (part.flags & USE_MY_METRICS and
+                                font["hmtx"][part.glyphName][0] != font["hmtx"][name][0]):
+                            errors.append(f"{style} {name} inherits an incompatible advance")
                 if getattr(g, "yMax", 0) > os2.usWinAscent or getattr(g, "yMin", 0) < -os2.usWinDescent:
                     errors.append(f"{style} {name} outside Windows bounds")
                 topology = (g.numberOfContours, tuple(getattr(g, "endPtsOfContours", ())),
