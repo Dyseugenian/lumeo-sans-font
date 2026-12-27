@@ -8,6 +8,8 @@ Choose from **18 static styles** or **two variable fonts** with upright and ital
 
 In this checkout, both variable fonts also include optical sizing. In supporting apps, headings and large numbers fit more compactly as the type gets larger. Above optical size 18, Latin e and Cyrillic е and ё gain a wider opening, and the tail of g draws away from its bowl. In heavier weights, the bars of capital I become more distinct and the openings in з and 4 widen. The tips of 6 and 9 open up and the lower bar of ₽ moves down. The effect reaches its maximum at 48. The standard static fonts retain the text setting.
 
+With kerning enabled, both static and variable fonts give accented pairs such as ЇЇ and dî extra room. At display sizes, the variable fonts also separate crowded strokes in words like *office* and *ключ* and close wide gaps in *ONLY* and *Глава*.
+
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 
 ## Type in use

@@ -2,9 +2,10 @@
 from copy import deepcopy
 from functools import lru_cache
 from unicodedata import category
-from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphs, buildValue
+from fontTools.otlLib.builder import buildValue
 
 from compact import FIGURES, tracking
+from kerning import append_pairs
 from small_sizes import aperture, append
 from weight_hints import assemble, select
 
@@ -31,15 +32,7 @@ def fit_pairs(font, weight, italic):
     for a, b in (".1", ",1", "%o", "%о", *protected):
         names = cmap[ord(a)], cmap[ord(b)]
         pairs[names] = (buildValue({"XAdvance": tracking(FIGURES[a], weight)}), None)
-    table = font["GPOS"].table
-    lookup = buildLookup(buildPairPosGlyphs(pairs, font.getReverseGlyphMap()))
-    index = len(table.LookupList.Lookup)
-    table.LookupList.Lookup.append(lookup)
-    table.LookupList.LookupCount = index + 1
-    for record in table.FeatureList.FeatureRecord:
-        if record.FeatureTag == "kern":
-            record.Feature.LookupListIndex.append(index)
-            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
+    append_pairs(font, pairs)
 
 
 def align_italic_yeru(font, weight):

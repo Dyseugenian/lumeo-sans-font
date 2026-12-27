@@ -16,7 +16,8 @@ from tiny_hints import fit_tiny, fit_transitions
 from detail_fit import fit_details
 from rounding import match_static
 from compact import compact
-from optical_size import TEXT, DISPLAY, static_size
+from optical_size import TEXT, DISPLAY, recipe, static_size
+from kerning import static_pairs
 from consistency import prepare_spacing, fit_consistency
 from core_outlines import resolve
 from export_glyphs import prune
@@ -258,6 +259,7 @@ def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
                 fit_strokes(font, STYLES[style], style.endswith("Italic"))
             if STYLES[style] <= 700:
                 finish_details(font, style.endswith("Italic"), STYLES[style])
+            static_pairs(font, recipe()["kerning"], STYLES[style])
             save(font, static, name, defer_web=STYLES[style] > 700)
         cap_weights(static, variable)
         if static_opsz is not None:

@@ -1,4 +1,5 @@
-"""Check optical outlines and the matching advances in HVAR and gvar."""
+"""Check optical outlines, GPOS kerning and matching HVAR and gvar advances."""
+from io import BytesIO
 from pathlib import Path
 import sys
 import unicodedata
@@ -14,6 +15,44 @@ from optical_size import static_size
 
 LINES = ("Daylight in the studio", "Свет в мастерской", "0123456789", "01:23:45", "+3.25%")
 FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
+ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
+DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff ft tf Гл Гд Тл Ул Уд LY LW".split()
+CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет".split()
+
+
+def kerning(font):
+    values = {}
+    for pair in ACCENTS + DISPLAY_PAIRS + CONTROLS:
+        first, second = run(font, pair)
+        assert first[2:] == second[2:] == (0, 0), pair
+        assert second[1] == font.get_glyph_h_advance(second[0]), pair
+        values[pair] = first[1] - font.get_glyph_h_advance(first[0])
+    return values
+
+
+def check_pairs(variable, path, display, weight, italic):
+    text = kerning(hb.Font(hb.Face(path.read_bytes())))
+    data = BytesIO()
+    display.save(data)
+    full = kerning(hb.Font(hb.Face(data.getvalue())))
+    for pair in CONTROLS:
+        assert text[pair] == full[pair], (path, pair)
+    # Absolute shaped results include the underlying class kerning.
+    if weight == 400:
+        assert (text["ЇЇ"], full["ЇЇ"], text["Уї"], full["Уї"]) == (280, 216, 237, 173)
+        assert (text["Гл"], full["Гл"], text["LY"], full["LY"]) == (0, -151, -80, -198)
+        assert (text["ff"], full["ff"], text["fî"], full["fî"]) == (-81, -25, 14, 14)
+    if weight == 300:
+        assert (text["ff"], full["ff"]) == ((-63, -19) if italic else (-31, -17))
+    if weight == 900:
+        assert (text["kw"], full["kw"], text["кл"], full["кл"]) == (0, 62, 0, 64)
+        assert (text["Уё"], full["Уё"], text["ît"], full["ît"]) == (-250, -178, 88, 88)
+    for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
+        variable.set_variations({"wght": weight, "opsz": size})
+        actual = kerning(variable)
+        for pair, start in text.items():
+            expected = start + scale * (full[pair] - start)
+            assert abs(actual[pair] - expected) <= (1 if size == 32 else 0), (path, pair, size)
 
 
 def outline(face, gid):
@@ -59,14 +98,16 @@ def check_letters(face, static, style, weight, italic):
         assert static["hmtx"][name][1] == static["glyf"][name].xMin, (style, name)
 
 
-def check_outlines(face, slope, folder):
+def check_outlines(face, variable, slope, folder):
     """Compare the fixed export with actual variable outlines at named weights."""
     for style, weight in STYLES.items():
         if style_slope(style) != slope:
             continue
-        with TTFont(folder / f"LumeoSans-{style}.ttf") as static:
+        path = folder / f"LumeoSans-{style}.ttf"
+        with TTFont(path) as static:
             original = {n: list(static["glyf"][n].coordinates) for n in FIGURES}
             static_size(static, weight, 48)
+            check_pairs(variable, path, static, weight, slope == "Italic")
             check_letters(face, static, style, weight, slope == "Italic")
             heavy = max(0, (weight - 400) / 500)
             for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
@@ -113,7 +154,7 @@ def check_optical(folder=ROOT / "fonts/variable"):
         path = folder / f"LumeoSansVariable-{slope}.ttf"
         face = ft.Face(str(path))
         font = hb.Font(hb.Face(path.read_bytes()))
-        check_outlines(face, slope, folder.parent / "static")
+        check_outlines(face, font, slope, folder.parent / "static")
         for weight in (*range(100, 901, 50), 437, 649, 701):
             font.set_variations({"wght": weight, "opsz": 16})
             original = [run(font, line) for line in LINES]

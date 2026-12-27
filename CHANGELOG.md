@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Adjusted kerning for 15 accented pairs, including ЇЇ, Уї, dî and îl,
+  in both slopes. Above optical size 18, 18 more pairs gain clearance
+  or close excess gaps, including ff, kw, кл, Уё, Гл and LY. Individual
+  letter widths and outlines stay unchanged.
+
 - Extended the bars of capital I in heavier weights, opened Latin e and
   Cyrillic е, ё and з, and gave the tail of g more clearance. Both slopes
   retain the text drawings through optical size 18. The display changes

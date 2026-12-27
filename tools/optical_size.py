@@ -12,6 +12,7 @@ from fontTools.varLib import builder
 from fontTools.varLib.models import piecewiseLinearMap
 
 from compact import PROPORTIONAL, RELATED
+from kerning import static_pairs, variable_pairs
 from masters import SOURCES
 
 TEXT, DISPLAY = 16, 48
@@ -106,6 +107,7 @@ def reductions(font):
 
 def static_size(font, weight, size):
     t = piecewiseLinearMap((size - TEXT) / (DISPLAY - TEXT), CURVE)
+    static_pairs(font, recipe()["kerning"], weight, t)
     heavy = max(0, (weight - 400) / 500)
     for name, (regular, black) in reductions(font).items():
         advance, left = font["hmtx"][name]
@@ -211,6 +213,7 @@ def add_axis(font):
                 tuples.append(TupleVariation(support.copy(), points))
     for tag in ("GDEF", "MVAR", "HVAR"):
         extend_store(font[tag].table.VarStore)
+    variable_pairs(font, recipe()["kerning"])
     for support in SUPPORTS:
         regions.Region.append(builder.buildVarRegion(support, ["wght", "opsz"]))
     regions.RegionCount = len(regions.Region)
