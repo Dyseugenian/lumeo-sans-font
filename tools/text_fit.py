@@ -170,6 +170,70 @@ def hryvnia(font, weight, italic):
            code + assemble("POP[] POP[] EIF[]"))
 
 
+def fit_bowl_details(font, weight, italic):
+    """Increase clearance at the joins while preserving the fitted stroke weight."""
+    cmap = font.getBestCmap()
+
+    def fit(char, ends, first, body):
+        append(font, cmap[ord(char)], ends, assemble(f"""
+            MPPEM[] PUSH[] {first} GTEQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+            PUSH[] 1 SZPS[] SVTCA[0] {body} EIF[]
+        """))
+
+    def span(top, bottom):
+        return f"PUSH[] {top} GC[0] PUSH[] {bottom} GC[0] SUB[]"
+
+    def shortfall(top, bottom, units, limit):
+        # Convert design units (2048/em) to 26.6 pixels, then cap the target.
+        return (f"MPPEM[] PUSH[] {2*units} MUL[] PUSH[] {limit} MIN[] "
+                f"{span(top, bottom)} SUB[]")
+
+    def shift(*points):
+        # Keep the displacement on the stack for the neighboring controls.
+        return " ".join(f"PUSH[] {i} {i} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]" for i in points)
+
+    # Ease g in from 450 to 650. Split the gap between the bowl and the
+    # return so the tip still curls up. Leave the counter and descender fixed.
+    if weight is None:
+        lo, hi = normalized(450), normalized(650)
+        factor = (f"PUSH[] {WEIGHT} RS[] PUSH[] {lo} SUB[] PUSH[] 0 MAX[] "
+                  f"PUSH[] {hi-lo} DIV[] PUSH[] 64 MIN[]")
+    else:
+        factor = f"PUSH[] {round(64 * max(0, min(1, (weight - 450) / 200)))}"
+    fit("g", [39, 55] if italic else [37, 53], 16, f"""
+        {shortfall(18, 5, 128, 144)}
+        {span(9, 0)} PUSH[] 16 MUL[] MIN[] PUSH[] 44 MIN[] PUSH[] 0 MAX[]
+        {factor} MUL[]
+        DUP[] PUSH[] 26 MUL[] {shift(17, 18, 19)} PUSH[] 32 MUL[] {shift(16, 20)} POP[]
+        NEG[] DUP[] PUSH[] 38 MUL[] {shift(4, 5, 6)} PUSH[] 32 MUL[] {shift(3)} POP[]
+        PUSH[] 27 MUL[] {shift(7, 8, 9, 10)} PUSH[] 32 MUL[] {shift(11)} POP[]
+    """)
+
+    # Trim the underside of б only where its flag is thicker than the
+    # top of the bowl. Taper to zero before the left join and the tip.
+    crown = 30 if italic else 29
+    fit("б", [37, 53] if italic else [36, 52], 19, f"""
+        {shortfall(20, crown, 156, 180)}
+        {span(11, 20)} {span(crown, crown + 16)} SUB[] PUSH[] 48 MUL[] MIN[]
+        {span(11, 20)} PUSH[] 13 MUL[] MIN[] PUSH[] 41 MIN[] PUSH[] 0 MAX[]
+        {shift(18, 19)} PUSH[] 32 MUL[] {shift(17, 20)} POP[]
+    """)
+
+    # Expose each end of Ф independently. Keep at least 228 design units
+    # at a heavy join and leave lighter joins and both counters untouched.
+    def join(gap, thickness, edge, shoulders, direction):
+        return f"""
+            {shortfall(*gap, 209, 310)}
+            {span(*thickness)} MPPEM[] PUSH[] 456 MUL[] SUB[] MIN[]
+            {span(*thickness)} PUSH[] 7 MUL[] MIN[] PUSH[] 46 MIN[] PUSH[] 0 MAX[]
+            {direction} {shift(*edge)} PUSH[] 32 MUL[] {shift(*shoulders)} POP[]
+        """
+
+    top = join((37, 8), (8, 27), (7, 8, 9, 10), (6, 11), "NEG[]")
+    bottom = join((0, 36), (18, 0), (0, 1, 16, 17), (2, 15), "")
+    fit("Ф", [17, 35, 39], 16, top + bottom)
+
+
 def fit_text(font, weight, italic):
     fit_marks(font)
     colons(font, weight, italic)
@@ -179,3 +243,4 @@ def fit_text(font, weight, italic):
     hryvnia(font, weight, italic)
     details(font, weight, italic)
     same_drawings(font, italic)
+    fit_bowl_details(font, weight, italic)

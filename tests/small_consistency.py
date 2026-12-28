@@ -66,6 +66,28 @@ def check_details(dw, path, gid):
             release(face)
 
 
+def check_openings(dw, path, gid, italic):
+    # The hook of g and the underside of б can close at a single origin
+    # between named styles, even when the total coverage changes smoothly.
+    probes = [("б", 620, 19, "gray", 1)]
+    if italic:
+        probes = [
+            ("g", 432, 17, "gray", 0), ("g", 700, 17, "gray", 1),
+            ("g", 765, 16, "gray", 2), ("б", 823, 19, "rgb", 2),
+            ("б", 858, 19, "gray", 1), ("б", 862, 20, "gray", 1),
+            ("б", 890, 19, "rgb", 0),
+        ]
+    for char, weight, px, mode, phase in probes:
+        face = instance(dw, path, weight)
+        try:
+            bitmap = mask(dw, face, gid(char), px, mode, phase)
+            if mode == "rgb":
+                bitmap = rgb_average(bitmap)
+            assert shape(bitmap, TARGETS[char]), (path.stem, char, weight, px, mode, phase)
+        finally:
+            release(face)
+
+
 def check_steps(dw, path, gid, italic):
     steps = [("−", 12, 269)] if italic else [
         ("Г", 9, 205), ("l", 10, 214), ("1", 9, 225), ("=", 10, 364), ("—", 12, 677)]
@@ -127,6 +149,7 @@ def main():
                     return font.getGlyphID(cmap[ord(name)] if len(name) == 1 else name)
 
                 check_details(dw, path, gid)
+                check_openings(dw, path, gid, slope == "Italic")
                 check_steps(dw, path, gid, slope == "Italic")
                 check_references(path, gid, slope == "Italic")
     finally:

@@ -62,6 +62,13 @@ the triangle of 4, the lower stem or bowl of ₽, or the inner turns of 6 and 9.
 `digit_pairs.py` checks that the raised italic tabular 4 stays separate
 from the preceding digit in 04, 44, 64, 84 and 94 at weights 800, 850 and 900.
 
+The same weight sweep covers g at 16–32 px from weight 449, б at 19–32 px
+from weight 399 and Ф at 16–32 px from weight 499. These ranges include
+the step into each reviewed interval. `stability.py` measures the hook and
+return of g, the clearance and thickness of the flag on б and both ends of
+the stem on Ф. `small_consistency.py` also checks individual pixel positions
+where the hook or flag was sensitive to rounding between named weights.
+
 The same command sweeps every integer weight from 200 through 900 for
 the 90 character, slope and size combinations in
 [recovered-details.json](recovered-details.json). It compares grayscale

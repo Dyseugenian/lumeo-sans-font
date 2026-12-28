@@ -98,6 +98,22 @@ def scan(path, weight, label, failures, counts):
                 leg = min(y[0], y[9]) - y[10]
                 check("four leg", leg >= (192 if px == 19 else 8 * px), name, px, leg)
                 check("four triangle", y[5] - y[7] >= 160, name, px, y[5] - y[7])
+        if px >= 16 and style_weight >= 700:
+            # Measure the exposed details and the strokes that support them
+            # in 1/64 px. A larger gap alone can hide a flattened hook.
+            y = position(face, "g", px)
+            check("g opening", y[18] - y[5] >= 60, px, y[18] - y[5])
+            check("g curl", y[5] - y[9] >= 16, px, y[5] - y[9])
+            check("g return", y[9] - y[0] >= 96, px, y[9] - y[0])
+            if px >= 19:
+                y = position(face, "б", px)
+                crown = 30 if "Italic" in label else 29
+                check("б opening", y[20] - y[crown] >= 56, px, y[20] - y[crown])
+                check("б flag", y[11] - y[20] >= 128, px, y[11] - y[20])
+            y = position(face, "Ф", px)
+            top, bottom = y[37] - y[8], y[0] - y[36]
+            check("Ф stem", min(top, bottom) >= 96, px, top, bottom)
+            check("Ф joins", min(y[8] - y[27], y[18] - y[0]) >= 112, px)
         tops = [max(position(face, c, px)) for c in "bdhkl"]
         check("ascenders", max(tops) == min(tops), px, tops)
         if "Italic" in label and px >= 22:

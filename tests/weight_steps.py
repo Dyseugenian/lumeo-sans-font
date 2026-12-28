@@ -74,17 +74,20 @@ def check_steps(dw, folder, slope, samples, step, failures):
     return count, peak
 
 
-def check_figures(dw, folder, failures):
-    """Sweep the affected ranges, including the tabular clock figures."""
+def check_fitted_ranges(dw, folder, failures):
+    """Sweep each reviewed letter or figure from the start of its fitting range."""
     samples = defaultdict(set)
-    ranges = ((("4", "4.tf"), 350, 16), (("9", "9.tf"), 200, 24), (("₽",), 600, 18))
+    ranges = (
+        (("4", "4.tf"), 350, 16), (("9", "9.tf"), 200, 24), (("₽",), 600, 18),
+        (("g",), 449, 16), (("б",), 399, 19), (("Ф",), 499, 16),
+    )
     for names, first_weight, first_px in ranges:
         cases = {(name, px) for name in names for px in range(first_px, 33)}
         for weight in range(first_weight, 901):
             samples[weight].update(cases)
     for slope in ("Regular", "Italic"):
         count, peak = check_steps(dw, folder, slope, samples, 1, failures)
-        print(f"{slope}: {count:,} figure comparisons, peak change {peak:.3%}", flush=True)
+        print(f"{slope}: {count:,} letter and figure comparisons, peak change {peak:.3%}", flush=True)
 
 
 def check_neighbors(dw, folder, failures):
@@ -179,7 +182,7 @@ def main():
                 if label == "midpoints":
                     print(dict(sorted(jumps.items())), flush=True)
         check_neighbors(dw, args.fonts, failed)
-        check_figures(dw, args.fonts, failed)
+        check_fitted_ranges(dw, args.fonts, failed)
         check_detail_steps(dw, args.fonts, failed)
     finally:
         release(dw)
