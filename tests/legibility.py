@@ -17,6 +17,8 @@ from monochrome import components, mask
 
 CORE = "".join(GROUPS.values())
 DIVISION = ("divide", "divide.tf", "divide.case", "divide.case.tf")
+EQUALS = ("equal", "equal.tf", "equal.case", "equal.case.tf", "equal.sups",
+          "equal.subs", "equal.numr", "equal.dnom", "equal.circled", "equal.squared")
 # Intentional cross-script lookalikes are outside this test.
 PAIRS = ("ин", "йи", "ЕЁ", "её", "ьъ", "шщ", "З3", "В8", "б6", "Il", "1I",
          "1l", "0O", "68", "89", "()", "[]", "=≠", "±+", "÷−")
@@ -174,13 +176,49 @@ def strongest_row(bitmap, mode):
     return max(sum(data[i:i+stride]) for i in range(0, len(data), stride))
 
 
+def check_equals(dw, face, font, label, failures):
+    """Include contextual substitutions that the Unicode shape screen misses."""
+    count = 0
+    for name in EQUALS:
+        gid = font.getGlyphID(name)
+        for px in range(9, 26):
+            bitmap = mask(dw, face, gid, px, "mono")
+            if name in ("equal.circled", "equal.squared"):
+                # The center column crosses the enclosure twice and both bars.
+                _, _, width, data = bitmap
+                ok = sum(ink for ink, _ in groupby(map(bool, data[width//2::width]))) == 4
+            else:
+                ok = shape(bitmap, (0, 2), True)
+            if not ok:
+                failures.append(("merged equals", label, px, name))
+            count += 1
+    return count
+
+
 def check_details(dw, folder, failures):
     """Guard reviewed small contours, including fractional positions and midweights."""
     count = 0
+    # A slanted end can close the gap for just one weight between samples.
+    path = folder / "variable/LumeoSansVariable-Italic.ttf"
+    with TTFont(path) as font:
+        for weight in (329, 330, 331, 385, 641, 786):
+            face = instance(dw, path, weight)
+            try:
+                count += check_equals(dw, face, font, f"Italic{weight}", failures)
+            finally:
+                release(face)
     for label, relative, axis in samples(True):
         weight = axis or STYLES[label]
-        cases = []
+        cases = [(9, "gray", "ё"), (9, "mono", "…"), (10, "mono", "Ё?"),
+                 (11, "mono", "?"), (12, "mono", "Ё"), (16, "mono", "!Ё"),
+                 (17, "mono", "!")]
+        if weight <= 350:
+            cases.append((9, "mono", "й"))
         if "Italic" in label:
+            if weight in (100, 200, 400, 450, 500):
+                cases.append((11, "mono", "“"))
+            if weight == 900:
+                cases.append((17, "mono", "”"))
             if weight <= 200:
                 cases.extend(((10, "gray", "Юимфы"), (10, "mono", "Юимфы")))
             if weight <= 300:
@@ -216,7 +254,13 @@ def check_details(dw, folder, failures):
                 cases.extend(((13, "mono", "Qю"), (15, "mono", "Q")))
         else:
             if weight <= 250:
-                cases.extend(((13, "gray", "ы"), (14, "gray", "ы")))
+                cases.extend(((10, "mono", "ыЫ"), (13, "gray", "ы"), (14, "gray", "ы")))
+            if weight <= 200:
+                cases.extend(((11, "mono", "ы"), (16, "mono", "ы")))
+            if weight >= 750:
+                cases.append((10, "mono", "ё"))
+            if 550 <= weight <= 700:
+                cases.append((11, "mono", "”"))
             if weight <= 350:
                 cases.append((10, "gray", "GЫ"))
             if 450 <= weight <= 550:
@@ -233,13 +277,12 @@ def check_details(dw, folder, failures):
                 cases.append((15, "mono", "G"))
         if weight >= 750:
             cases.extend(((14, "mono", "€"), (15, "mono", "€")))
-        if not cases:
-            continue
         path = folder / relative
         with TTFont(path) as font:
             face = instance(dw, path, axis) if axis else face_for(dw, path)
             try:
                 cmap = font.getBestCmap()
+                count += check_equals(dw, face, font, label, failures)
                 # Text ÷ and − share a stroke. A minimum meant for the
                 # numeric alternate must not double its weight in thin text.
                 if weight <= 300:

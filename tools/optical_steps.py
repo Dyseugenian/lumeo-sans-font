@@ -9,6 +9,7 @@ from consistency import AA
 from detail_fit import interpolate, move_groups, static_moves, validate_points
 from masters import SOURCES
 from mono_hints import MONO
+from small_marks import fit_small_marks
 from small_sizes import append
 from symbol_fit import fit_symbols
 from text_fit import fit_text
@@ -364,3 +365,4 @@ def finish_details(font, italic, weight):
     fit_symbols(font, italic, weight)
     fit_digits(font, italic, weight)
     fit_text(font, weight, italic)
+    fit_small_marks(font, weight, italic)
