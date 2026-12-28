@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Gave 22 proportional pairs more room around numeric ranges, decimal
+  separators and currency or number prefixes. Above optical size 18,
+  refined 17 more pairs in times, dates, rates and prices. In heavier
+  display styles, adjacent tabular braces move within their cells to
+  clear each other and dashes. Digit advances remain unchanged.
+
 - Adjusted kerning for 15 accented pairs, including ЇЇ, Уї, dî and îl,
   in both slopes. Above optical size 18, 18 more pairs gain clearance
   or close excess gaps, including ff, kw, кл, Уё, Гл and LY. Individual

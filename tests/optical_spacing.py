@@ -18,11 +18,13 @@ FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
 ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
 DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff ft tf Гл Гд Тл Ул Уд LY LW".split()
 CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет".split()
+NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —9 0‑ 9‑ .1 ,1 £1 $1 ₽1 №1 "
+           "1: :1 41 71 61 14 47 74 1% 1‰ 1° 4% 4‰ 4° 7/ 1₽ 7₽").split()
 
 
 def kerning(font):
     values = {}
-    for pair in ACCENTS + DISPLAY_PAIRS + CONTROLS:
+    for pair in ACCENTS + DISPLAY_PAIRS + CONTROLS + NUMERIC:
         first, second = run(font, pair)
         assert first[2:] == second[2:] == (0, 0), pair
         assert second[1] == font.get_glyph_h_advance(second[0]), pair
@@ -30,25 +32,61 @@ def kerning(font):
     return values
 
 
+def check_numeric(font, shift):
+    # Proportional adjustments must not leak into fixed columns.
+    for pair in NUMERIC:
+        for gid, advance, x, y in run(font, pair, True):
+            assert (advance, x, y) == (font.get_glyph_h_advance(gid), 0, 0), pair
+    for text in ("{0}{9}", "{7}–{2}", "{4}—{6}"):
+        for tabular in (False, True):
+            line = run(font, text, tabular)
+            assert len(line) == len(text)
+            for i, (gid, advance, x, y) in enumerate(line):
+                expected = 0
+                if tabular and i in (2, len(text) - 3):
+                    expected = -shift if i == 2 else shift
+                assert (advance, y) == (font.get_glyph_h_advance(gid), 0), (text, i)
+                assert abs(x - expected) <= (0 if expected == 0 else .5), (text, i, x, expected)
+    # At 75% strength, -49.5 and +49.5 round independently to -49 and
+    # +50 at the default HarfBuzz scale. Check cancellation at half units.
+    scale = font.scale
+    try:
+        font.scale = tuple(2 * v for v in scale)
+        line = run(font, "1:1")
+        assert sum(r[1] for r in line) == sum(font.get_glyph_h_advance(r[0]) for r in line)
+    finally:
+        font.scale = scale
+
+
 def check_pairs(variable, path, display, weight, italic):
-    text = kerning(hb.Font(hb.Face(path.read_bytes())))
+    text_font = hb.Font(hb.Face(path.read_bytes()))
+    text = kerning(text_font)
     data = BytesIO()
     display.save(data)
-    full = kerning(hb.Font(hb.Face(data.getvalue())))
+    fixed = hb.Font(hb.Face(data.getvalue()))
+    full = kerning(fixed)
+    shift = {600: 8, 700: 24, 800: 44, 900: 68}.get(weight, 0)
+    check_numeric(text_font, 0)
+    check_numeric(fixed, shift)
     for pair in CONTROLS:
         assert text[pair] == full[pair], (path, pair)
     # Absolute shaped results include the underlying class kerning.
     if weight == 400:
+        assert (text["0–"], full["0–"], text["–9"], full["–9"]) == (64, 102, 22, 6)
+        assert (text[".1"], full[".1"], text["№1"], full["№1"]) == (-121, -87, 24, 62)
+        assert (text["1:"], full["1:"], text["1%"], full["1%"]) == (0, -66, 0, -92)
         assert (text["ЇЇ"], full["ЇЇ"], text["Уї"], full["Уї"]) == (280, 216, 237, 173)
         assert (text["Гл"], full["Гл"], text["LY"], full["LY"]) == (0, -151, -80, -198)
         assert (text["ff"], full["ff"], text["fî"], full["fî"]) == (-81, -25, 14, 14)
     if weight == 300:
         assert (text["ff"], full["ff"]) == ((-63, -19) if italic else (-31, -17))
     if weight == 900:
+        assert (text["41"], full["41"], text["7/"], full["7/"]) == (-110, -44, 0, -70)
         assert (text["kw"], full["kw"], text["кл"], full["кл"]) == (0, 62, 0, 64)
         assert (text["Уё"], full["Уё"], text["ît"], full["ît"]) == (-250, -178, 88, 88)
     for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
         variable.set_variations({"wght": weight, "opsz": size})
+        check_numeric(variable, shift * scale)
         actual = kerning(variable)
         for pair, start in text.items():
             expected = start + scale * (full[pair] - start)

@@ -41,6 +41,8 @@ At each named weight it also checks the unhinted outlines of I, e, е, ё, з, g
 
 The same checks shape 15 accented pairs, 18 display pairs and 12 controls with HarfBuzz. They isolate kerning from letter advances, compare text and fixed display exports with both variable slopes, and check representative absolute values including Light italic ff.
 
+The 39 numeric pairs are checked in proportional and tabular mode. The tests verify the total width of 1:1 and the placement of both facing braces in `{0}{9}`, `{7}–{2}` and `{4}—{6}`. All tabular advances must stay fixed.
+
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
 On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. The same area comparison covers upright B, В and 8 at 14–19 px for each integer weight from 200 through 900. Browser tests include Свет в мастерской and At 06:45.
