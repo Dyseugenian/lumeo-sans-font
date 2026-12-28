@@ -43,12 +43,39 @@ def distance(values, weight):
         for i, (a, b) in enumerate(zip(values, values[1:]))])
 
 
+def italic_four(weight):
+    """Keep the raised corner clear of a preceding round digit in a fixed cell."""
+    from consistency import AA
+
+    # From Bold to Black, tuck the left end in by up to 148/4096 em
+    # (one pixel at most). Keep the triangle open as its diagonal steepens.
+    # Only the top of the inner diagonal needs a small optical correction.
+    gate = f"MPPEM[] PUSH[] 16 GTEQ[] PUSH[] {AA} GETINFO[] AND[]"
+    if weight is None:
+        lo, hi = normalized(700), normalized(900)
+        gate += f" PUSH[] {WEIGHT} RS[] PUSH[] {lo} GT[] AND[]"
+        factor = f"PUSH[] {WEIGHT} RS[] PUSH[] {lo} SUB[] PUSH[] {hi-lo} DIV[] PUSH[] 64 MIN[]"
+    else:
+        factor = f"PUSH[] {round(64 * (weight-700) / 200)}"
+    return assemble(f"""
+        {gate} IF[]
+        PUSH[] 4 3 INSTCTRL[] PUSH[] 1 SZPS[] SVTCA[1]
+        MPPEM[] PUSH[] 148 MUL[] PUSH[] 64 MIN[] {factor} MUL[]
+        PUSH[] 0 1 PUSH[] 3 CINDEX[] PUSH[] 2 SLOOP[] SHPIX[]
+        MPPEM[] PUSH[] 24 GTEQ[] IF[] PUSH[] -20 ELSE[] PUSH[] 12 EIF[]
+        MUL[] PUSH[] 5 SWAP[] SHPIX[]
+        EIF[]
+    """)
+
+
 def fit_tabular(font, weight):
     """Run after the small-size weight cap. Never move phantom points."""
     from consistency import AA
 
     if weight is not None and weight <= 600:
         return
+    if font["OS/2"].fsSelection & 1 and (weight is None or weight > 700):
+        append(font, "four.tf", [9, 15], italic_four(weight))
     data = clearance()
     lo, hi = data["ppem"]
     gate = f"MPPEM[] PUSH[] {lo} GTEQ[] MPPEM[] PUSH[] {hi} LTEQ[] AND[] PUSH[] {AA} GETINFO[] AND[]"

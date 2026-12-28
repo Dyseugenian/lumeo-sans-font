@@ -53,6 +53,15 @@ The Thin test compares the upright and italic static rasters with weight 100 at 
 
 Run `python tests/weight_steps.py` on Windows to measure summed DirectWrite coverage between adjacent weights. The report in `build/weight-steps.csv` covers eight midpoints and both sides of named weights for English, Russian, digits, % and ‰ at 9–32 px. A separate sample follows fourteen character and size combinations across the entire integer axis. These samples overlap. All 172,160 sampled comparisons reject blank glyphs and jumps above 5%. The test also reads the reviewed variable adjustments from [letter-steps.json](../sources/hinting/letter-steps.json) and checks every step into, through and out of each adjusted interval. Those local checks cover three horizontal origins in grayscale and RGB. The main midpoint and master samples use RGB at phase zero.
 
+The figure sweep checks proportional and tabular 4 at 16–32 px from weight
+350, both forms of 9 at 24–32 px from weight 200, and ₽ at 18–32 px from
+weight 600. Both slopes use three origins in grayscale and RGB. Each
+interval in a fractional profile is also checked at quarter-weight steps.
+The opening and stem measurements in `stability.py` guard against losing
+the triangle of 4, the lower stem or bowl of ₽, or the inner turns of 6 and 9.
+`digit_pairs.py` checks that the raised italic tabular 4 stays separate
+from the preceding digit in 04, 44, 64, 84 and 94 at weights 800, 850 and 900.
+
 The same command sweeps every integer weight from 200 through 900 for
 the 90 character, slope and size combinations in
 [recovered-details.json](recovered-details.json). It compares grayscale

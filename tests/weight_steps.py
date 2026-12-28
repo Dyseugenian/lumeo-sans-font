@@ -46,7 +46,10 @@ def check_steps(dw, folder, slope, samples, step, failures):
     """Check consecutive samples of each glyph, at all six rendering positions."""
     path = folder / f"LumeoSansVariable-{slope}.ttf"
     with TTFont(path) as font:
-        ids = {chr(cp): font.getGlyphID(name) for cp, name in font.getBestCmap().items()}
+        cmap = font.getBestCmap()
+        ids = {chr(cp): font.getGlyphID(name) for cp, name in cmap.items()}
+        for digit in "0123456789":
+            ids[digit + ".tf"] = font.getGlyphID(cmap[ord(digit)] + ".tf")
     previous = {}
     count, peak = 0, 0
     for weight, cases in sorted(samples.items()):
@@ -71,21 +74,44 @@ def check_steps(dw, folder, slope, samples, step, failures):
     return count, peak
 
 
+def check_figures(dw, folder, failures):
+    """Sweep the affected ranges, including the tabular clock figures."""
+    samples = defaultdict(set)
+    ranges = ((("4", "4.tf"), 350, 16), (("9", "9.tf"), 200, 24), (("₽",), 600, 18))
+    for names, first_weight, first_px in ranges:
+        cases = {(name, px) for name in names for px in range(first_px, 33)}
+        for weight in range(first_weight, 901):
+            samples[weight].update(cases)
+    for slope in ("Regular", "Italic"):
+        count, peak = check_steps(dw, folder, slope, samples, 1, failures)
+        print(f"{slope}: {count:,} figure comparisons, peak change {peak:.3%}", flush=True)
+
+
 def check_neighbors(dw, folder, failures):
     """Test both sides of each corrected span, including its return to zero."""
     profiles = json.loads((ROOT / "sources/hinting/letter-steps.json").read_text("utf8"))
     count = 0
     for slope in ("Regular", "Italic"):
         by_weight = defaultdict(set)
+        quarters = defaultdict(set)
         for char, sizes in profiles[slope].items():
             for px, rows in sizes.items():
                 if not rows or len(rows[-1]) != 1:
                     raise ValueError(f"Unterminated fit for {slope} {char} at {px} px")
+                fractional = any(row[0] % 1 for row in rows)
                 for (start, *moves), (end, *_) in zip(rows, rows[1:]):
-                    if moves:
+                    if not moves:
+                        continue
+                    if fractional:
+                        for tick in range(int(4*start)-1, int(4*end)+1):
+                            quarters[tick / 4].add((char, int(px)))
+                            if char.isdigit():
+                                quarters[tick / 4].add((char + ".tf", int(px)))
+                    else:
                         for weight in range(start-1, end+1):
                             by_weight[weight].add((char, int(px)))
         count += check_steps(dw, folder, slope, by_weight, 1, failures)[0]
+        count += check_steps(dw, folder, slope, quarters, .25, failures)[0]
     print(f"{count} local grayscale and RGB step comparisons", flush=True)
 
 
@@ -153,6 +179,7 @@ def main():
                 if label == "midpoints":
                     print(dict(sorted(jumps.items())), flush=True)
         check_neighbors(dw, args.fonts, failed)
+        check_figures(dw, args.fonts, failed)
         check_detail_steps(dw, args.fonts, failed)
     finally:
         release(dw)

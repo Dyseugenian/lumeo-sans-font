@@ -1,4 +1,4 @@
-"""Check 9 ppem digit spacing and the two widths of 1 at 9–18 ppem."""
+"""Check small digit spacing, the two widths of 1 and italic tabular 4."""
 import ctypes as C
 from math import ceil, floor
 
@@ -8,7 +8,7 @@ from contexts import shape
 from grid import PTR, ROOT, Run, release
 from instances import factory, instance
 from legibility import rgb_average, shape as connected, silhouette
-from monochrome import mask, run_mask
+from monochrome import components, mask, run_mask
 
 
 def check_one(dw, face, font, slope, weight):
@@ -60,6 +60,24 @@ def check_pair(dw, face, font, text, tabular, italic, weight):
                 assert 1.5 < foot < 2.8, (tag, foot)
 
 
+def check_italic_four(dw, face, font, weight):
+    # A raised left corner can bridge the previous digit even when each
+    # glyph is clear on its own. Check both strokes at 160/255 coverage.
+    for text in ("04", "44", "64", "84", "94"):
+        pair = shape(font, text, {"tnum": True})
+        assert len(pair) == 2 and pair[0][2] == pair[1][2], (weight, text)
+        ids = (C.c_uint16 * 2)(*(g[0] for g in pair))
+        for px in range(16, 33):
+            advances = (C.c_float * 2)(*(g[2] * px / font.face.upem for g in pair))
+            run = Run(face, px, 2, ids, C.cast(advances, PTR))
+            for mode in ("gray", "rgb"):
+                for phase in range(3):
+                    image = run_mask(dw, run, mode, phase)
+                    _, _, width, data = rgb_average(image) if mode == "rgb" else image
+                    ink = {(i % width, i // width) for i, v in enumerate(data) if v >= 160}
+                    assert components(ink, True) == 2, (weight, text, px, mode, phase)
+
+
 def main():
     dw = factory()
     count = 0
@@ -72,6 +90,8 @@ def main():
                 face = instance(dw, path, weight)
                 try:
                     check_one(dw, face, font, slope, weight)
+                    if slope == "Italic" and weight >= 800:
+                        check_italic_four(dw, face, font, weight)
                     for tabular in (False, True):
                         for n in range(100):
                             check_pair(dw, face, font, f"{n:02}", tabular, slope == "Italic", weight)

@@ -49,6 +49,12 @@ def scan(path, weight, label, failures, counts):
         if not ok:
             failures.append([label, group, *details])
 
+    def figure(name, px):
+        face.set_pixel_sizes(0, px)
+        face.load_glyph(font.getGlyphID(name), ft.FT_LOAD_NO_AUTOHINT | ft.FT_LOAD_PEDANTIC)
+        return [y for _, y in face.glyph.outline.points]
+
+    style_weight = weight or STYLES[label]
     # Compare ink at common scan lines, including sloped sides. The outline
     # endpoints suffice for flat cap bars. HarfBuzz applies the actual GPOS.
     for text in ("Г7", "T7", "Т7", "A1", "А1", "ww", "\\j", "_y", "_у", "(j"):
@@ -81,6 +87,17 @@ def scan(path, weight, label, failures, counts):
             y = position(face, ch, px)
             gap = y[upper] - y[lower]
             check("currency", gap >= 48, ch, px, gap)
+            if ch == "₽" and px >= 18 and style_weight > 600:
+                # Keep two pixels of stem and room inside the bowl as well.
+                check("ruble leg", y[25] - y[13] >= 128, px, y[25] - y[13])
+                check("ruble bowl", y[12] - y[3] >= 128, px, y[12] - y[3])
+        if px >= 16 and style_weight >= 400:
+            for name in ("four", "four.tf"):
+                y = figure(name, px)
+                # Keep the triangle open and expose three rows in 19 px clocks.
+                leg = min(y[0], y[9]) - y[10]
+                check("four leg", leg >= (192 if px == 19 else 8 * px), name, px, leg)
+                check("four triangle", y[5] - y[7] >= 160, name, px, y[5] - y[7])
         tops = [max(position(face, c, px)) for c in "bdhkl"]
         check("ascenders", max(tops) == min(tops), px, tops)
         if "Italic" in label and px >= 22:
@@ -91,6 +108,21 @@ def scan(path, weight, label, failures, counts):
             for ch, high, low in (("6", 14, 27), ("9", 17, 4)):
                 y = position(face, ch, px)
                 check("aperture", y[high]-y[low] >= 55, ch, px, y[high]-y[low])
+        if px >= 24:
+            # Keep the inner turn as well as the gap in both directions.
+            for suffix in ("", ".tf"):
+                name = "six" + suffix
+                y = figure(name, px)
+                gap = min(y[14], y[15]) - y[27]
+                minimum = 4 * px if style_weight <= 400 else 48
+                check("six clearance", gap >= minimum, name, px, gap)
+                check("six inner turn", y[18] - y[15] >= 32, name, px, y[18] - y[15])
+                name = "nine" + suffix
+                y = figure(name, px)
+                gap = y[17] - max(y[4], y[5])
+                minimum = 4 * px if style_weight <= 600 else 64
+                check("nine clearance", gap >= minimum, name, px, gap)
+                check("nine inner turn", y[5] - y[8] >= 48, name, px, y[5] - y[8])
         if px in (16, 17):
             centers = []
             for ch, a, b in (("+", 2, 3), ("=", 1, 4), ("≠", 2, 7), ("−", 0, 1)):

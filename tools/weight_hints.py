@@ -149,8 +149,13 @@ def point_transitions(count, profile):
     sizes = []
     for px in SIZES:
         choices = [(0, b"")]
-        for weight, *moves in profile.get(str(px), []):
-            if not 200 < weight <= 900 or weight - .5 <= choices[-1][0]:
+        rows = profile.get(str(px), [])
+        # A row starts at the first affected sample. Put switches halfway
+        # between samples, including the quarter-weight fits on the 4.
+        step = .25 if any(row[0] % 1 for row in rows) else 1
+        for weight, *moves in rows:
+            boundary = weight - step / 2
+            if not 200 < weight <= 900 or weight % step or boundary <= choices[-1][0]:
                 raise ValueError(f"Invalid transition weight at {px}px")
             code = b""
             touched = set()
@@ -166,7 +171,7 @@ def point_transitions(count, profile):
                         code += assemble(f"PUSH[] {i} {delta} SHPIX[]")
                     else:
                         code += assemble(f"PUSH[] {i} {i} GC[0] PUSH[] {delta} ADD[] SCFS[]")
-            choices.append((weight - .5, code))
+            choices.append((boundary, code))
         for w in WEIGHTS:
             if next(code for boundary, code in reversed(choices) if boundary <= w):
                 raise ValueError(f"Point adjustment affects named weight {w}")

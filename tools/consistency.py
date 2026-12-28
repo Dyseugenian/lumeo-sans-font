@@ -7,7 +7,7 @@ from fontTools.otlLib.builder import buildValue
 from compact import FIGURES, tracking
 from kerning import append_pairs
 from small_sizes import aperture, append
-from weight_hints import assemble, select
+from weight_hints import WEIGHT, assemble, normalized, select
 
 # Right-hand spacing added to the existing kern data, in design units.
 # The original class pairs can subtract 162 units even when the top bars
@@ -379,6 +379,94 @@ def capital_details(font, italic):
         add(name, None, square_dots(name, first, italic))
 
 
+def terminal_clearance(first, high, low):
+    """Move the tip of 6 or 9 away from its bowl, preserving the inner turn."""
+    turn_top, turn_bottom = (18, 15) if first == 14 else (5, 8)
+    # Aim for 1/16 em, capped at two pixels. Limit travel to 36/64 px
+    # and roughly a third of the inner turn's depth in heavier weights.
+    # Both ends of the tip move together. The adjacent controls follow
+    # halfway, leaving the crown, bowl and all X coordinates untouched.
+    return assemble(f"""
+        MPPEM[] PUSH[] 24 GTEQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+        PUSH[] 1 SZPS[] SVTCA[0]
+        MPPEM[] PUSH[] 256 MUL[] PUSH[] 128 MIN[]
+        PUSH[] {high} GC[0] PUSH[] {low} GC[0] SUB[] SUB[]
+        PUSH[] 36 MIN[]
+        PUSH[] {turn_top} GC[0] PUSH[] {turn_bottom} GC[0] SUB[] PUSH[] 21 MUL[] MIN[]
+        PUSH[] 0 MAX[] {'NEG[]' if first == 4 else ''}
+        DUP[] PUSH[] 32 MUL[]
+        PUSH[] {first-1} {first-1} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]
+        PUSH[] {first+2} {first+2} GC[0] PUSH[] 3 MINDEX[] ADD[] SCFS[]
+        PUSH[] {first} {first} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]
+        PUSH[] {first+1} {first+1} GC[0] PUSH[] 3 MINDEX[] ADD[] SCFS[]
+        EIF[]
+    """)
+
+
+def leg_lift(font, *, ruble):
+    """Expose the stem below the bar without moving either end of the glyph."""
+    # Target 1/4 of cap height on 4 and 3/16 on ₽. Limit the lift by the
+    # remaining white space in the triangle or bowl, even at Black.
+    # MPPEM is an integer, so the two travel limits are in 1/4096 em.
+    if ruble:
+        start, light = 18, 600
+        cap, bar, fraction, limit = 15, 25, 12, 204
+        top, bottom, share = 12, 3, 21
+    else:
+        start, light = 16, 350
+        cap, bar, fraction, limit = 2, 0, 16, 220
+        top, bottom, share = 5, 7, 14
+
+    # Fade in with t²(3 - 2t). Each interval stays on one side of Regular,
+    # so the normalized weight is linear within it.
+    weight = None if "fvar" in font else font["OS/2"].usWeightClass
+    if weight is not None and weight <= light:
+        return b""
+
+    def ramp(full):
+        if weight is not None:
+            return f"PUSH[] {round(64 * min(1, (weight-light)/(full-light)))}"
+        lo, hi = normalized(light), normalized(full)
+        return f"""
+            PUSH[] {WEIGHT} RS[] PUSH[] {lo} SUB[] PUSH[] 0 MAX[]
+            PUSH[] {hi-lo} DIV[] PUSH[] 64 MIN[]
+        """
+
+    # Bold ₽ has room for the full lift at 24 px. Below that, a slower
+    # ramp keeps the slot clear and leaves more white inside the bowl.
+    factor = (f"MPPEM[] PUSH[] 24 GTEQ[] IF[] {ramp(700)} ELSE[] {ramp(800)} EIF[]"
+              if ruble else ramp(400))
+
+    def lift(*points):
+        return " ".join(f"PUSH[] {i} {i} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]" for i in points)
+
+    # Translate both sides of the slot together on ₽. Taper the movement
+    # through the shoulder so the bowl keeps its width and an open counter.
+    moves = (f"""
+        {lift(24, 25, 26, 27, 0, 1, 23)}
+        PUSH[] 39 MUL[] {lift(2, 3, 4, 5, 22)}
+        PUSH[] 32 MUL[] {lift(6, 7, 20, 21)}
+    """ if ruble else lift(0, 1, 6, 7, 8, 9, 11, 12))
+
+    # Preserve an already clear leg (within 12/64 px). Settle corrections
+    # near one pixel on a whole row to keep the fitted edge contrast.
+    return assemble(f"""
+        MPPEM[] PUSH[] {start} GTEQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+        PUSH[] 1 SZPS[] SVTCA[0]
+        PUSH[] {cap} GC[0] PUSH[] {fraction} MUL[] PUSH[] {bar} GC[0] SUB[]
+        MPPEM[] PUSH[] {limit} MUL[] MIN[]
+        DUP[] PUSH[] 76 GT[] IF[]
+            PUSH[] 76 SUB[] PUSH[] 80 MUL[] PUSH[] 64 ADD[]
+        ELSE[]
+            PUSH[] 12 SUB[] PUSH[] 0 MAX[] PUSH[] 108 MUL[] PUSH[] 64 MIN[]
+        EIF[]
+        PUSH[] {top} GC[0] PUSH[] {bottom} GC[0] SUB[] PUSH[] {share} MUL[] MIN[]
+        PUSH[] 0 MAX[] {factor}
+        DUP[] DUP[] MUL[] SWAP[] PUSH[] -128 MUL[] PUSH[] 192 ADD[] MUL[] MUL[]
+        {moves} POP[] EIF[]
+    """)
+
+
 def fit_consistency(font, italic):
     install_height_function(font)
     cmap, glyf = font.getBestCmap(), font["glyf"]
@@ -420,9 +508,14 @@ def fit_consistency(font, italic):
         # Maintain the opening after the 10 px height adjustment too.
         code += assemble(f"MPPEM[] PUSH[] 10 EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]")
         code += aperture(name == "six", clearance=64 if name == "six" else 76) + assemble("EIF[]")
+        code += terminal_clearance(first, high, low)
         for suffix in ("", ".tf"):
             append(font, name + suffix, [34, 51], code)
+    four = leg_lift(font, ruble=False)
+    for name in ("four", "four.tf"):
+        append(font, name, [9, 15], four)
     for ch in "₽¥":
         append(font, cmap[ord(ch)], [23, 27] if ch == "₽" else [22], currency(ch == "₽"))
+    append(font, cmap[ord("₽")], [23, 27], leg_lift(font, ruble=True))
     for name in ("equal", "notequal", "plus", "minus"):
         append(font, name, None, math_axis(name, len(glyf[name].coordinates)))

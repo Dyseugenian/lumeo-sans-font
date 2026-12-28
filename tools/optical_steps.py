@@ -26,8 +26,10 @@ WINDOWS = {
         (700, 750): {10: "?®", 11: "?gДв", 13: "&", 14: "?"},
         (800, 850): {13: "¾", 14: "↕"},
         (500, 600): {15: "₹?"},
-        (600, 700): {15: "б←→?~¾"},
-        (700, 800): {15: "☆?∈в←"},
+        # Blend the fitted bowl and lower bar of ₽ across the weights where
+        # their row changes coincide. Retain the named styles at both ends.
+        (600, 700): {15: "б←→?~¾", 22: "₽", 24: "₽", 26: "₽"},
+        (700, 800): {15: "☆?∈в←", 20: "₽"},
         (800, 900): {15: "↕"},
     },
     "Italic": {
