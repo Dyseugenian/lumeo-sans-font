@@ -262,7 +262,7 @@ def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
             if STYLES[style] <= 700:
                 finish_details(font, style.endswith("Italic"), STYLES[style])
                 fit_tabular(font, STYLES[style])
-            static_pairs(font, recipe()["kerning"], STYLES[style])
+            static_pairs(font, recipe(), STYLES[style])
             save(font, static, name, defer_web=STYLES[style] > 700)
         cap_weights(static, variable)
         if static_opsz is not None:

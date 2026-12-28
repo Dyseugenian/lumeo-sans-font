@@ -55,6 +55,7 @@ def scan(path, weight, label, failures, counts):
         return [y for _, y in face.glyph.outline.points]
 
     style_weight = weight or STYLES[label]
+    italic = "Italic" in label
     # Compare ink at common scan lines, including sloped sides. The outline
     # endpoints suffice for flat cap bars. HarfBuzz applies the actual GPOS.
     for text in ("Г7", "T7", "Т7", "A1", "А1", "ww", "\\j", "_y", "_у", "(j"):
@@ -87,10 +88,28 @@ def scan(path, weight, label, failures, counts):
             y = position(face, ch, px)
             gap = y[upper] - y[lower]
             check("currency", gap >= 48, ch, px, gap)
+            if ch == "¥" and (px, style_weight) in ((18, 700), (21, 900)):
+                lower, upper = y[4] - y[2], y[8] - y[6]
+                check("yen bars", lower >= 96 and abs(upper - lower) <= 7, px, lower, upper)
+                check("yen leg", y[2] - y[0] >= (144 if px == 18 else 136), px, y[2] - y[0])
             if ch == "₽" and px >= 18 and style_weight > 600:
                 # Keep two pixels of stem and room inside the bowl as well.
                 check("ruble leg", y[25] - y[13] >= 128, px, y[25] - y[13])
                 check("ruble bowl", y[12] - y[3] >= 128, px, y[12] - y[3])
+        if px == 17 and style_weight >= 700:
+            y = position(face, "Q", px)
+            check("Q inner tail", y[30+italic] - y[25+italic] >= 128, px)
+            depth = {700: 63, 750: 47, 800: 31, 850: 31, 900: 31}
+            check("Q outer tail", y[0] - y[19+italic] == depth[style_weight], px)
+        if px == 18 and style_weight == 400:
+            y = position(face, "Ц", px)
+            check("Ц base", y[4] - y[1] == 92 and y[0] - y[10] == 159, px)
+        if px == 16 and style_weight == 500 and not italic:
+            y = position(face, "Щ", px)
+            check("Щ base", y[2] - y[15] == 91 and y[14] - y[12] == 159, px)
+        if px == 18 and style_weight == 500 and not italic:
+            y = position(face, "Ч", px)
+            check("Ч stem", y[0] - y[17] == 279, px)
         if px >= 16 and style_weight >= 400:
             for name in ("four", "four.tf"):
                 y = figure(name, px)

@@ -7,6 +7,7 @@ from fontTools.otlLib.builder import (buildCoverage, buildLookup, buildPairPosGl
                                      buildSinglePos, buildValue)
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.varLib import builder
+from fontTools.varLib.models import piecewiseLinearMap
 
 from compact import PROPORTIONAL
 from tabular import DASHES, clearance
@@ -108,11 +109,32 @@ def pair_values(placement, base, device=None):
     return value(-1) if left else None, value(1) if right else None
 
 
-def static_pairs(font, groups, weight, scale=None):
+# The opsz map holds text through 18, then reaches .75 at 32. Resume the
+# 16–32 clearance ramp at 19 so display tracking above 32 is unaffected.
+SIZE_32 = .75
+SIZE_19 = SIZE_32 / 14
+
+
+def text_clearances(font, rules):
+    cmap = font.getBestCmap()
+    italic = bool(font["post"].italicAngle)
+    for rule in rules:
+        if rule.get("italicOnly") and not italic:
+            continue
+        a, b = rule["pair"]
+        start = rule.get("italicStart", rule["start"]) if italic else rule["start"]
+        yield (cmap[ord(a)], cmap[ord(b)]), start, rule["black"]
+
+
+def clearance_at(weight, start, black):
+    return round(black * max(0, weight - start) / (900 - start))
+
+
+def static_pairs(font, recipe, weight, scale=None):
     """Text is applied once after interpolation. Fixed exports add the difference."""
     index = (max(200, weight) - 200) // 100
     pairs = {}
-    for names, text, display, placement in profiles(font, groups):
+    for names, text, display, placement in profiles(font, recipe["kerning"]):
         value = text[index]
         if scale is not None:
             value = otRound(scale * (display[index] - value))
@@ -126,8 +148,51 @@ def static_pairs(font, groups, weight, scale=None):
     if shift:
         brace_context(font, pair_values((True, True), shift))
 
+    # Keep this lookup additive. In particular, ft already has a separate
+    # display adjustment, with a different optical-size curve.
+    pairs = {}
+    for names, start, black in text_clearances(font, recipe["textClearance"]):
+        amount = clearance_at(weight, start, black)
+        if scale is not None:
+            amount = piecewiseLinearMap(scale, {
+                0: 0, SIZE_19: -round(3 * amount / 16), SIZE_32: -amount, 1: -amount,
+            })
+        if amount:
+            pairs[names] = pair_values(None, otRound(amount))
+    append_pairs(font, pairs)
 
-def variable_pairs(font, groups):
+
+def variable_clearances(font, rules):
+    """Match the reviewed half-steps, including the delayed italic ft ramp."""
+    store = font["GDEF"].table.VarStore
+    regions = store.VarRegionList
+    first = regions.RegionCount
+    weights = range(550, 901, 50)
+    # Interpolate between adjacent peaks on the linear 400–900 weight axis.
+    # The last two optical supports sum to one from 32 through 48.
+    for weight in weights:
+        peak = (weight - 400) / 500
+        support = {"wght": (peak - .1, peak, min(1, peak + .1))}
+        regions.Region.append(builder.buildVarRegion(support, ["wght", "opsz"]))
+        for span in ((0, SIZE_19, SIZE_32), (SIZE_19, SIZE_32, 1), (SIZE_32, 1, 1)):
+            regions.Region.append(builder.buildVarRegion(dict(support, opsz=span), ["wght", "opsz"]))
+    regions.RegionCount = len(regions.Region)
+    rows, pairs = [], {}
+    for names, start, black in text_clearances(font, rules):
+        row = []
+        for weight in weights:
+            amount = clearance_at(weight, start, black)
+            row.extend((amount, -round(3 * amount / 16), -amount, -amount))
+        index = (store.VarDataCount << 16) | len(rows)
+        pairs[names] = pair_values(None, 0, lambda sign: builder.buildVarDevTable(index))
+        rows.append(row)
+    indices = list(range(first, regions.RegionCount))
+    store.VarData.append(builder.buildVarData(indices, rows))
+    store.VarDataCount = len(store.VarData)
+    append_pairs(font, pairs)
+
+
+def variable_pairs(font, recipe):
     """Use the same neighbouring weight supports for text and display."""
     store = font["GDEF"].table.VarStore
     regions = store.VarRegionList
@@ -164,7 +229,7 @@ def variable_pairs(font, groups):
 
         return pair_values(placement, text[2], device)
 
-    for names, text, display, placement in profiles(font, groups):
+    for names, text, display, placement in profiles(font, recipe["kerning"]):
         pairs[names] = values(text, display, placement)
     # The contextual text correction fades out as display placement fades in.
     brace_context(font, values(clearance()["textPlacement"], [0] * 8, (True, True)))
@@ -172,3 +237,4 @@ def variable_pairs(font, groups):
     store.VarData.append(builder.buildVarData(indices, rows))
     store.VarDataCount = len(store.VarData)
     append_pairs(font, pairs)
+    variable_clearances(font, recipe["textClearance"])

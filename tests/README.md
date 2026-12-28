@@ -62,6 +62,14 @@ the triangle of 4, the lower stem or bowl of ₽, or the inner turns of 6 and 9.
 `digit_pairs.py` checks that the raised italic tabular 4 stays separate
 from the preceding digit in 04, 44, 64, 84 and 94 at weights 800, 850 and 900.
 
+The sweep also covers Q at 16–32 and 40 px from weight 449, ¥ at 16–24 px
+from 499 and Ц at 18 px from 290 through 501. Upright Щ at 16 px and Ч
+at 18 px run from 390 and 399 respectively through 601. `stability.py`
+checks the inner and outer ends of Q, the two bars and lower stem of ¥,
+the bases and tails of Ц and Щ, and the stem below the bowl of Ч.
+`optical_spacing.py` checks tt, ft, ЩА and italic ЩД through the text
+plateau and the return to the existing display spacing at optical size 32.
+
 The same weight sweep covers g at 16–32 px from weight 449, б at 19–32 px
 from weight 399 and Ф at 16–32 px from weight 499. These ranges include
 the step into each reviewed interval. `stability.py` measures the hook and

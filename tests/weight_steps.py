@@ -76,16 +76,21 @@ def check_steps(dw, folder, slope, samples, step, failures):
 
 def check_fitted_ranges(dw, folder, failures):
     """Sweep each reviewed letter or figure from the start of its fitting range."""
-    samples = defaultdict(set)
-    ranges = (
-        (("4", "4.tf"), 350, 16), (("9", "9.tf"), 200, 24), (("₽",), 600, 18),
-        (("g",), 449, 16), (("б",), 399, 19), (("Ф",), 499, 16),
-    )
-    for names, first_weight, first_px in ranges:
-        cases = {(name, px) for name in names for px in range(first_px, 33)}
-        for weight in range(first_weight, 901):
-            samples[weight].update(cases)
     for slope in ("Regular", "Italic"):
+        samples = defaultdict(set)
+        ranges = [
+            (("4", "4.tf"), 350, 900, range(16, 33)), (("9", "9.tf"), 200, 900, range(24, 33)),
+            (("₽",), 600, 900, range(18, 33)), (("g",), 449, 900, range(16, 33)),
+            (("б",), 399, 900, range(19, 33)), (("Ф",), 499, 900, range(16, 33)),
+            (("Q",), 449, 900, (*range(16, 33), 40)), (("¥",), 499, 900, range(16, 25)),
+            (("Ц",), 290, 501, (18,)),
+        ]
+        if slope == "Regular":
+            ranges.extend([(("Щ",), 390, 601, (16,)), (("Ч",), 399, 601, (18,))])
+        for names, first, last, sizes in ranges:
+            cases = {(name, px) for name in names for px in sizes}
+            for weight in range(first, last + 1):
+                samples[weight].update(cases)
         count, peak = check_steps(dw, folder, slope, samples, 1, failures)
         print(f"{slope}: {count:,} letter and figure comparisons, peak change {peak:.3%}", flush=True)
 

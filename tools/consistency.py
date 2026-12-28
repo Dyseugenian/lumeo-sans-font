@@ -403,6 +403,22 @@ def terminal_clearance(first, high, low):
     """)
 
 
+def weight_ramp(weight, start, full):
+    """Push a 26.6 fraction. Each ramp stays on one side of Regular."""
+    if weight is not None:
+        return f"PUSH[] {round(64 * max(0, min(1, (weight-start)/(full-start))))}"
+    lo, hi = normalized(start), normalized(full)
+    return f"""
+        PUSH[] {WEIGHT} RS[] PUSH[] {lo} SUB[] PUSH[] 0 MAX[]
+        PUSH[] {hi-lo} DIV[] PUSH[] 64 MIN[]
+    """
+
+
+def shift_points(*points):
+    """Translate along the active axis, leaving the displacement on the stack."""
+    return " ".join(f"PUSH[] {i} {i} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]" for i in points)
+
+
 def leg_lift(font, *, ruble):
     """Expose the stem below the bar without moving either end of the glyph."""
     # Target 1/4 of cap height on 4 and 3/16 on ₽. Limit the lift by the
@@ -424,29 +440,20 @@ def leg_lift(font, *, ruble):
         return b""
 
     def ramp(full):
-        if weight is not None:
-            return f"PUSH[] {round(64 * min(1, (weight-light)/(full-light)))}"
-        lo, hi = normalized(light), normalized(full)
-        return f"""
-            PUSH[] {WEIGHT} RS[] PUSH[] {lo} SUB[] PUSH[] 0 MAX[]
-            PUSH[] {hi-lo} DIV[] PUSH[] 64 MIN[]
-        """
+        return weight_ramp(weight, light, full)
 
     # Bold ₽ has room for the full lift at 24 px. Below that, a slower
     # ramp keeps the slot clear and leaves more white inside the bowl.
     factor = (f"MPPEM[] PUSH[] 24 GTEQ[] IF[] {ramp(700)} ELSE[] {ramp(800)} EIF[]"
               if ruble else ramp(400))
 
-    def lift(*points):
-        return " ".join(f"PUSH[] {i} {i} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]" for i in points)
-
     # Translate both sides of the slot together on ₽. Taper the movement
     # through the shoulder so the bowl keeps its width and an open counter.
     moves = (f"""
-        {lift(24, 25, 26, 27, 0, 1, 23)}
-        PUSH[] 39 MUL[] {lift(2, 3, 4, 5, 22)}
-        PUSH[] 32 MUL[] {lift(6, 7, 20, 21)}
-    """ if ruble else lift(0, 1, 6, 7, 8, 9, 11, 12))
+        {shift_points(24, 25, 26, 27, 0, 1, 23)}
+        PUSH[] 39 MUL[] {shift_points(2, 3, 4, 5, 22)}
+        PUSH[] 32 MUL[] {shift_points(6, 7, 20, 21)}
+    """ if ruble else shift_points(0, 1, 6, 7, 8, 9, 11, 12))
 
     # Preserve an already clear leg (within 12/64 px). Settle corrections
     # near one pixel on a whole row to keep the fitted edge contrast.
@@ -465,6 +472,92 @@ def leg_lift(font, *, ruble):
         DUP[] DUP[] MUL[] SWAP[] PUSH[] -128 MUL[] PUSH[] 192 ADD[] MUL[] MUL[]
         {moves} POP[] EIF[]
     """)
+
+
+def fitted_span(top, bottom, original=False):
+    mode = int(original)
+    return f"PUSH[] {top} GC[{mode}] PUSH[] {bottom} GC[{mode}] SUB[]"
+
+
+def q_diagonal(weight, italic):
+    # Reach about 1/8 em into the bowl, extending by at most 42/64 px.
+    # Follow the sloped stroke from its inner end. Keep the exit fixed.
+    tip = 30 + italic
+    move = shift_points(tip, tip + 1)
+    return assemble(f"""
+        MPPEM[] PUSH[] 16 GTEQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+        PUSH[] 4 3 INSTCTRL[] PUSH[] 1 SZPS[] SVTCA[0]
+        MPPEM[] PUSH[] 510 MUL[] {fitted_span(tip, 25 + italic)} SUB[]
+        PUSH[] 0 MAX[] PUSH[] 42 MIN[] {weight_ramp(weight, 450, 700)} MUL[]
+        {move} PUSH[] {-40 if italic else -48} MUL[] SVTCA[1] {move} POP[] EIF[]
+    """)
+
+
+def lower_bar(weight, px, fade, points):
+    # Recover only the thickness lost to rounding. The baseline and the
+    # descender stay fixed. Fade out over the last 50 weight units.
+    return assemble(f"""
+        MPPEM[] PUSH[] {px} EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+        PUSH[] 1 SZPS[] SVTCA[0]
+        PUSH[] {points[0]} GC[1] PUSH[] {points[0]} GC[0] SUB[]
+        PUSH[] 0 MAX[] PUSH[] 31 MIN[]
+        DUP[] {weight_ramp(weight, fade, fade + 50)} MUL[] SUB[]
+        {shift_points(*points)} POP[] EIF[]
+    """)
+
+
+def che_bowl(weight):
+    # Upright Ч dips at 18 px near Medium. Restore the underside of the
+    # curve relative to its fitted upper edge and taper into the left stem.
+    return assemble(f"""
+        MPPEM[] PUSH[] 18 EQ[] PUSH[] {AA} GETINFO[] AND[] IF[]
+        PUSH[] 1 SZPS[] SVTCA[0]
+        {fitted_span(10, 0)} {fitted_span(10, 0, original=True)} SUB[]
+        PUSH[] 0 MAX[] PUSH[] 23 MIN[] {weight_ramp(weight, 400, 500)} MUL[]
+        DUP[] {weight_ramp(weight, 500, 600)} MUL[] SUB[]
+        {shift_points(0, 1, 19, 20, 21, 22, 23, 24)}
+        PUSH[] 32 MUL[] {shift_points(2)} POP[] EIF[]
+    """)
+
+
+def yen_bars(weight):
+    # Measure after the currency fit. First return excess ink below the
+    # lower bar to the leg. Then bring the thinner bar within 7/64 px of
+    # its partner where possible. Never move either edge facing the slot.
+    lower, upper = fitted_span(4, 2), fitted_span(8, 6)
+    leg = shift_points(2, 3, 21, 22)
+    ramp = weight_ramp(weight, 500, 600)
+    return assemble(f"""
+        MPPEM[] PUSH[] 16 GTEQ[] MPPEM[] PUSH[] 24 LTEQ[] AND[]
+        PUSH[] {AA} GETINFO[] AND[] IF[] PUSH[] 1 SZPS[] SVTCA[0]
+        {lower} {upper} SUB[] PUSH[] 0 MAX[]
+        {lower} {fitted_span(4, 2, original=True)} SUB[] PUSH[] 0 MAX[] MIN[]
+        PUSH[] 2 GC[1] PUSH[] 2 GC[0] SUB[] PUSH[] 0 MAX[] MIN[]
+        PUSH[] 38 MIN[] {ramp} MUL[] {leg} POP[]
+
+        {upper} {lower} SUB[] PUSH[] 7 SUB[] PUSH[] 0 MAX[]
+        {fitted_span(2, 0)} PUSH[] 136 SUB[] PUSH[] 0 MAX[] MIN[]
+        PUSH[] 53 MIN[] {ramp} MUL[] NEG[] {leg} POP[]
+
+        {lower} {upper} SUB[] PUSH[] 7 SUB[] PUSH[] 0 MAX[]
+        {fitted_span(12, 8)} PUSH[] 48 SUB[] PUSH[] 0 MAX[] MIN[]
+        PUSH[] 39 MIN[] {ramp} MUL[] {shift_points(8, 9, 15, 16)} POP[] EIF[]
+    """)
+
+
+def fit_cap_details(font, italic):
+    weight = None if "fvar" in font else font["OS/2"].usWeightClass
+    cmap = font.getBestCmap()
+    if weight is None or weight > 450:
+        append(font, "Q", [24 + italic, 49 + 2*italic], q_diagonal(weight, italic))
+    if weight is None or weight > 500:
+        append(font, "yen", [22], yen_bars(weight))
+    if weight is None or weight < 500:
+        append(font, cmap[ord("Ц")], [11], lower_bar(weight, 18, 450, (4, 5, 8, 9)))
+    if not italic and (weight is None or weight < 600):
+        append(font, cmap[ord("Щ")], [15], lower_bar(weight, 16, 550, (2, 3, 6, 7, 10, 11)))
+        if weight is None or weight > 400:
+            append(font, cmap[ord("Ч")], [24], che_bowl(weight))
 
 
 def fit_consistency(font, italic):
@@ -517,5 +610,6 @@ def fit_consistency(font, italic):
     for ch in "₽¥":
         append(font, cmap[ord(ch)], [23, 27] if ch == "₽" else [22], currency(ch == "₽"))
     append(font, cmap[ord("₽")], [23, 27], leg_lift(font, ruble=True))
+    fit_cap_details(font, italic)
     for name in ("equal", "notequal", "plus", "minus"):
         append(font, name, None, math_axis(name, len(glyf[name].coordinates)))

@@ -13,6 +13,12 @@
     [56, 12, ":·"],
     [32, 12, " \u00a0"]
   ],
+  "textClearance": [
+    {"pair": "tt", "start": 500, "black": 76},
+    {"pair": "ft", "start": 500, "italicStart": 650, "black": 52},
+    {"pair": "ЩА", "start": 500, "black": 66},
+    {"pair": "ЩД", "start": 500, "black": 54, "italicOnly": true}
+  ],
   "kerning": [
     {
       "pairs": "қд",

@@ -16,8 +16,9 @@ from optical_size import static_size
 LINES = ("Daylight in the studio", "Свет в мастерской", "0123456789", "01:23:45", "+3.25%")
 FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
 ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
-DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff ft tf Гл Гд Тл Ул Уд LY LW".split()
-CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет rn".split()
+DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff tf Гл Гд Тл Ул Уд LY LW".split()
+CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет rn rt ЩЕ ЩИ".split()
+FACING = "tt ft ЩА ЩД".split()
 TEXT_PAIRS = "қд қл дл Дл тт II".split()
 NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —9 0‑ 9‑ .1 ,1 £1 $1 ₽1 №1 "
            "1: :1 41 71 61 14 47 74 1% 1‰ 1° 4% 4‰ 4° 7/ 1₽ 7₽").split()
@@ -25,7 +26,7 @@ NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —
 
 def kerning(font):
     values = {}
-    for pair in ACCENTS + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC:
+    for pair in ACCENTS + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC + FACING:
         first, second = run(font, pair)
         assert first[2:] == second[2:] == (0, 0), pair
         assert second[1] == font.get_glyph_h_advance(second[0]), pair
@@ -99,11 +100,32 @@ def check_pairs(variable, path, display, weight, italic):
         assert (text["41"], full["41"], text["7/"], full["7/"]) == (-110, -44, 0, -70)
         assert (text["kw"], full["kw"], text["кл"], full["кл"]) == (0, 62, 0, 64)
         assert (text["Уё"], full["Уё"], text["ît"], full["ît"]) == (-250, -178, 88, 88)
+        assert [text[p] for p in FACING] == [36, 50, 66, 84 if italic else 30], path
+    # These four text adjustments finish at 32. The existing display fit
+    # of ft continues through 48, independently of the extra text space.
+    added = dict(zip(FACING, {
+        600: [19, 0 if italic else 13, 16, 14 if italic else 0],
+        700: [38, 10 if italic else 26, 33, 27 if italic else 0],
+        800: [57, 31 if italic else 39, 50, 40 if italic else 0],
+        900: [76, 52, 66, 54 if italic else 0],
+    }.get(weight, [0] * 4)))
+    for pair in ("tt", "ЩА", "ЩД"):
+        assert text[pair] - full[pair] == added[pair], (path, pair)
+    if weight == 600:
+        variable.set_variations({"wght": 650, "opsz": 16})
+        assert kerning(variable)["ft"] == (-20 if italic else 0), path
+    if weight == 900:
+        variable.set_variations({"wght": weight, "opsz": 24})
+        middle = kerning(variable)
+        for pair in FACING:
+            assert abs(middle[pair] - full[pair] - added[pair] / 2) <= 1, (path, pair)
     for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
         variable.set_variations({"wght": weight, "opsz": size})
         check_numeric(variable, small * (1 - scale), shift * scale)
         actual = kerning(variable)
         for pair, start in text.items():
+            if size >= 32:
+                start -= added.get(pair, 0)
             expected = start + scale * (full[pair] - start)
             assert abs(actual[pair] - expected) <= (1 if size == 32 else 0), (path, pair, size)
 
