@@ -18,6 +18,7 @@ from rounding import match_static
 from compact import compact
 from optical_size import TEXT, DISPLAY, recipe, static_size
 from kerning import static_pairs
+from tabular import add_dashes, fit_tabular
 from consistency import prepare_spacing, fit_consistency
 from core_outlines import resolve
 from export_glyphs import prune
@@ -222,6 +223,7 @@ def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
                 font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
             compact(font, max(200, weight))
             prepare_spacing(font, max(200, weight), style.endswith('Italic'))
+            add_dashes(font)
             font.save(static / f"LumeoSans-{style}.ttf")
             font.close()
             rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
@@ -259,6 +261,7 @@ def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
                 fit_strokes(font, STYLES[style], style.endswith("Italic"))
             if STYLES[style] <= 700:
                 finish_details(font, style.endswith("Italic"), STYLES[style])
+                fit_tabular(font, STYLES[style])
             static_pairs(font, recipe()["kerning"], STYLES[style])
             save(font, static, name, defer_web=STYLES[style] > 700)
         cap_weights(static, variable)

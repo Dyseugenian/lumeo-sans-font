@@ -7,6 +7,7 @@ from consistency import AA
 from masters import SOURCES
 from small_sizes import CAPS
 from small_strokes import fit_strokes
+from tabular import fit_tabular
 from optical_steps import blend_steps, finish_details, shifted_points
 
 import freetype as ft
@@ -146,6 +147,7 @@ def finish(static, variable):
             if weight is None:
                 blend_steps(font, face, base, rows)
             finish_details(font, base == "Italic", weight)
+            fit_tabular(font, weight)
             if weight is None:
                 add_axis(font)
             font.save(path)

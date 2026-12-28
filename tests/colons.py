@@ -45,7 +45,7 @@ def check_operators(dw, font, a, b, style):
         for base in ("plus", "minus", "equal", "multiply", "divide", "approxequal",
                      "less", "greater", "lessequal", "greaterequal", "notequal",
                      "plusminus", "endash", "emdash", "colon"):
-            for suffix in ("", ".tf") if base not in ("endash", "emdash") else ("",):
+            for suffix in ("", ".tf"):
                 name = base + ".case" + suffix
                 gid = font.getGlyphID(name)
                 label = f"{style} {name} {px}px"
@@ -72,6 +72,7 @@ def check_symbols(dw, font, a, b, style):
         coords = glyf[name].getCoordinates(glyf)[0]
         assert coords[8][1] - coords[1][1] >= 190, (style, name)
         names.append(name)
+    names.extend(("braceleft.case.tf", "braceright.case.tf", "endash.case.tf", "emdash.case.tf"))
     for name in names:
         gid = font.getGlyphID(name)
         for px in range(9, 33):

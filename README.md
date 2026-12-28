@@ -10,7 +10,9 @@ In this checkout, both variable fonts also include optical sizing. In supporting
 
 With kerning enabled, both static and variable fonts give accented pairs such as ЇЇ and dî extra room. At display sizes, the variable fonts also separate crowded strokes in words like *office* and *ключ* and close wide gaps in *ONLY* and *Глава*.
 
-Proportional figures gain clearance in ranges like 0–9 and prices like $1.10. At display sizes, kerning also balances the colon in 11:11 and brings signs closer in 1% and 4°. Tabular figures keep their column widths, including when neighboring braces shift inside their cells in heavier display styles.
+Small text also gains space between the descending strokes in *тақдир*, at the start of *для* and between the bars of *отток* and *III*. These corrections fade out as optical size increases.
+
+Proportional figures gain clearance in ranges like 0–9 and prices like $1.10. At display sizes, kerning also balances the colon in 11:11 and brings signs closer in 1% and 4°. In heavier tabular text, braces and range dashes stay within their fixed columns. The spacing inside braces takes the adjacent digits into account.
 
 [**Download the complete family**](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Complete.zip) · [Desktop TTF](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Desktop.zip) · [Web WOFF2](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest/download/LumeoSans-Web.zip) · [Release notes](https://github.com/Dyseugenian/lumeo-sans-font/releases/latest)
 

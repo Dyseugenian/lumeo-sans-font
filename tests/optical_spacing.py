@@ -17,14 +17,15 @@ LINES = ("Daylight in the studio", "Свет в мастерской", "01234567
 FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
 ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
 DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff ft tf Гл Гд Тл Ул Уд LY LW".split()
-CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет".split()
+CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет rn".split()
+TEXT_PAIRS = "қд қл дл Дл тт II".split()
 NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —9 0‑ 9‑ .1 ,1 £1 $1 ₽1 №1 "
            "1: :1 41 71 61 14 47 74 1% 1‰ 1° 4% 4‰ 4° 7/ 1₽ 7₽").split()
 
 
 def kerning(font):
     values = {}
-    for pair in ACCENTS + DISPLAY_PAIRS + CONTROLS + NUMERIC:
+    for pair in ACCENTS + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC:
         first, second = run(font, pair)
         assert first[2:] == second[2:] == (0, 0), pair
         assert second[1] == font.get_glyph_h_advance(second[0]), pair
@@ -32,21 +33,29 @@ def kerning(font):
     return values
 
 
-def check_numeric(font, shift):
+def check_numeric(font, text_shift, display_shift):
     # Proportional adjustments must not leak into fixed columns.
     for pair in NUMERIC:
         for gid, advance, x, y in run(font, pair, True):
             assert (advance, x, y) == (font.get_glyph_h_advance(gid), 0, 0), pair
-    for text in ("{0}{9}", "{7}–{2}", "{4}—{6}"):
+    for text in ("{0}{9}", "{7}–{2}", "{4}—{6}", "{1}{2}", "{3}–{2}", "{8}—{4}"):
         for tabular in (False, True):
             line = run(font, text, tabular)
             assert len(line) == len(text)
             for i, (gid, advance, x, y) in enumerate(line):
                 expected = 0
                 if tabular and i in (2, len(text) - 3):
-                    expected = -shift if i == 2 else shift
+                    if i == 2:
+                        expected = -display_shift - (text_shift if text[1] in "035689" else 0)
+                    else:
+                        expected = display_shift + (text_shift if text[-2] != "2" else 0)
+                if text[i] in "–—":
+                    name = "endash" if text[i] == "–" else "emdash"
+                    assert font.get_glyph_name(gid) == name + (".case.tf" if tabular else ".case")
                 assert (advance, y) == (font.get_glyph_h_advance(gid), 0), (text, i)
-                assert abs(x - expected) <= (0 if expected == 0 else .5), (text, i, x, expected)
+                # The contextual and display lookups round independently.
+                tolerance = 1 if text_shift and display_shift else 0
+                assert abs(x - expected) <= tolerance, (text, i, x, expected)
     # At 75% strength, -49.5 and +49.5 round independently to -49 and
     # +50 at the default HarfBuzz scale. Check cancellation at half units.
     scale = font.scale
@@ -66,8 +75,14 @@ def check_pairs(variable, path, display, weight, italic):
     fixed = hb.Font(hb.Face(data.getvalue()))
     full = kerning(fixed)
     shift = {600: 8, 700: 24, 800: 44, 900: 68}.get(weight, 0)
-    check_numeric(text_font, 0)
-    check_numeric(fixed, shift)
+    small = {600: 12, 700: 30, 800: 52, 900: 76}.get(weight, 0)
+    check_numeric(text_font, small, 0)
+    check_numeric(fixed, 0, shift)
+    if weight in (200, 400, 900):
+        expected = {200: [174, 132, 72, 60, 66, 32],
+                    400: [124, 124, 72, 60, 64, 42],
+                    900: [124, 116, 72, 60, 64, 84]}
+        assert [text[p] - full[p] for p in TEXT_PAIRS] == expected[weight], path
     for pair in CONTROLS:
         assert text[pair] == full[pair], (path, pair)
     # Absolute shaped results include the underlying class kerning.
@@ -86,7 +101,7 @@ def check_pairs(variable, path, display, weight, italic):
         assert (text["Уё"], full["Уё"], text["ît"], full["ît"]) == (-250, -178, 88, 88)
     for size, scale in ((16, 0), (18, 0), (32, .75), (48, 1)):
         variable.set_variations({"wght": weight, "opsz": size})
-        check_numeric(variable, shift * scale)
+        check_numeric(variable, small * (1 - scale), shift * scale)
         actual = kerning(variable)
         for pair, start in text.items():
             expected = start + scale * (full[pair] - start)

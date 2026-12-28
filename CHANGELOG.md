@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added small-text spacing for қд, қл, дл, Дл, тт and repeated Latin I.
+  The adjustment fades out by optical size 48. In heavier tabular text,
+  facing braces shift only where neighboring digits leave room. At 12–18
+  ppem, screen hints give the brace tips and range dashes extra clearance
+  without changing column widths.
+
 - Gave 22 proportional pairs more room around numeric ranges, decimal
   separators and currency or number prefixes. Above optical size 18,
   refined 17 more pairs in times, dates, rates and prices. In heavier
