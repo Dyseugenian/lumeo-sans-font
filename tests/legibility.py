@@ -212,9 +212,20 @@ def check_details(dw, folder, failures):
         cases = [(9, "gray", "ё"), (9, "mono", "…"), (10, "mono", "Ё?"),
                  (11, "mono", "?"), (12, "mono", "Ё"), (16, "mono", "!Ё"),
                  (17, "mono", "!")]
+        # Keep the section sign's central opening at all three origins.
+        for mode in ("gray", "rgb"):
+            cases.append((10, mode, "§"))
+            if weight <= 600:
+                cases.append((11, mode, "§"))
         if weight <= 350:
             cases.append((9, "mono", "й"))
         if "Italic" in label:
+            if weight <= 200:
+                cases.append((9, "mono", "ы"))
+            if 300 <= weight <= 350:
+                cases.append((10, "mono", "ы"))
+            if weight <= 200 or weight >= 800:
+                cases.append((11, "mono", "ы"))
             if weight in (100, 200, 400, 450, 500):
                 cases.append((11, "mono", "“"))
             if weight == 900:
@@ -253,6 +264,10 @@ def check_details(dw, folder, failures):
             if weight == 900:
                 cases.extend(((13, "mono", "Qю"), (15, "mono", "Q")))
         else:
+            if weight in (650, 700):
+                cases.append((9, "mono", "ы"))
+            if weight in (800, 850):
+                cases.append((17, "mono", "ы"))
             if weight <= 250:
                 cases.extend(((10, "mono", "ыЫ"), (13, "gray", "ы"), (14, "gray", "ы")))
             if weight <= 200:
@@ -299,6 +314,8 @@ def check_details(dw, folder, failures):
                         gid = font.getGlyphID(cmap[ord(char)])
                         for phase in range(1 if mode == "mono" else 3):
                             bitmap = mask(dw, face, gid, px, mode, phase)
+                            if mode == "rgb":
+                                bitmap = rgb_average(bitmap)
                             count += 1
                             if char == "€" and mode == "mono":
                                 # A tip attached only diagonally looks like a speck

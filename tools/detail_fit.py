@@ -22,10 +22,13 @@ def static_moves(groups, values):
     return b"".join(shift(axis, points, delta) for (axis, delta), points in batches.items())
 
 
-def interpolate(rows):
+def interpolate(rows, weight=None):
     """Leave start/delta pairs below a common 26.6 fraction on the stack."""
+    axis = f"PUSH[] {WEIGHT} RS[]" if weight is None else f"PUSH[] {normalized(weight)}"
     choices = []
     for (lo, start), (hi, end) in zip(rows, rows[1:]):
+        if weight is not None and not lo <= weight < hi:
+            continue
         span = normalized(hi) - normalized(lo)
         values = []
         # The last pair pushed belongs to the first point group. Bias signed
@@ -36,7 +39,7 @@ def interpolate(rows):
             raise ValueError("Detail fit exceeds the signed byte range")
         choices.append((lo - .5, assemble(f"""
             PUSH[] {" ".join(map(str, values))}
-            PUSH[] {WEIGHT} RS[] PUSH[] {normalized(lo)} SUB[]
+            {axis} PUSH[] {normalized(lo)} SUB[]
             PUSH[] 0 MAX[] PUSH[] {span} MIN[] PUSH[] {span} DIV[]
         """)))
     return select(choices) + assemble("PUSH[] 1")
@@ -87,7 +90,7 @@ def validate_points(axis, points, count, touched):
         touched.add((axis, i))
 
 
-def program(record, weight):
+def program(record, weight, *, interpolate_static=False):
     groups = record["groups"]
     count = record["ends"][-1] + 1
     touched = set()
@@ -110,8 +113,14 @@ def program(record, weight):
             if weight is None:
                 body = interpolate(rows)
             else:
-                values = dict(rows).get(max(200, weight), [0] * len(groups))
-                body = static_moves(groups, values)
+                anchor = max(200, weight)
+                values = dict(rows).get(anchor)
+                if values is not None:
+                    body = static_moves(groups, values)
+                elif interpolate_static:
+                    # Keep interpreter rounding between sparse anchors without
+                    # adding breakpoints to the variable curve.
+                    body = interpolate(rows, anchor) + move_groups(groups)
         elif weight is None:
             body = assemble("PUSH[] 0")
         main.append((px, body))

@@ -98,6 +98,8 @@ def check_detail_steps(dw, folder, failures):
         slope = "Italic" if "Italic" in label else "Regular"
         for px, chars in sizes.items():
             cases[slope].update((char, int(px)) for char in chars)
+    for slope in ("Regular", "Italic"):
+        cases[slope].update({("§", 10), ("§", 11)})
 
     for step in (1, .25):
         total, peak = 0, 0
