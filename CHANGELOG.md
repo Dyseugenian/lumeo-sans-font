@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Separated adjacent tabular 4s and numeric en dashes in heavy upright
+  text without changing digit widths. Added room in кл and before the
+  ordinary dash in mixed strings like 66–б near Black.
 - Lowered the round dot of i by up to one pixel in antialiased text at
   16–18 px so it sits closer to the top of l in words like linux-like.
   Thin and ExtraLight keep their original dot position.

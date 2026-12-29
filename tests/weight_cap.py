@@ -18,6 +18,7 @@ def main():
             path = ROOT / "fonts/variable" / f"LumeoSansVariable-{slope}.ttf"
             with TTFont(path) as font:
                 ids = {c: font.getGlyphID(font.getBestCmap()[ord(c)]) for c in CORE}
+                ids["4.tf"] = font.getGlyphID("four.tf")
             faces = {}
             for weight in (650, 700, 700.25, 750, 750.25, 800, 800.25, 850, 850.25, 900):
                 faces[weight] = instance(dw, path, weight)

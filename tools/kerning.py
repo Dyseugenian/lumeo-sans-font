@@ -80,6 +80,7 @@ def profiles(font, groups):
         text = group.get("text", [0] * 8)
         display = group.get("display", text)
         if italic:
+            text = group.get("italicText", text)
             display = group.get("italicDisplay", display)
         if len(text) != 8 or len(display) != 8:
             raise ValueError(f"Expected 200–900 kerning values for {group['pairs']}")
@@ -93,9 +94,20 @@ def profiles(font, groups):
                 seen.add(names)
                 yield names, text, display, placement
 
+    # Before a lowercase letter GSUB keeps the ordinary text dash. Keep
+    # the digit in its column and add space on the dash's leading side.
+    if not italic:
+        yield ("six.tf", "endash"), clearance()["mixedSixEnDash"], [0] * 8, "mixedDash"
+
 
 def pair_values(placement, base, device=None):
-    """Move brace ink inside the cells without changing the following origin."""
+    """Keep tabular advances fixed, including both ends of numeric ranges."""
+    if placement == "mixedDash":
+        fields = {"XPlacement": base, "XAdvance": base}
+        if device:
+            fields.update(XPlaDevice=device(1), XAdvDevice=device(1))
+        return None, buildValue(fields)
+
     def value(sign):
         fields = {"XPlacement" if placement else "XAdvance": sign * base}
         if device:

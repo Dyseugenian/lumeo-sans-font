@@ -10,6 +10,7 @@ import uharfbuzz as hb
 from contexts import shape
 from grid import PTR, ROOT, Run, STYLES, face_for, release
 from instances import factory, instance
+from legibility import rgb_average
 from monochrome import run_mask
 
 # Preserve word positions. A bare pair beginning on the pixel grid can miss a
@@ -21,8 +22,16 @@ LINES = (
     "Объём 9,6 ГБ", "Выбор №14", "Суббота, 06:45", "Войти в 11:11",
     "Скидка −14,9%", "Цена 1 234,56 ₽", "Билет 6б / 8в", "Чем заняться?",
     "обновить (4/6)", "клуб «Выбор»", "§4.1 • ₽100", "{0}–{9} : 16/9",
+    "Build #1447", "объект 66–б", "July 4–9, 2026", "Вклад 5‰ в год",
 )
 SIZES = (9, 12, 14, 15, 16, 17, 18, 19, 21.25, 25.5, 40)
+JOINS = {
+    ("Build #1447", 14): "44",
+    ("объект 66–б", 19): "6–",
+    ("объект 66–б", 25.5): "6–",
+    ("July 4–9, 2026", 25.5): "4–",
+    ("Вклад 5‰ в год", 25.5): "кл",
+}
 COVERAGE = bytes(v >= 128 for v in range(256))
 
 
@@ -67,6 +76,20 @@ def check_li(font, line, layers, scale, phase, channels, tag):
         assert dotted[:3] == [ascender, ascender + 1, ascender + 3], (tag, index, ascender, dotted)
 
 
+def check_join(dw, run, line, pair, scale, tag):
+    # Even with no shared subpixel, two abutting strokes can draw one
+    # solid bar. Require a lighter sample across every row of the join.
+    _, text, _, px, mode, phase = tag
+    bitmap = run_mask(dw, run, mode, phase)
+    left, _, width, data = rgb_average(bitmap) if mode == "rgb" else bitmap
+    boundary = sum(g[2] for g in line if g[1] <= text.index(pair)) * scale + phase / 3 - left
+    radius = max(1.5, .105 * px)
+    lo, hi = round(boundary - radius), round(boundary + radius)
+    assert 0 <= lo < hi <= width, tag
+    peak = max(min(data[i + lo:i + hi]) for i in range(0, len(data), width))
+    assert peak < 192, (tag, pair, peak)
+
+
 def check_line(dw, face, font, text, tabular, label, counts):
     line = shape(font, text, {"tnum": tabular})
     assert all(gid and advance > 0 for gid, _, advance, _, _ in line), (label, text)
@@ -86,12 +109,23 @@ def check_line(dw, face, font, text, tabular, label, counts):
         advances = (C.c_float * n)(*(g[2] * scale for g in line))
         offsets = (C.c_float * (2 * n))(*(v * scale for g in line for v in g[3:]))
         runs = [Run(face, px, n, ids, C.cast(advances, PTR), C.cast(offsets, PTR)) for ids in layers]
+        pair = JOINS.get((text, px))
+        joined = None
+        if pair and label[1] >= 899 and "Italic" not in label[0] and (tabular or pair == "кл"):
+            ids = (C.c_uint16 * n)(*(g[0] for g in line))
+            joined = Run(face, px, n, ids, C.cast(advances, PTR), C.cast(offsets, PTR))
         for mode, channels in (("gray", 1), ("rgb", 3)):
             for phase in range(3):
                 a, b = (run_mask(dw, run, mode, phase) for run in runs)
                 counts["placements"] += 1
                 tag = label, text, tabular, px, mode, phase
                 assert not shared_ink(a, b, channels), tag
+                if joined is not None:
+                    check_join(dw, joined, line, pair, scale, tag)
+                    counts["join samples"] += 1
+                    if pair == "6–":
+                        check_join(dw, joined, line, "–б", scale, tag)
+                        counts["join samples"] += 1
                 if text == LI_TEXT and label[1] == 400 and px == 17:
                     check_li(font, line, (a, b), scale, phase, channels, tag)
                     counts["li pairs"] += 2
@@ -108,6 +142,8 @@ def main():
                    for style, weight in STYLES.items()]
         samples.extend((folder / f"variable/LumeoSansVariable-{slope}.ttf", weight, True)
                        for slope in ("Regular", "Italic") for weight in (*range(150, 900, 100), 400))
+        samples.extend((folder / "variable/LumeoSansVariable-Regular.ttf", w, True)
+                       for w in (750.25, 800, 825, 875, 899, 900))
         for path, weight, variable in samples:
             font = hb.Font(hb.Face(path.read_bytes()))
             if variable:

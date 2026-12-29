@@ -106,7 +106,7 @@ def check_pairs(variable, path, display, weight, italic):
         assert (text["ff"], full["ff"]) == ((-63, -19) if italic else (-31, -17))
     if weight == 900:
         assert (text["41"], full["41"], text["7/"], full["7/"]) == (-110, -44, 0, -70)
-        assert (text["kw"], full["kw"], text["кл"], full["кл"]) == (0, 62, 0, 64)
+        assert (text["kw"], full["kw"], text["кл"], full["кл"]) == (0, 62, 0 if italic else 56, 64)
         assert (text["Уё"], full["Уё"], text["ît"], full["ît"]) == (-250, -178, 88, 88)
         assert [text[p] for p in FACING] == [36, 50, 66, 84 if italic else 30], path
     # These four text adjustments finish at 32. The existing display fit
@@ -131,6 +131,20 @@ def check_pairs(variable, path, display, weight, italic):
         variable.set_variations({"wght": weight, "opsz": size})
         check_numeric(variable, small * (1 - scale), shift * scale)
         actual = kerning(variable)
+        # A mixed text dash after tabular 6 owns the extra leading space.
+        # Neither digit nor the following letter may move inside its cell.
+        sources = [variable]
+        if size in (16, 48):
+            sources.append(text_font if size == 16 else fixed)
+        for source in sources:
+            extra = round(52 * (1 - scale)) if weight == 900 and not italic else 0
+            mixed = run(source, "66–б", True)
+            assert source.get_glyph_name(mixed[2][0]) == "endash"
+            for i, (gid, advance, x, y) in enumerate(mixed):
+                delta = extra if i == 2 else 0
+                assert (advance, x, y) == (source.get_glyph_h_advance(gid) + delta, delta, 0), path
+            assert run(source, "6–б", False)[1][2:] == (0, 0)
+            assert run(source, "66–9", True)[2][2:] == (0, 0)
         for pair, start in text.items():
             if size >= 32:
                 start -= added.get(pair, 0)
