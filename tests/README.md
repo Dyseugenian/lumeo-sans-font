@@ -474,9 +474,13 @@ The Windows suite runs `tests/mixed_text.py` on 24 English and Russian lines wit
 At upright weights 899 and 900, the same test also renders the complete lines
 `Build #1447`, `объект 66–б`, `July 4–9, 2026` and `Вклад 5‰ в год`.
 A row spanning the tested join must contain a sample below 192/255.
-The optical spacing suite checks that the extra space before an ordinary
-en dash in `66–б` belongs to the dash. The tabular digits and the centered
-numeric dash in `66–9` keep their fixed advances.
+Additional fractional checks cover кт in `Объект`, italic кл in `Вклад`
+and `выключить`, italic @o in `staff@office.io`, and both sides of the
+dash in `Объект №6–б`. They use the reported 17.5, 18.5, 25.5 and 26.5 px
+sizes. The optical spacing suite checks that letter placement preserves
+advances and that extra space on both sides of the ordinary dash in
+`66–б` belongs to the dash. The tabular digits and the centered numeric
+dash in `66–9` keep their fixed advances.
 
 Run `python tests/contexts.py` on Windows for a diagnostic report in `build/contexts.txt`. It uses HarfBuzz shaping and DirectWrite masks on the 18 static faces and both variable slopes at weights 150 through 850 in steps of 100. Variable labels such as Regular850 denote an intermediate instance.
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improved separation in кт near Black and in italic кл and @o without
+  changing word widths. Added room on both sides of the text dash after
+  tabular 6 in strings such as №6–б. Numeric ranges keep their fixed columns.
 - Separated adjacent tabular 4s and numeric en dashes in heavy upright
   text without changing digit widths. Added room in кл and before the
   ordinary dash in mixed strings like 66–б near Black.

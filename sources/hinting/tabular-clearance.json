@@ -6,7 +6,11 @@
   "tip": [0, 12, 20, 26],
   "control": [0, 8, 14, 18],
   "dash": [0, 16, 24, 32],
-  "mixedSixEnDash": [0, 0, 0, 0, 0, 0, 0, 52],
+  "mixedSixEnDash": {
+    "upright": [0, 0, 0, 0, 0, 0, 24, 52],
+    "italic": [0, 0, 0, 0, 0, 0, 24, 64],
+    "trailing": [0, 0, 0, 0, 0, 0, 32, 32]
+  },
   "braces": {
     "braceleft.case.tf": {"tip": [0, 1, 29, 30, 40, 41], "control": [2, 19, 28, 31]},
     "braceright.case.tf": {"tip": [0, 19, 30, 31, 40, 43], "control": [1, 18, 29, 32]}

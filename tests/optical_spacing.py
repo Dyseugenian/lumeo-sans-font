@@ -28,7 +28,9 @@ def kerning(font):
     values = {}
     for pair in ACCENTS + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC + FACING:
         first, second = run(font, pair)
-        assert first[2:] == second[2:] == (0, 0), pair
+        assert second[2:] == (0, 0) and first[3] == 0, pair
+        if pair not in ("кт", "кл"):
+            assert first[2] == 0, pair
         assert second[1] == font.get_glyph_h_advance(second[0]), pair
         values[pair] = first[1] - font.get_glyph_h_advance(first[0])
     return values
@@ -66,6 +68,21 @@ def check_numeric(font, text_shift, display_shift):
         assert sum(r[1] for r in line) == sum(font.get_glyph_h_advance(r[0]) for r in line)
     finally:
         font.scale = scale
+
+
+def check_text_positions(font, weight, italic, scale):
+    # The two letter pairs keep their existing advances, including any
+    # display kerning. The extra space is taken from the left bearing of к.
+    strength = (1 - scale) * max(0, (weight - 800) / 100)
+    for pair, distance in (("кт", 36), ("кл", 32 if italic else 0)):
+        first, second = run(font, pair)
+        assert first[2:] == (-round(distance * strength), 0), (weight, italic, scale, pair)
+        assert second[2:] == (0, 0)
+    amount = {450: 18, 500: 36, 550: 30, 600: 24}.get(weight, 0) if italic else 0
+    shift = round(amount * (1 - scale))
+    for glyph, offset in zip(run(font, "@o"), (-shift, shift), strict=True):
+        gid, advance, x, y = glyph
+        assert (advance, x, y) == (font.get_glyph_h_advance(gid), offset, 0), (weight, italic, scale)
 
 
 def check_pairs(variable, path, display, weight, italic):
@@ -137,14 +154,18 @@ def check_pairs(variable, path, display, weight, italic):
         if size in (16, 48):
             sources.append(text_font if size == 16 else fixed)
         for source in sources:
-            extra = round(52 * (1 - scale)) if weight == 900 and not italic else 0
+            check_text_positions(source, weight, italic, scale)
+            leading = {800: 24, 900: 64 if italic else 52}.get(weight, 0)
+            trailing = 32 if weight >= 800 else 0
             mixed = run(source, "66–б", True)
             assert source.get_glyph_name(mixed[2][0]) == "endash"
             for i, (gid, advance, x, y) in enumerate(mixed):
-                delta = extra if i == 2 else 0
-                assert (advance, x, y) == (source.get_glyph_h_advance(gid) + delta, delta, 0), path
+                dx = round(leading * (1 - scale)) if i == 2 else 0
+                delta = round((leading + trailing) * (1 - scale)) if i == 2 else 0
+                assert (advance, x, y) == (source.get_glyph_h_advance(gid) + delta, dx, 0), path
             assert run(source, "6–б", False)[1][2:] == (0, 0)
-            assert run(source, "66–9", True)[2][2:] == (0, 0)
+            for gid, advance, x, y in run(source, "66–9", True):
+                assert (advance, x, y) == (source.get_glyph_h_advance(gid), 0, 0), path
         for pair, start in text.items():
             if size >= 32:
                 start -= added.get(pair, 0)
@@ -256,6 +277,8 @@ def check_optical(folder=ROOT / "fonts/variable"):
         check_outlines(face, font, slope, folder.parent / "static")
         for weight in (*range(100, 901, 50), 437, 649, 701):
             font.set_variations({"wght": weight, "opsz": 16})
+            if weight in (450, 550, 850):
+                check_text_positions(font, weight, slope == "Italic", 0)
             original = [run(font, line) for line in LINES]
             cells = run(font, "08:45:01 1,234.56", True)
             previous = None

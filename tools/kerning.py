@@ -94,20 +94,9 @@ def profiles(font, groups):
                 seen.add(names)
                 yield names, text, display, placement
 
-    # Before a lowercase letter GSUB keeps the ordinary text dash. Keep
-    # the digit in its column and add space on the dash's leading side.
-    if not italic:
-        yield ("six.tf", "endash"), clearance()["mixedSixEnDash"], [0] * 8, "mixedDash"
-
 
 def pair_values(placement, base, device=None):
-    """Keep tabular advances fixed, including both ends of numeric ranges."""
-    if placement == "mixedDash":
-        fields = {"XPlacement": base, "XAdvance": base}
-        if device:
-            fields.update(XPlaDevice=device(1), XAdvDevice=device(1))
-        return None, buildValue(fields)
-
+    """Adjust the first advance or move the two glyphs within their widths."""
     def value(sign):
         fields = {"XPlacement" if placement else "XAdvance": sign * base}
         if device:
@@ -119,6 +108,35 @@ def pair_values(placement, base, device=None):
     left, right = placement
     # Leave the dash's second record empty so the next pair can match –{.
     return value(-1) if left else None, value(1) if right else None
+
+
+def text_positions(font, rules, resolve):
+    """Keep positional fits independent of the existing optical kerning."""
+    italic = bool(font["post"].italicAngle)
+    cmap = font.getBestCmap()
+    pairs = {}
+    for rule in rules:
+        if rule.get("italicOnly") and not italic:
+            continue
+        base, device = resolve(rule["text"])
+        if base or device:
+            # Move к into its left bearing. Share the correction in @o.
+            # Later glyphs keep their original fractional pixel positions.
+            names = tuple(cmap[ord(c)] for c in rule["pair"])
+            pairs[names] = pair_values((True, rule.get("both", False)), base, device)
+
+    # Before lowercase text GSUB retains the ordinary dash. Give it
+    # clearance on both sides without moving the six or numeric ranges.
+    dash = clearance()["mixedSixEnDash"]
+    leading = dash["italic" if italic else "upright"]
+    offset, move = resolve(leading)
+    advance, grow = resolve([a + b for a, b in zip(leading, dash["trailing"], strict=True)])
+    if advance or grow:
+        fields = {"XPlacement": offset, "XAdvance": advance}
+        if grow:
+            fields.update(XPlaDevice=move(1), XAdvDevice=grow(1))
+        pairs["six.tf", "endash"] = None, buildValue(fields)
+    append_pairs(font, pairs)
 
 
 # The opsz map holds text through 18, then reaches .75 at 32. Resume the
@@ -154,6 +172,11 @@ def static_pairs(font, recipe, weight, scale=None):
             pairs[names] = pair_values(placement, value)
     append_pairs(font, pairs)
     # A fixed display export starts with text placement already applied.
+    def resolve(steps):
+        value = steps[index]
+        return (value if scale is None else -otRound(value * scale)), None
+
+    text_positions(font, recipe["textPositions"], resolve)
     shift = clearance()["textPlacement"][index]
     if scale is not None:
         shift = -otRound(scale * shift)
@@ -229,7 +252,7 @@ def variable_pairs(font, recipe):
         return [v - values[2] for i, v in enumerate(values) if i != 2]
 
     rows, pairs = {}, {}
-    def values(text, display, placement):
+    def resolve(text, display):
         # T(w) + opsz * (D(w) - T(w)), with opsz already mapped by avar.
         change = [b - a for a, b in zip(text, display, strict=True)]
         row = (*deltas(text), change[2], *deltas(change))
@@ -239,12 +262,13 @@ def variable_pairs(font, recipe):
             index = (store.VarDataCount << 16) | rows.setdefault(signed, len(rows))
             return builder.buildVarDevTable(index)
 
-        return pair_values(placement, text[2], device)
+        return text[2], device
 
     for names, text, display, placement in profiles(font, recipe["kerning"]):
-        pairs[names] = values(text, display, placement)
+        pairs[names] = pair_values(placement, *resolve(text, display))
     # The contextual text correction fades out as display placement fades in.
-    brace_context(font, values(clearance()["textPlacement"], [0] * 8, (True, True)))
+    brace_context(font, pair_values((True, True), *resolve(clearance()["textPlacement"], [0] * 8)))
+    text_positions(font, recipe["textPositions"], lambda steps: resolve(steps, [0] * 8))
     indices = weights + list(range(first, regions.RegionCount))
     store.VarData.append(builder.buildVarData(indices, rows))
     store.VarDataCount = len(store.VarData)
