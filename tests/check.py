@@ -128,7 +128,12 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
         axes = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes]
         assert axes == [("wght", 100, 400, 900), ("opsz", 16, 16, 48)], name
         assert all(i.coordinates["opsz"] == 16 for i in font["fvar"].instances), name
-        assert any(a.AxisTag == "opsz" for a in font["STAT"].table.DesignAxisRecord.Axis)
+        stat = font["STAT"].table
+        opsz = [a.AxisTag for a in stat.DesignAxisRecord.Axis].index("opsz")
+        # Only the default text setting has named instances. A separate
+        # display suffix would overflow the Windows family/style limit.
+        assert [(v.Value, names.getDebugName(v.ValueNameID), v.Flags)
+                for v in stat.AxisValueArray.AxisValue if v.AxisIndex == opsz] == [(16, "Text", 2)], name
         mapping = font["avar"].segments["wght"]
         assert mapping[-1] == mapping[-10922 / 16384] == -1, name
         assert mapping[-5461 / 16384] == -5461 / 16384, name
@@ -155,16 +160,29 @@ check_optical()
 
 if sys.platform == "win32":
     import subprocess
-    failed = []
-    for test in ("grid.py", "instances.py", "weight_cap.py", "small_text.py",
-                 "stroke_transitions.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
-                 "monochrome.py", "test_shape_analysis.py", "legibility.py", "scaling.py",
-                 "proportions.py", "stability.py", "capitals.py", "capital_details.py", "digit_pairs.py",
-                 "small_consistency.py"):
+    from concurrent.futures import ThreadPoolExecutor
+    from jobs import workers
+
+    # Each suite owns its reports. Start the long sweep first and keep
+    # the output from each process together even when failures overlap.
+    suites = ("legibility.py", "grid.py", "instances.py", "weight_cap.py", "small_text.py",
+              "stroke_transitions.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
+              "monochrome.py", "test_shape_analysis.py", "scaling.py", "proportions.py",
+              "stability.py", "capitals.py", "capital_details.py", "digit_pairs.py",
+              "small_consistency.py")
+
+    def run_suite(test):
         flags = ["--full"] if test == "legibility.py" else []
-        result = subprocess.run([sys.executable, str(ROOT / "tests" / test), *flags])
-        if result.returncode:
-            failed.append(test)
+        return subprocess.run([sys.executable, str(ROOT / "tests" / test), *flags],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    failed = []
+    with ThreadPoolExecutor(max_workers=workers()) as pool:
+        for test, result in zip(suites, pool.map(run_suite, suites), strict=True):
+            sys.stdout.flush()
+            sys.stdout.buffer.write(result.stdout)
+            if result.returncode:
+                failed.append(f"{test} (exit {result.returncode})")
     if failed:
         raise SystemExit("Failed raster suites: " + ", ".join(failed))
 else:

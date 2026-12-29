@@ -6,7 +6,9 @@ Lumeo Sans is a free, open-source **Latin and Cyrillic UI font** for desktop app
 
 Choose from **18 static styles** or **two variable fonts** with upright and italic designs. Both variable fonts cover 100–900. Weights 100–200 share the ExtraLight drawing to keep thin strokes visible.
 
-In this checkout, both variable fonts also include optical sizing. In supporting apps, headings and large numbers fit more compactly as the type gets larger. Above optical size 18, Latin e and Cyrillic е and ё gain a wider opening, and the tail of g draws away from its bowl. In heavier weights, the bars of capital I become more distinct and the openings in з and 4 widen. The tips of 6 and 9 open up and the lower bar of ₽ moves down. The effect reaches its maximum at 48. The standard static fonts retain the text setting.
+Both variable fonts support **optical sizing** from 16 to 48. In supporting apps, text retains its spacing through optical size 18. Headings and large numbers then fit more compactly as the type gets larger. The static fonts retain the text setting.
+
+At larger optical sizes, Latin e and Cyrillic е and ё gain a wider opening, and the tail of g draws away from its bowl. In heavier weights, the bars of capital I become more distinct and the openings in з and 4 widen. The tips of 6 and 9 open up and the lower bar of ₽ moves down.
 
 With kerning enabled, both static and variable fonts give accented pairs such as ЇЇ and dî extra room. At display sizes, the variable fonts also separate crowded strokes in words like *office* and *ключ* and close wide gaps in *ONLY* and *Глава*.
 

@@ -66,14 +66,22 @@ def install(font):
     prep = font["prep"].program
     prep.fromBytecode(prep.getBytecode() + select(intervals))
 
-    # Each iteration pops a start and a signed delta in 26.6 pixels. Two
-    # rounded MULs divide by 64 twice, retaining precision near both endpoints.
-    # After ADD the stack has 2*i+1 elements, so (depth-1)/2 is the slot index.
+    # Pop the pairs from the end, keeping the next storage index on top.
+    # Double a packed word so FLOOR separates the start from its 5-bit
+    # delta. Escaped pairs carry the original start as a separate word.
+    # The two rounded MULs in the interpolation itself are unchanged.
     function = assemble(f"""
         PUSHB[ ] {FUNCTION} FDEF[ ]
+          PUSH[] 1 SUB[] SWAP[]
+          DUP[] PUSH[] -30720 LT[] IF[]
+            PUSH[] 32000 ADD[] PUSH[] 3 MINDEX[] SWAP[]
+          ELSE[]
+            PUSH[] 128 MUL[] DUP[] FLOOR[] SWAP[] PUSH[] 2 CINDEX[] SUB[]
+            PUSH[] 32 MUL[] PUSH[] 16 SUB[] SWAP[]
+            PUSH[] 1 MUL[] PUSH[] 512 ADD[] SWAP[]
+          EIF[]
           PUSHB[ ] {FRACTION} RS[ ] MUL[ ] PUSHB[ ] 1 MUL[ ] ADD[ ]
-          DEPTH[ ] PUSHB[ ] 1 SUB[ ] PUSHB[ ] 128 DIV[ ]
-          PUSHB[ ] {FIRST_Y} ADD[ ] SWAP[ ] WS[ ]
+          PUSH[] 2 CINDEX[] SWAP[] WS[]
         ENDF[ ]
     """)
     fpgm = font["fpgm"].program
@@ -180,6 +188,15 @@ def point_transitions(count, profile):
             + select(sizes, size=True) + assemble("EIF[]"))
 
 
+def interpolation_words(start, delta):
+    """Encode a start and delta losslessly, reserving -32768..-30721 for escapes."""
+    if -448 <= start <= 1535 and -16 <= delta <= 15:
+        return ((start - 512) * 32 + delta + 16,)
+    if not -768 <= delta <= 1279:
+        raise ValueError(f"Interpolation delta out of range: {delta}")
+    return start, delta - 32000
+
+
 def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None, bars=None):
     """Keep original programs at named weights and outside the tested sizes."""
     weights = range(start, 901, 100)
@@ -251,7 +268,7 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None,
                         low, high = high, low
                     a = [x+y for x, y in zip(a, low)]
                     b = [x+y for x, y in zip(b, high)]
-            values = [v for i in indices for v in (a[i], b[i] - a[i])]
+            values = [v for i in indices for v in interpolation_words(a[i], b[i] - a[i])]
             # NPUSHW, word count and big-endian pairs for LOOPCALL.
             pairs = bytes([0x41, len(values)]) + struct.pack(f">{len(values)}h", *values)
             sizes.append((px, pairs + assemble("PUSHB[ ] 1")))
@@ -282,7 +299,7 @@ def program_for(gid, count, faces, fallback, *, start=200, sizes_by_weight=None,
     # Leave one flag above the optional pairs, then share the original
     # program between excluded sizes, named instances and out-of-range ppem.
     code = (gate + select(intervals) + assemble("ELSE[ ] PUSHB[ ] 0 EIF[ ] IF[ ] SVTCA[0]")
-            + assemble(f"PUSHB[ ] {len(indices)} {FUNCTION} LOOPCALL[ ]")
+            + assemble(f"PUSH[] {FIRST_Y + len(indices)} PUSHB[] {len(indices)} {FUNCTION} LOOPCALL[] POP[]")
             + apply + b"\x1b" + fallback + b"\x59")
     if bars:
         code += fit_operator_edges(edges, bars["size"], bars["shifts"])

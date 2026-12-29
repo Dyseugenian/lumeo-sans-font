@@ -41,7 +41,9 @@ Use the same Python environment as the build above. On Windows, ./tools/dev.ps1 
 
 The probe shapes the string with HarfBuzz, then measures each distinct glyph at a fixed DirectWrite phase. It reports the advance in font units, raster bounds, vertical box center above baseline and summed coverage in equivalent solid pixels. Try `--italic`, `--feature tnum`, `--weight 437` or `--phase 2`. With `--base` only changed rows appear. Equal measurements can hide contour changes. Use the focused raster tests to check stroke details.
 
-After a successful build, up to three independent jobs run at once. These cover the audit, package and DirectWrite checks, weight steps, Chrome and Firefox canvas tests and Chrome specimen controls. Set `LUMEO_CHROME` or `LUMEO_FIREFOX` to override browser paths. Tests use temporary profiles. Each stage replaces its own log in `build/dev/`. A failed command or an audit item needing review stops packaging. Check the named log and the corresponding report before retrying. The workflow does not cache pass results.
+Builds and verification run in parallel by default. Each pool uses up to six workers, limited by the available CPU count. The compiler builds independent styles together and waits for each stage to finish before the next one reads its files. Upright and italic variable fonts build concurrently. CSS rules stay in family order.
+
+After a successful build, independent jobs run together. These cover the audit, package and DirectWrite checks, weight steps, Chrome and Firefox canvas tests and Chrome specimen controls. The Windows checks also run independent rendering suites concurrently. Set `LUMEO_CHROME` or `LUMEO_FIREFOX` to override browser paths. Tests use temporary profiles. Each stage replaces its own log in `build/dev/`. A failed command or an audit item needing review stops packaging. Check the named log and the corresponding report before retrying. The workflow does not cache pass results.
 
 Append `--package` to verify, check or ui to refresh local ZIP files using the version from the build script. The ui command assumes the existing fonts were already verified. GitHub Actions also checks all glyphs, CoreText and FontBakery. Local commands do not tag or publish releases.
 
@@ -78,6 +80,21 @@ pruning. It compiles the fitted positions into ExtraBold, Black and both
 variable fonts, including italics. A shared function reads the coordinates
 in reverse point order. The native interpreter selects the size and weight
 branch in the prep program. The extra coordinates increase file size.
+
+The variable fonts store repeated coordinate sequences once in
+[hint_storage.py](../tools/hint_storage.py). A sequence contains one exact
+coordinate for each of the twelve capped sizes. The prep program loads
+the shared entries only when the ceiling is active. Glyphs with separate
+grayscale or monochrome adjustments and special half-weight overrides
+keep their direct coordinates. Repeated byte pushes can share functions
+as long as the glyph contains no relative jumps.
+
+For vertical interpolation, a signed word stores the starting position
+and a five-bit delta. Values outside the packed range use two words.
+The decoder restores both integers before applying the original rounding.
+For changes to these encodings, retain the previous TTF and WOFF2 files
+in an ignored build folder and compare raster masks at matching origins,
+weights and sizes, including the ceiling boundaries.
 
 [weight-cap.json](../sources/hinting/weight-cap.json) contains optical
 corrections for the capped branch. Each row gives the first point, exclusive
@@ -312,7 +329,7 @@ Review the candidate in `build/weight-sizes.json` against the source selection. 
 
 Update the version in tools/build.py, rebuild the family and add a matching heading to CHANGELOG.md. Run the full checks. Preview the release assets with `python tools/package.py v1.018`, using the intended tag. The script stops unless the family is complete: 20 fonts in Desktop, 20 in Web and 40 in Complete, all with the tagged version. Inspect the three ZIP files, SHA256SUMS.txt and notes.md in build/release.
 
-Pushing a new version tag triggers publication after all three jobs pass. Use a new tag for each release. The stable download links in the README depend on the three archive names. The Complete archive includes the local specimen and both formats.
+Pushing a new version tag triggers publication after every check passes. On Windows, the rebuild, family tests and all-glyph comparison run concurrently. The tests use the committed fonts and the rebuild must reproduce them byte for byte. CoreText runs on macOS. Linux runs separate FontBakery jobs for static and variable fonts, with the core warning and scaling tests in the variable job. Use a new tag for each release. The stable download links in the README depend on the three archive names. The Complete archive includes the local specimen and both formats.
 
 ## Previous versions
 

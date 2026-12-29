@@ -9,6 +9,8 @@ import subprocess
 import sys
 from time import monotonic
 
+from jobs import workers
+
 ROOT = Path(__file__).resolve().parents[1]
 LOGS = ROOT / "build" / "dev"
 
@@ -88,12 +90,12 @@ def main():
                  ("weights", "tests/weight_steps.py"),
                  ("chrome", "tests/browser.py", browser("chrome")),
                  ("firefox", "tests/browser.py", browser("firefox"))]
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=workers()) as pool:
         passed = list(pool.map(run, jobs))
     if not all(passed):
         return 1
     if args.mode in ("verify", "check"):
-        sys.path.insert(0, str(ROOT / "tests"))
+        sys.path.append(str(ROOT / "tests"))
         import shape_analysis
         shape_analysis.remember(json.loads((ROOT / "build/legibility.json").read_text("utf8")))
     if args.package:

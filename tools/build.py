@@ -1,9 +1,12 @@
 """Build the current desktop and web package from the editable sources."""
 from argparse import ArgumentParser
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 from fontTools.ttLib import TTFont
+from jobs import workers
 from masters import STYLES, load_master
 from symbols import build_symbols
 from variable import build_variable
@@ -27,7 +30,7 @@ from fontTools.ttLib.tables.ttProgram import Program
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIABLE = ("Regular", "Italic")
-VERSION = "1.020"
+VERSION = "1.021"
 
 
 def hint_bold_ve(font):
@@ -191,6 +194,84 @@ def install(stage, output, kind):
             file.replace(folder / file.name)
 
 
+def compile_master(style, static):
+    weight = STYLES[style]
+    # Thin keeps its public name and weight but shares the entire
+    # rendering pipeline with ExtraLight, including GPOS and hinting.
+    font = load_master(style.replace("Thin", "ExtraLight"))
+    if weight == 100:
+        identity = load_master(style)
+        # STAT references style-specific name IDs and the public weight.
+        font["name"] = identity["name"]
+        font["STAT"] = identity["STAT"]
+        font["OS/2"].usWeightClass = weight
+    set_version(font)
+    build_symbols(font)
+    resolve(font, style.endswith("Italic"))
+    center_numeric_symbols(font)
+    hint_m(font)
+    if style == "Bold":
+        hint_bold_ve(font)
+    if weight >= 400 and not style.endswith("Italic"):
+        glyph = font["glyf"]["uni0432"]
+        code = glyph.program.getBytecode() + balance_ve(glyph)
+        glyph.program.fromBytecode(code)
+        font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
+    compact(font, max(200, weight))
+    prepare_spacing(font, max(200, weight), style.endswith('Italic'))
+    add_dashes(font)
+    font.save(static / f"LumeoSans-{style}.ttf")
+    font.close()
+    return face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}")
+
+
+def compile_variable(base, static, variable, weight_hints):
+    name = f"LumeoSansVariable-{base}"
+    font = build_variable(base, static, weight_hints)
+    set_version(font)
+    if base == "Regular":
+        apply_regular(font, variable=True)
+    fit_small_sizes(font, None, base == "Italic")
+    fit_consistency(font, base == "Italic")
+    fit_tiny(font, None, base == "Italic")
+    fit_transitions(font, base == "Italic")
+    fit_details(font, None, base == "Italic")
+    stable_marks(font)
+    save(font, variable, name, defer_web=True)
+    return face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name)
+
+
+def finish_static(style, static, variable, weight_hints):
+    name = f"LumeoSans-{style}"
+    font = TTFont(static / f"{name}.ttf", recalcTimestamp=False, lazy=False)
+    if style == "Regular":
+        apply_regular(font, variable=False)
+    fit_small_sizes(font, STYLES[style], style.endswith("Italic"))
+    if weight_hints == "reviewed":
+        match_static(font, style, static, variable)
+    fit_consistency(font, style.endswith("Italic"))
+    fit_tiny(font, STYLES[style], style.endswith("Italic"))
+    fit_details(font, STYLES[style], style.endswith("Italic"))
+    stable_marks(font)
+    if STYLES[style] in (600, 700):
+        fit_strokes(font, STYLES[style], style.endswith("Italic"))
+    if STYLES[style] <= 700:
+        finish_details(font, style.endswith("Italic"), STYLES[style])
+        fit_tabular(font, STYLES[style])
+    static_pairs(font, recipe(), STYLES[style])
+    save(font, static, name, defer_web=STYLES[style] > 700)
+
+
+def export_fixed(style, static, static_opsz):
+    weight = STYLES[style]
+    name = f"LumeoSans-{style}"
+    with TTFont(static / (name + ".ttf"), recalcTimestamp=False) as font:
+        static_size(font, weight, static_opsz)
+        font.save(static / (name + ".ttf"))
+        font.flavor = "woff2"
+        font.save(static / (name + ".woff2"))
+
+
 def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
     if static_opsz is not None and (not TEXT <= static_opsz <= DISPLAY or output.resolve() == ROOT):
         raise ValueError(f"Use a separate output folder and a static optical size of {TEXT}–{DISPLAY}")
@@ -198,83 +279,24 @@ def build(output=ROOT, weight_hints="reviewed", static_opsz=None):
         static, variable = Path(tmp) / "static", Path(tmp) / "variable"
         static.mkdir()
         variable.mkdir()
-        rules = []
-        for style, weight in STYLES.items():
-            # Thin keeps its public name and weight but shares the entire
-            # rendering pipeline with ExtraLight, including GPOS and hinting.
-            font = load_master(style.replace("Thin", "ExtraLight"))
-            if weight == 100:
-                identity = load_master(style)
-                # STAT references style-specific name IDs and the public weight.
-                font["name"] = identity["name"]
-                font["STAT"] = identity["STAT"]
-                font["OS/2"].usWeightClass = weight
-            set_version(font)
-            build_symbols(font)
-            resolve(font, style.endswith("Italic"))
-            center_numeric_symbols(font)
-            hint_m(font)
-            if style == "Bold":
-                hint_bold_ve(font)
-            if weight >= 400 and not style.endswith("Italic"):
-                glyph = font["glyf"]["uni0432"]
-                code = glyph.program.getBytecode() + balance_ve(glyph)
-                glyph.program.fromBytecode(code)
-                font["maxp"].maxSizeOfInstructions = max(font["maxp"].maxSizeOfInstructions, len(code))
-            compact(font, max(200, weight))
-            prepare_spacing(font, max(200, weight), style.endswith('Italic'))
-            add_dashes(font)
-            font.save(static / f"LumeoSans-{style}.ttf")
-            font.close()
-            rules.append(face_rule("Lumeo Sans", style.endswith("Italic"), weight, f"LumeoSans-{style}"))
-        (static / "static.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
-        rules = []
-        for base in VARIABLE:
-            name = f"LumeoSansVariable-{base}"
-            font = build_variable(base, static, weight_hints)
-            set_version(font)
-            if base == "Regular":
-                apply_regular(font, variable=True)
-            fit_small_sizes(font, None, base == "Italic")
-            fit_consistency(font, base == "Italic")
-            fit_tiny(font, None, base == "Italic")
-            fit_transitions(font, base == "Italic")
-            fit_details(font, None, base == "Italic")
-            stable_marks(font)
-            save(font, variable, name, defer_web=True)
-            rules.append(face_rule("Lumeo Sans Variable", base == "Italic", "100 900", name))
-        (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
-        # Keep the monochrome pass out of variable master interpolation.
-        for style in STYLES:
-            name = f"LumeoSans-{style}"
-            font = TTFont(static / f"{name}.ttf", recalcTimestamp=False, lazy=False)
-            if style == "Regular":
-                apply_regular(font, variable=False)
-            fit_small_sizes(font, STYLES[style], style.endswith("Italic"))
-            if weight_hints == "reviewed":
-                match_static(font, style, static, variable)
-            fit_consistency(font, style.endswith("Italic"))
-            fit_tiny(font, STYLES[style], style.endswith("Italic"))
-            fit_details(font, STYLES[style], style.endswith("Italic"))
-            stable_marks(font)
-            if STYLES[style] in (600, 700):
-                fit_strokes(font, STYLES[style], style.endswith("Italic"))
-            if STYLES[style] <= 700:
-                finish_details(font, style.endswith("Italic"), STYLES[style])
-                fit_tabular(font, STYLES[style])
-            static_pairs(font, recipe(), STYLES[style])
-            save(font, static, name, defer_web=STYLES[style] > 700)
-        cap_weights(static, variable)
-        if static_opsz is not None:
-            # Apply only after all variable and small-size fitting has finished.
-            # The regular release always ships the named text-size instances.
-            for style, weight in STYLES.items():
-                name = f"LumeoSans-{style}"
-                with TTFont(static / (name + ".ttf"), recalcTimestamp=False) as font:
-                    static_size(font, weight, static_opsz)
-                    font.save(static / (name + ".ttf"))
-                    font.flavor = "woff2"
-                    font.save(static / (name + ".woff2"))
+        # Workers write separate files. Finish reading every master before
+        # replacing it, and every variable face before applying the ceiling.
+        with ProcessPoolExecutor(max_workers=workers()) as pool:
+            def stage(task, names, *args):
+                start = monotonic()
+                pending = [pool.submit(task, name, *args) for name in names]
+                results = [future.result() for future in pending]
+                print(f"{task.__name__}: {monotonic() - start:.1f}s", flush=True)
+                return results
+
+            rules = stage(compile_master, STYLES, static)
+            (static / "static.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
+            rules = stage(compile_variable, VARIABLE, static, variable, weight_hints)
+            (variable / "variable.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
+            stage(finish_static, STYLES, static, variable, weight_hints)
+            stage(cap_weights, VARIABLE, static, variable)
+            if static_opsz is not None:
+                stage(export_fixed, STYLES, static, static_opsz)
         install(static, output, "static")
         if static_opsz is None:
             install(variable, output, "variable")

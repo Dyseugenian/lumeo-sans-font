@@ -4,6 +4,7 @@ import struct
 import json
 
 from consistency import AA
+from hint_storage import coordinate_program, push_points, share_pushes, shared_coordinates
 from masters import SOURCES
 from small_sizes import CAPS
 from small_strokes import fit_strokes
@@ -58,12 +59,6 @@ def adjusted(data, moves):
     return push_points(b"".join(struct.pack(">hh", *pt) for pt in points))
 
 
-def push_points(data):
-    # NPUSHW takes up to 255 words. End each chunk on a point boundary.
-    chunks = (data[i:i+508] for i in range(0, len(data), 508))
-    return b"".join(bytes((0x41, len(part)//2)) + part for part in chunks)
-
-
 def apply_cap(font, weight, rows):
     limits = font['maxp']
     if limits.maxFunctionDefs > POINT + 1:
@@ -93,6 +88,7 @@ def apply_cap(font, weight, rows):
     prep.fromBytecode(prep.getBytecode() + assemble(f'PUSH[] {slot}') + active +
                       assemble(f'WS[] PUSH[] {slot} RS[] IF[] PUSH[] 4 3 INSTCTRL[] EIF[]'))
     guard = assemble(f'PUSH[] {slot} RS[] IF[]')
+    shared = shared_coordinates(font, rows, slot) if weight is None else None
     glyf = font['glyf']
     for gid, name in enumerate(font.getGlyphOrder()):
         g = glyf[name]
@@ -123,8 +119,16 @@ def apply_cap(font, weight, rows):
                 PUSH[] {WEIGHT} RS[] PUSH[] {normalized(cap)-1} GTEQ[] AND[]
                 PUSH[] {AA} GETINFO[] AND[] OR[] IF[]
             """)
-        code = (test + select(sizes, size=True) +
-                assemble(f'PUSH[] {n} {POINT} LOOPCALL[] ELSE[]') + bytecode(g) + b'\x59')
+        coords = select(sizes, size=True) + assemble(f'PUSH[] {n} {POINT} LOOPCALL[]')
+        # Special half-weight overrides may run outside the prep gate.
+        # Preserve their direct data and all mode-specific adjustments.
+        if shared and test == guard:
+            data = [rows[px][gid] for px in range(1, last + 1)]
+            if all(isinstance(row, bytes) for row in data):
+                packed = coordinate_program(font, shared, data)
+                if len(packed) < len(coords):
+                    coords = packed
+        code = test + coords + b'\x1b' + bytecode(g) + b'\x59'
         if len(code) > 65535:
             raise ValueError(f'Weight cap exceeds instruction limit for {name}')
         set_bytecode(g, code)
@@ -132,25 +136,25 @@ def apply_cap(font, weight, rows):
         limits.maxStackElements = max(limits.maxStackElements, n*2+4)
 
 
-def finish(static, variable):
+def finish(base, static, variable):
     from optical_size import add_axis
 
-    for base in ('Regular', 'Italic'):
-        source = variable / f'LumeoSansVariable-{base}.ttf'
-        rows, face = targets(source)
-        suffix = 'Italic' if base == 'Italic' else ''
-        for path, weight in ((source, None), (static / f'LumeoSans-ExtraBold{suffix}.ttf', 800),
-                             (static / f'LumeoSans-Black{suffix}.ttf', 900)):
-            font = TTFont(path, recalcTimestamp=False, lazy=False)
-            apply_cap(font, weight, rows)
-            fit_strokes(font, weight, base == "Italic")
-            if weight is None:
-                blend_steps(font, face, base, rows)
-            finish_details(font, base == "Italic", weight)
-            fit_tabular(font, weight)
-            if weight is None:
-                add_axis(font)
-            font.save(path)
-            font.flavor = 'woff2'
-            font.save(path.with_suffix('.woff2'))
-            font.close()
+    source = variable / f'LumeoSansVariable-{base}.ttf'
+    rows, face = targets(source)
+    suffix = 'Italic' if base == 'Italic' else ''
+    for path, weight in ((source, None), (static / f'LumeoSans-ExtraBold{suffix}.ttf', 800),
+                         (static / f'LumeoSans-Black{suffix}.ttf', 900)):
+        font = TTFont(path, recalcTimestamp=False, lazy=False)
+        apply_cap(font, weight, rows)
+        fit_strokes(font, weight, base == "Italic")
+        if weight is None:
+            blend_steps(font, face, base, rows)
+        finish_details(font, base == "Italic", weight)
+        fit_tabular(font, weight)
+        if weight is None:
+            add_axis(font)
+            share_pushes(font)
+        font.save(path)
+        font.flavor = 'woff2'
+        font.save(path.with_suffix('.woff2'))
+        font.close()

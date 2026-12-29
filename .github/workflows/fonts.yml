@@ -4,6 +4,10 @@ permissions:
   contents: read
 jobs:
   directwrite:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [rebuild, checks, all-glyphs]
     runs-on: windows-2022
     env:
       PYTHONUTF8: '1'
@@ -21,20 +25,29 @@ jobs:
       - run: |
           python -I -m pip --isolated install --only-binary=:all: --require-hashes -r tests/requirements.txt
       - run: python -I tools/install_freetype.py
-      - run: python tools/build.py
-      - run: git diff --exit-code -- fonts web
-      - run: python tests/audit.py
-      - run: python tests/browser.py "C:/Program Files/Google/Chrome/Application/chrome.exe"
-      - run: python tests/browser.py "C:/Program Files/Mozilla Firefox/firefox.exe"
-      - run: python tests/check.py
-      - run: python tests/instances.py --all-glyphs
-      - run: python tests/weight_steps.py
+      # The other jobs can test the checked-in binaries immediately. A release
+      # also requires a byte-identical rebuild of those same files.
+      - if: matrix.suite == 'rebuild'
+        run: python tools/build.py
+      - if: matrix.suite == 'rebuild'
+        run: git diff --exit-code -- fonts web
+      - if: matrix.suite == 'checks'
+        run: python tools/dev.py check
+      - if: matrix.suite == 'all-glyphs'
+        run: python tests/instances.py --all-glyphs
       - name: Show grid diagnostics
-        if: always()
+        if: always() && matrix.suite == 'checks'
         shell: pwsh
         run: |
           if (Test-Path build/grid-report.txt) {
             Get-Content build/grid-report.txt -TotalCount 60
+          }
+          if (Test-Path build/dev) {
+            Get-ChildItem build/dev -Filter '*.log' | ForEach-Object {
+              Write-Output "::group::$($_.Name)"
+              Get-Content -LiteralPath $_.FullName
+              Write-Output "::endgroup::"
+            }
           }
 
   coretext:
@@ -46,6 +59,10 @@ jobs:
       - run: swift tests/coretext.swift
 
   fontbakery:
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [static, variable]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -60,10 +77,11 @@ jobs:
           python -I -m pip --isolated install --only-binary=:all: --require-hashes -r tests/fontbakery.txt
       - run: python -I tools/install_freetype.py
       - run: python -E -s tools/security.py
-      - run: python -m fontbakery check-universal -l WARN fonts/static/*.ttf
-      - run: python -m fontbakery check-universal -l WARN fonts/variable/*.ttf
-      - run: python tests/core_warnings.py
-      - run: python tests/scaling.py
+      - run: python -m fontbakery check-universal --auto-jobs -l WARN fonts/${{ matrix.family }}/*.ttf
+      - if: matrix.family == 'variable'
+        run: python tests/core_warnings.py
+      - if: matrix.family == 'variable'
+        run: python tests/scaling.py
 
   release:
     needs: [directwrite, coretext, fontbakery]

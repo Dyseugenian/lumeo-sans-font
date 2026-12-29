@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.021
+
+- Both variable fonts now support optical sizing from 16 to 48. Text
+  stays open through optical size 18 and tightens at larger sizes.
+  The specimen includes automatic sizing and a text-size comparison.
+  Proportional text may reflow. Tabular figures retain their widths.
+
+- Improved the inner tail of Q, the lower strokes of Ц and Щ, the curve
+  of Ч and the balance of the bars in ¥ on screen. Added space in heavier
+  text for tt, ft, ЩА and italic ЩД. This extra spacing fades to zero
+  at optical size 32.
+
+- Refined the lower loop of g, the flag of б and the joins of Ф.
+  Improved the leg of 4, the openings of 6 and 9, and the stem of ₽.
+  Smoothed the transitions between weights in both variable fonts.
+
+- Improved small-size rendering of §, ы, й, quotation marks and the
+  variants of the equals sign. Preserved the gap between paired bars
+  and the separation of marks in crowded text.
 
 - Added small-text spacing for қд, қл, дл, Дл, тт and repeated Latin I.
   The adjustment fades out by optical size 48. In heavier tabular text,
@@ -32,11 +50,6 @@
 - Redrew the proportional and tabular 1 with an angled tip and a shorter,
   centered foot in every weight and both slopes. Preserved figure widths
   and adjusted small italic joins for grayscale, ClearType and monochrome.
-
-- Added an optical size axis to both variable fonts for weights 100–900.
-  Text spacing stays unchanged through optical size 18. Larger sizes use
-  tighter spacing for Latin, Cyrillic, proportional figures and signs.
-  The specimen includes an automatic setting and a text-size comparison.
 
 - Tightened proportional digits, common currency signs, operators and
   punctuation to match the spacing of Latin and Cyrillic text. Preserved

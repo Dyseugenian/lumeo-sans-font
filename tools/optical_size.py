@@ -152,13 +152,14 @@ def metadata(font):
     record.AxisOrdering = stat.DesignAxisCount
     stat.DesignAxisRecord.Axis.append(record)
     stat.DesignAxisCount += 1
-    for label, size, flags in (("Text", TEXT, 2), ("Display", DISPLAY, 0)):
-        value = ot.AxisValue()
-        value.Format, value.AxisIndex, value.Flags = 1, record.AxisOrdering, flags
-        value.ValueNameID = names.addName(label, platforms=((3, 1, 0x409),))
-        value.Value = size
-        stat.AxisValueArray.AxisValue.append(value)
-        stat.AxisValueCount += 1
+    # Only Text has named instances. Keep the continuous display range
+    # without adding a Display suffix to every weight in Windows menus.
+    value = ot.AxisValue()
+    value.Format, value.AxisIndex, value.Flags = 1, record.AxisOrdering, 2
+    value.ValueNameID = names.addName("Text", platforms=((3, 1, 0x409),))
+    value.Value = TEXT
+    stat.AxisValueArray.AxisValue.append(value)
+    stat.AxisValueCount += 1
 
 
 def extend_store(store):
