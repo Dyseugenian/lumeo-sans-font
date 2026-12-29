@@ -1,5 +1,5 @@
 """Final small-text fitting common to desktop and web, after the weight cap."""
-from consistency import AA
+from consistency import AA, shift_points, weight_ramp
 from diacritics import fit_marks
 from small_details import details
 from small_sizes import append
@@ -121,6 +121,22 @@ def fit_shafts(font):
             append(font, font.getBestCmap()[ord(c)], ends, code)
 
 
+def fit_i_dot(font, weight):
+    """Lower the round dot toward the fitted ascender line in li."""
+    # Thin and ExtraLight already align. From Regular, drop up to one
+    # pixel, reserving one full pixel between the fitted stem and dot.
+    if weight is not None and weight <= 200:
+        return
+    append(font, "i", [3, 15], assemble(f"""
+        {gate(16, 18)} IF[]
+            PUSH[] 1 SZPS[] SVTCA[0]
+            PUSH[] 4 GC[0] PUSH[] 1 GC[0] SUB[] PUSH[] 64 SUB[] PUSH[] 0 MAX[]
+            {weight_ramp(weight, 200, 400)} MIN[] NEG[]
+            {shift_points(*range(4, 16))} POP[]
+        EIF[]
+    """))
+
+
 def text_bars(font, weight):
     # An independent upper- and lower-edge fit could shift both bars
     # a row at once. Anchor the text axis once per ppem, with a 1/16 px
@@ -188,9 +204,22 @@ def fit_bowl_details(font, weight, italic):
         return (f"MPPEM[] PUSH[] {2*units} MUL[] PUSH[] {limit} MIN[] "
                 f"{span(top, bottom)} SUB[]")
 
-    def shift(*points):
-        # Keep the displacement on the stack for the neighboring controls.
-        return " ".join(f"PUSH[] {i} {i} GC[0] PUSH[] 3 CINDEX[] ADD[] SCFS[]" for i in points)
+    shift = shift_points
+
+    # Check в after interpolation and all master-specific fitting. Earlier
+    # upright corrections can already have opened the lower bowl. Move the
+    # bar only by half the remaining difference, keeping its thickness.
+    # At 16–17 ppem thin strokes need more clearance at the rounding
+    # boundary. Ease back to 8/64 px by Regular, then use 16/64 above 17.
+    fit("в", [16, 25, 34], 16, f"""
+        {span(34, 26)} {span(25, 17)} SUB[]
+        MPPEM[] PUSH[] 17 LTEQ[] IF[]
+            PUSH[] 44 36 {weight_ramp(weight, 250, 400)} MUL[] SUB[]
+        ELSE[] PUSH[] 16 EIF[]
+        ADD[] PUSH[] 0 MAX[] PUSH[] 128 DIV[] PUSH[] 48 MIN[]
+        {shift(7, 8, 9, 23, 24, 25, 26, 27, 28)}
+        PUSH[] 32 MUL[] {shift(6, 10, 22, 29)} POP[]
+    """)
 
     # Ease g in from 450 to 650. Split the gap between the bowl and the
     # return so the tip still curls up. Leave the counter and descender fixed.
@@ -219,6 +248,19 @@ def fit_bowl_details(font, weight, italic):
         {shift(18, 19)} PUSH[] 32 MUL[] {shift(17, 20)} POP[]
     """)
 
+    # Where the fitted flag is lighter than the bowl, strengthen its outer
+    # curve only. Preserve the gap below, the tip and at least 3/4 of its
+    # rise. ExtraLight needs the original fit for a clean RGB opening.
+    append(font, "uni0431", [37, 53] if italic else [36, 52], assemble(f"""
+        {gate(14, 21)} IF[]
+            PUSH[] 1 SZPS[] SVTCA[0]
+            {span(crown, crown + 16)} {span(11, 20)} SUB[]
+            {span(15, 11)} PUSH[] 16 MUL[] MIN[] PUSH[] 12 MIN[] PUSH[] 0 MAX[]
+            {weight_ramp(weight, 200, 300)} MUL[]
+            {shift(10, 11, 12)} PUSH[] 32 MUL[] {shift(9, 13)} POP[]
+        EIF[]
+    """))
+
     # Expose each end of Ф independently. Keep at least 228 design units
     # at a heavy join and leave lighter joins and both counters untouched.
     def join(gap, thickness, edge, shoulders, direction):
@@ -244,3 +286,4 @@ def fit_text(font, weight, italic):
     details(font, weight, italic)
     same_drawings(font, italic)
     fit_bowl_details(font, weight, italic)
+    fit_i_dot(font, weight)

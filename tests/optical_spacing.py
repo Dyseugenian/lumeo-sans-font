@@ -13,13 +13,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 from masters import STYLES, slope as style_slope
 from optical_size import static_size
 
-LINES = ("Daylight in the studio", "Свет в мастерской", "0123456789", "01:23:45", "+3.25%")
+LINES = ("Daylight in the studio", "Свет в мастерской", "заняться", "0123456789", "01:23:45", "+3.25%")
 FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
 ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
 DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff tf Гл Гд Тл Ул Уд LY LW".split()
 CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет rn rt ЩЕ ЩИ".split()
 FACING = "tt ft ЩА ЩД".split()
-TEXT_PAIRS = "қд қл дл Дл тт II".split()
+TEXT_PAIRS = "қд қл дл Дл тт II ят".split()
 NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —9 0‑ 9‑ .1 ,1 £1 $1 ₽1 №1 "
            "1: :1 41 71 61 14 47 74 1% 1‰ 1° 4% 4‰ 4° 7/ 1₽ 7₽").split()
 
@@ -80,10 +80,18 @@ def check_pairs(variable, path, display, weight, italic):
     check_numeric(text_font, small, 0)
     check_numeric(fixed, 0, shift)
     if weight in (200, 400, 900):
-        expected = {200: [174, 132, 72, 60, 66, 32],
-                    400: [124, 124, 72, 60, 64, 42],
-                    900: [124, 116, 72, 60, 64, 84]}
+        expected = {200: [174, 132, 72, 60, 66, 32, 24],
+                    400: [124, 124, 72, 60, 64, 42, 48],
+                    900: [124, 116, 72, 60, 64, 84, 48]}
         assert [text[p] - full[p] for p in TEXT_PAIRS] == expected[weight], path
+    # Test the two facing top corners in context. The second я must keep
+    # its own advance, and the separate ть fit must still apply.
+    assert text["ят"] == (24 if weight <= 200 else 38 if weight == 300 else 48), path
+    assert full["ят"] == 0, path
+    for font in (text_font, fixed):
+        word = run(font, "заняться")
+        assert len(word) == 8 and word[3] == run(font, "ят")[0], path
+        assert word[4] == run(font, "ть")[0] and word[7] == run(font, "я")[0], path
     for pair in CONTROLS:
         assert text[pair] == full[pair], (path, pair)
     # Absolute shaped results include the underlying class kerning.
@@ -146,6 +154,8 @@ def check_letters(face, static, style, weight, italic):
         "e": ((exit_point, 1, -16 - 32 * heavy),),
         "g": ((5, 1, -16 - 31 * heavy),),
         "з": ((5, 1, -42 * heavy), (26 + italic, 1, 28 * heavy)),
+        "в": ((8, 0, 31 if italic else 32), (8, 1, -5),
+              (25, 1, -5 + heavy), (26, 1, 11 - 3 * heavy)),
     }
     expected["е"] = expected["e"]
     for cp, name in cmap.items():

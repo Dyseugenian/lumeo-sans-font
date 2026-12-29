@@ -77,6 +77,13 @@ def check_openings(dw, path, gid, italic):
             ("б", 858, 19, "gray", 1), ("б", 862, 20, "gray", 1),
             ("б", 890, 19, "rgb", 0),
         ]
+    if not italic:
+        probes.append(("б", 200, 17, "rgb", 1))
+    # Include the start of the one-pixel clearance limit and the
+    # transition to the full drop. Check two separate pieces of ink.
+    probes.extend(("i", weight, px, mode, phase)
+                  for weight, px in ((279, 18), (399, 17), (400, 17), (600, 16), (900, 18))
+                  for mode in ("gray", "rgb") for phase in range(3))
     for char, weight, px, mode, phase in probes:
         face = instance(dw, path, weight)
         try:

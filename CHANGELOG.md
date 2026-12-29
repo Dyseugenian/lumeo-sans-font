@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Lowered the round dot of i by up to one pixel in antialiased text at
+  16–18 px so it sits closer to the top of l in words like linux-like.
+  Thin and ExtraLight keep their original dot position.
+- Strengthened the upper curve of б at 14–21 px where it looked lighter
+  than the bowl. The tip and the opening below the curve stay in place.
+- Gave ят more room in words such as заняться and занятия. The extra
+  spacing tapers off as the variable fonts approach display size.
+- Balanced the two openings of lowercase Cyrillic в in upright and italic
+  screen text from 16 px. At larger optical sizes the middle stroke gains
+  weight and the notch between the curves becomes shallower.
+
 ## 1.021
 
 - Both variable fonts now support optical sizing from 16 to 48. Text

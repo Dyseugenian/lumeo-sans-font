@@ -187,6 +187,11 @@ def verify(samples):
     for (style, ch), values in expected.items():
         if ch in "bdhkl":
             expected[style, ch] = [(ascenders[i // 3], depth) for i, (_, depth) in enumerate(values)]
+        elif ch == "i" and STYLES[style] >= 300:
+            # The round dot loses one visible row at the top, including
+            # Light's fractional drop. Preserve the recorded baseline.
+            expected[style, ch] = [(top - int(16 <= SIZES[i // 3] <= 18), depth)
+                                   for i, (top, depth) in enumerate(values)]
         elif ch.isupper() or ch.isdigit():
             expected[style, ch] = [(top + caps.get(SIZES[i // 3], 0), depth)
                                    for i, (top, depth) in enumerate(values)]

@@ -169,7 +169,7 @@ if sys.platform == "win32":
               "stroke_transitions.py", "ve_counters.py", "thin.py", "colons.py", "operators.py",
               "monochrome.py", "test_shape_analysis.py", "scaling.py", "proportions.py",
               "stability.py", "capitals.py", "capital_details.py", "digit_pairs.py",
-              "small_consistency.py")
+              "small_consistency.py", "mixed_text.py")
 
     def run_suite(test):
         flags = ["--full"] if test == "legibility.py" else []

@@ -48,7 +48,10 @@ def check_counters(path, char, weights, sizes):
 
 
 if __name__ == "__main__":
-    path = ROOT / "fonts/variable/LumeoSansVariable-Regular.ttf"
-    check_counters(path, "в", range(400, 901), range(20, 33))
+    folder = ROOT / "fonts/variable"
+    for slope in ("Regular", "Italic"):
+        check_counters(folder / f"LumeoSansVariable-{slope}.ttf", "в",
+                       range(100, 901), (*range(16, 41), 48))
+    path = folder / "LumeoSansVariable-Regular.ttf"
     for char in "BВ8":
         check_counters(path, char, range(200, 901), range(14, 20))

@@ -10,6 +10,7 @@ Each entry in [grid.txt](grid.txt) records the height above the baseline and dep
 - The left and right halves of м М M Н н H П п И и must also line up.
 - The three M forms must sit on the baseline and reach the height of н, Н or H. The top of 3 must align with 1.
 - Lowercase Cyrillic в must align with н and sit on the baseline in all styles. In 1.014, Bold в at 10 px measured 5/0 instead of 6/0.
+- At 16–18 px the round dot of i fits one visible row lower from Light through Black. Thin and ExtraLight retain their original bounds. The stability check requires at least one pixel of clearance above the stem and checks the dot against the top of l in Regular and Italic.
 
 The test detects vertical alignment changes. It does not evaluate interior strokes, kerning, color contrast or other rasterizers. A different DirectWrite version can produce a different edge. Inspect failures before updating expectations.
 
@@ -37,15 +38,17 @@ Review flagged runs at native size, including adjacent weights and positions. Th
 
 Static comparisons use the text setting (`opsz=16`). The browser canvas pins that coordinate for parity, and the specimen tests automatic and manual sizing separately. [optical_spacing.py](optical_spacing.py) runs in the family checks. It checks the small-size plateau, progressive tightening of mixed-script and numeric strings, stable tabular columns, and agreement between HarfBuzz and FreeType advances in both slopes.
 
-At each named weight it also checks the unhinted outlines of I, e, е, ё, з, g, 4, 6, 9, the tabular figures and ₽. Optical sizes 16 and 18 must match the static text outlines. At 32 the display adjustments must reach 75% strength, and at 48 they must match the fixed display export. Accents must stay fixed. The tests also check left bearings in Roman numerals that begin with I.
+At each named weight it also checks the unhinted outlines of I, e, е, ё, в, з, g, 4, 6, 9, the tabular figures and ₽. Optical sizes 16 and 18 must match the static text outlines. At 32 the display adjustments must reach 75% strength, and at 48 they must match the fixed display export. Accents must stay fixed. The tests also check left bearings in Roman numerals that begin with I.
 
 The same checks shape 15 accented pairs, 18 display pairs and 12 controls with HarfBuzz. They isolate kerning from letter advances, compare text and fixed display exports with both variable slopes, and check representative absolute values including Light italic ff.
 
-The 39 numeric pairs are checked in proportional and tabular mode. The tests verify the total width of 1:1, the tabular dash substitutions and both facing braces with and without space beside their digits. All tabular advances must stay fixed. The six text-only letter corrections must taper to zero at display size, with rn as a control. The DirectWrite symbol checks include the tabular brace and dash masks.
+The 39 numeric pairs are checked in proportional and tabular mode. The tests verify the total width of 1:1, the tabular dash substitutions and both facing braces with and without space beside their digits. All tabular advances must stay fixed. The seven text-only letter corrections must taper to zero at display size, with rn as a control. The DirectWrite symbol checks include the tabular brace and dash masks.
 
 `python tests/instances.py` renders all 128 characters in each static face and in the same weight of the variable font. The DirectWrite masks and origins must be identical at 9–32 px and all three horizontal phases. This covers alignment, stroke weight, counters and antialiasing at once. `tests/check.py` runs it automatically. Add `--all-glyphs` to compare the whole glyph set at phase 0.
 
-On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of upright Cyrillic в in DirectWrite. For each integer weight 400–900 at 20–32 px and three horizontal phases it estimates the white area between strokes. It rejects a closed counter or an upper counter as large as the lower one. The same area comparison covers upright B, В and 8 at 14–19 px for each integer weight from 200 through 900. Browser tests include Свет в мастерской and At 06:45.
+On Windows, `tests/check.py` runs `tests/ve_counters.py` to compare the two openings of Cyrillic в in DirectWrite. It checks both slopes at every integer weight from 100 to 900, at 16–40 and 48 px, and at three horizontal positions. It rejects a closed counter or an upper counter as large as the lower one. This includes the 17 px inversion at weight 450. The same area comparison covers upright B, В and 8 at 14–19 px for each integer weight from 200 through 900. Browser tests include Свет в мастерской and At 06:45.
+
+`tests/weight_steps.py` checks adjacent weights of в from 200 to 900 at 16–32 px in grayscale and RGB. `tests/optical_spacing.py` checks the display outline of в, the spacing of ят in заняться, and the neighboring ть and final я. The kerning check covers static styles, the text plateau and the transition to display spacing.
 
 The Thin test compares the upright and italic static rasters with weight 100 at 32, 48, 56, 64, 72, 80 and 96 px. It checks the density gap to ExtraLight and compares straight stems in HЫШНПЦышнпц at 64 px. The 1.5 px minimum and 5% spread apply to these measured strokes at this size.
 
@@ -70,8 +73,8 @@ the bases and tails of Ц and Щ, and the stem below the bowl of Ч.
 `optical_spacing.py` checks tt, ft, ЩА and italic ЩД through the text
 plateau and the return to the existing display spacing at optical size 32.
 
-The same weight sweep covers g at 16–32 px from weight 449, б at 19–32 px
-from weight 399 and Ф at 16–32 px from weight 499. These ranges include
+The same weight sweep covers g at 16–32 px from weight 449, б at 14–21 px
+from weight 200 and 22–32 px from weight 399, and Ф at 16–32 px from weight 499. These ranges include
 the step into each reviewed interval. `stability.py` measures the hook and
 return of g, the clearance and thickness of the flag on б and both ends of
 the stem on Ф. `small_consistency.py` also checks individual pixel positions
@@ -465,6 +468,8 @@ The same test checks numeric operators and dashes at selected sizes from 9 throu
 
 
 ## Mixed text and numeric alignment
+
+The Windows suite runs `tests/mixed_text.py` on 20 English and Russian lines with prices, times, punctuation and identifiers. It preserves shaped advances and offsets while rendering alternating glyphs into two layers. A shared sample with at least half coverage on both layers fails the check. The test covers proportional and tabular digits, both grayscale and RGB, three horizontal origins and 11 sizes including 21.25 and 25.5 px.
 
 Run `python tests/contexts.py` on Windows for a diagnostic report in `build/contexts.txt`. It uses HarfBuzz shaping and DirectWrite masks on the 18 static faces and both variable slopes at weights 150 through 850 in steps of 100. Variable labels such as Regular850 denote an intermediate instance.
 

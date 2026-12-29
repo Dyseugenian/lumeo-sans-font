@@ -56,6 +56,22 @@ def scan(path, weight, label, failures, counts):
 
     style_weight = weight or STYLES[label]
     italic = "Italic" in label
+    if style_weight in (400, 500):
+        crown = 30 if italic else 29
+        for px in range(14, 22):
+            ys = position(face, "б", px)
+            flag = ys[11] - ys[20]
+            bowl = ys[crown] - ys[crown + 16]
+            check("б flag weight", flag >= bowl - 6, px, flag, bowl)
+
+    for px in (16, 17, 18):
+        ys = position(face, "i", px)
+        gap = min(ys[4:]) - max(ys[:4])
+        check("i dot clearance", gap >= 64, px, gap)
+        if style_weight == 400:
+            check("li alignment", gap == 64 and abs(max(ys) - max(position(face, "l", px))) <= 12,
+                  px, gap, max(ys))
+
     # Compare ink at common scan lines, including sloped sides. The outline
     # endpoints suffice for flat cap bars. HarfBuzz applies the actual GPOS.
     for text in ("Г7", "T7", "Т7", "A1", "А1", "ww", "\\j", "_y", "_у", "(j"):
