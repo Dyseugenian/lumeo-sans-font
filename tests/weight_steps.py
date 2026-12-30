@@ -179,9 +179,9 @@ def check_fractional_text(dw, folder, failures):
             print(f"{slope}: {count:,} text comparisons at step {step}, peak {peak:.3%}", flush=True)
 
 
-def reading_run(face, font, text, px):
+def reading_run(face, font, text, px, tabular):
     """Preserve fractional placement so simultaneous changes in neighbors add up."""
-    line = shape(font, text)
+    line = shape(font, text, {"tnum": tabular})
     if not all(g[0] for g in line):
         raise ValueError(f"Missing character in {text}")
     n = len(line)
@@ -193,7 +193,7 @@ def reading_run(face, font, text, px):
 
 
 def check_reading_steps(dw, folder, failures):
-    """Check coverage and vertical position at all three resolutions in a single pass."""
+    """Check coverage and position at all three resolutions in a single pass."""
     windows = json.loads((ROOT / "tests/reading-weights.json").read_text("utf8"))
     profiles = json.loads((ROOT / "sources/hinting/reading-steps.json").read_text("utf8"))
     for slope in ("Regular", "Italic"):
@@ -211,65 +211,77 @@ def check_reading_steps(dw, folder, failures):
         with TTFont(path) as font:
             cmap = font.getBestCmap()
             for char, px, mode, low, high in intervals:
-                variants = (char, char + ".tf") if char == "—.case" else (char,)
+                variants = (char, char + ".tf") if char in ("–.case", "—.case") else (char,)
                 for key in variants:
                     gid = font.getGlyphID(cmap[ord(key[0])] + key[1:])
                     for tick in range(16 * low, 16 * high + 1):
-                        samples[tick].add((key, gid, px, mode))
+                        samples[tick].add((key, gid, px, mode, False))
 
         font = hb.Font(hb.Face(path.read_bytes()))
         for text, px, mode, low, high in windows["lines"][slope]:
             for tick in range(16 * low, 16 * high + 1):
-                samples[tick].add((text, None, px, mode))
+                samples[tick].add((text, None, px, mode, False))
+                if "–" in text and any(c.isdigit() for c in text):
+                    samples[tick].add((text, None, px, mode, True))
 
         prev = {}
         count, peak, motion = 0, 0, 0
         for tick, cases in sorted(samples.items()):
             face = instance(dw, path, tick / 16)
             try:
-                for char, gid, px, mode in sorted(cases):
+                for char, gid, px, mode, tabular in sorted(cases):
                     if gid is None:
                         font.set_variations({"wght": tick / 16})
-                        line = reading_run(face, font, char, px)
+                        line = reading_run(face, font, char, px, tabular)
                     for phase in range(3):
                         if gid is None:
-                            _, top, width, data = run_mask(dw, line, mode, phase)
+                            left, top, width, data = run_mask(dw, line, mode, phase)
                         else:
-                            _, top, width, data = mask(dw, face, gid, px, mode, phase)
-                        key = char, px, mode, phase
+                            left, top, width, data = mask(dw, face, gid, px, mode, phase)
+                        key = char + (" [tnum]" if tabular else ""), px, mode, phase
                         ink = sum(data)
                         if not width or not ink:
                             failures.append(f"{slope} {key} blank at {tick/16}")
                             continue
                         channels = 3 if mode == "rgb" else 1
                         stride = width * channels
-                        moment = sum(y * sum(data[i:i + stride])
-                                     for y, i in enumerate(range(0, len(data), stride)))
-                        center = top + moment / ink
-                        if char.startswith("—"):
+                        if char in ("i", "l"):
+                            # A thin stem can shift sideways without changing total ink.
+                            moment = sum(x * sum(data[x::stride]) for x in range(stride))
+                            center = left + moment / (channels * ink)
+                            if char == "i" and all(
+                                any(data[i:i + stride]) for i in range(stride, len(data) // 2, stride)
+                            ):
+                                failures.append(f"{slope} {key} lost dot gap at {tick/16}")
+                        else:
+                            moment = sum(y * sum(data[i:i + stride])
+                                         for y, i in enumerate(range(0, len(data), stride)))
+                            center = top + moment / ink
+                        if char.startswith(("–", "—")):
                             # Measure the interior independently of the two fitted ends.
+                            inset = (2 if char.startswith("–") else 3) * channels
                             columns = [sum(sum(data[j::stride]) for j in range(x, x + channels))
-                                       for x in range(3 * channels, stride - 3 * channels, channels)]
+                                       for x in range(inset, stride - inset, channels)]
                             if not columns or max(columns) - min(columns) > .30 * 255 * channels:
                                 failures.append(f"{slope} {key} uneven bar at {tick/16}")
                         for step in (1, 4, 16):
                             if tick % step:
                                 continue
-                            last, old, y = prev.get((key, step), (None, None, None))
+                            last, old, position = prev.get((key, step), (None, None, None))
                             if last == tick - step:
                                 count += 1
                                 delta = abs(ink - old)
-                                shift = abs(center - y)
+                                shift = abs(center - position)
                                 peak = max(peak, delta / old)
                                 motion = max(motion, shift)
                                 if 20 * delta > old or shift > .15:
                                     failures.append(f"{slope} {key} {last/16} to {tick/16}: "
-                                                    f"ink {old} to {ink}, vertical shift {shift:.3f}px")
+                                                    f"ink {old} to {ink}, center shift {shift:.3f}px")
                             prev[key, step] = tick, ink, center
             finally:
                 release(face)
         print(f"{slope}: {count:,} reading comparisons, peak {peak:.3%}, "
-              f"vertical shift {motion:.3f}px", flush=True)
+              f"center shift {motion:.3f}px", flush=True)
 
 
 def check_detail_steps(dw, folder, failures):

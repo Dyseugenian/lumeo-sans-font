@@ -433,8 +433,12 @@ The following hint profiles use distances in 1/64 pixel units.
   hint programs. Keep the named weights and monochrome masks unchanged.
 - [Reading steps](../sources/hinting/reading-steps.json) use the same ramp
   format and interpreter gate after the relative text moves. These absolute
-  positions control the final grid for both forms of 4, upright f and the
-  em dash. The centered numeric and tabular dashes share a vertical fit.
+  positions control the final grid for both forms of 4, upright f, i and l,
+  and the en and em dashes. Upright i and l share stem positions with
+  different point orders. Keep the dot of i out of the stem adjustments.
+  Both numeric forms of each dash inherit the prose outline. Where the
+  prose fit would disturb a stable numeric bar, the numeric profile holds
+  its previous height. The numeric and tabular forms share a vertical fit.
   Keep their X coordinates independent so the tabular end insets survive.
 
 - [details.json](../sources/hinting/details.json) separates small openings,

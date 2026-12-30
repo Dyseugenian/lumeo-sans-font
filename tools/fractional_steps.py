@@ -9,7 +9,7 @@ from weight_hints import SIZES, WEIGHTS, assemble, select
 
 
 def edge_ramp(rows, count):
-    """Advance one edge through the pixel grid without moving the opposite edge."""
+    """Set the reviewed edges on the final pixel grid at each weight."""
     choices = {0: b""}
     for start, xs, ys, samples in rows:
         if not samples or not xs + ys or start - .5 < max(choices):
@@ -83,7 +83,7 @@ def fit_fractional_steps(font, italic, *, reading=False):
         append(font, name, ends, code)
         # Both centered forms inherit the prose dash. Give them one shared
         # vertical fit while preserving the tabular end insets on X.
-        if key == "—.case":
+        if key in ("–.case", "—.case"):
             if any(xs for modes in profile["ramps"].values() for rows in modes.values()
                    for _, xs, _, _ in rows):
                 raise ValueError("The numeric dash fit must leave its endpoints unchanged")

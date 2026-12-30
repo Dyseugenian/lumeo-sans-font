@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Stabilized the stems of upright i and l and the thickness and position
+  of en dashes in text and numeric ranges at intermediate weights in
+  DirectWrite. Added fractional-weight checks for the dot gap, sideways
+  movement and both proportional and tabular ranges.
 - Smoothed the crossbar of 4, the stem of upright f and the thickness
   and position of em dashes as weight changes in small DirectWrite text.
   Added fractional-weight checks for prose, numeric and tabular dashes.
