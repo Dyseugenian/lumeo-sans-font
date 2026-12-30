@@ -55,9 +55,10 @@ def align_switches(rows, count):
     return select(sorted(choices.items()))
 
 
-def fit_fractional_steps(font, italic):
-    """Apply calibrated fits before the relative text adjustments on the final grid."""
-    profiles = json.loads((SOURCES / "hinting/fractional-steps.json").read_text("utf8"))
+def fit_fractional_steps(font, italic, *, reading=False):
+    """Run grid switches before relative moves and reading fits afterward."""
+    source = "reading-steps.json" if reading else "fractional-steps.json"
+    profiles = json.loads((SOURCES / "hinting" / source).read_text("utf8"))
     cmap = font.getBestCmap()
     for key, profile in profiles["Italic" if italic else "Regular"].items():
         name = cmap[ord(key[0])] + key[1:]
@@ -78,4 +79,12 @@ def fit_fractional_steps(font, italic):
         # FreeType's native interpreter (40) already renders these edges smoothly.
         gate = assemble(f"PUSH[] {AA} GETINFO[] PUSH[] 1 GETINFO[] PUSH[] 42 EQ[] AND[] "
                         "IF[] PUSH[] 4 3 INSTCTRL[] PUSH[] 1 SZPS[]")
-        append(font, name, ends, gate + select(sorted(sizes.items()), size=True) + assemble("EIF[]"))
+        code = gate + select(sorted(sizes.items()), size=True) + assemble("EIF[]")
+        append(font, name, ends, code)
+        # Both centered forms inherit the prose dash. Give them one shared
+        # vertical fit while preserving the tabular end insets on X.
+        if key == "—.case":
+            if any(xs for modes in profile["ramps"].values() for rows in modes.values()
+                   for _, xs, _, _ in rows):
+                raise ValueError("The numeric dash fit must leave its endpoints unchanged")
+            append(font, name + ".tf", ends, code)

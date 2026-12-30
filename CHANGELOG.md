@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Smoothed the crossbar of 4, the stem of upright f and the thickness
+  and position of em dashes as weight changes in small DirectWrite text.
+  Added fractional-weight checks for prose, numeric and tabular dashes.
 - Separated accents, crossbars and descenders in heavy text, including
   Nîmes, Îi place, БАРҒАН, ҚОҒАМ and одједном.
 - Gave the tabular em dash more clearance between digits in heavy

@@ -2,14 +2,17 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import ctypes as C
 import json
 from pathlib import Path
 
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
+from contexts import shape
 from instances import factory, instance
-from monochrome import mask
-from grid import CHARS, ROOT, SIZES, raster, release
+from monochrome import mask, run_mask
+from grid import CHARS, PTR, ROOT, Run, SIZES, raster, release
 
 # One unit across the old program switches, plus both sides of each master.
 SWITCHES = range(150, 900, 100)
@@ -176,6 +179,99 @@ def check_fractional_text(dw, folder, failures):
             print(f"{slope}: {count:,} text comparisons at step {step}, peak {peak:.3%}", flush=True)
 
 
+def reading_run(face, font, text, px):
+    """Preserve fractional placement so simultaneous changes in neighbors add up."""
+    line = shape(font, text)
+    if not all(g[0] for g in line):
+        raise ValueError(f"Missing character in {text}")
+    n = len(line)
+    scale = px / font.face.upem
+    ids = (C.c_uint16 * n)(*(g[0] for g in line))
+    advances = (C.c_float * n)(*(g[2] * scale for g in line))
+    offsets = (C.c_float * (2 * n))(*(v * scale for g in line for v in g[3:]))
+    return Run(face, px, n, ids, C.cast(advances, PTR), C.cast(offsets, PTR))
+
+
+def check_reading_steps(dw, folder, failures):
+    """Check coverage and vertical position at all three resolutions in a single pass."""
+    windows = json.loads((ROOT / "tests/reading-weights.json").read_text("utf8"))
+    profiles = json.loads((ROOT / "sources/hinting/reading-steps.json").read_text("utf8"))
+    for slope in ("Regular", "Italic"):
+        intervals = list(windows["both"]) + windows[slope]
+        # Keep the measured failure windows even if a fit is later removed.
+        # Include any new rows and the return to the original grid as well.
+        for char, profile in profiles[slope].items():
+            for size, modes in profile["ramps"].items():
+                for mode, rows in modes.items():
+                    for first, _, _, values in rows:
+                        intervals.append((char, int(size), mode, first - 1, first + len(values)))
+
+        path = folder / f"LumeoSansVariable-{slope}.ttf"
+        samples = defaultdict(set)
+        with TTFont(path) as font:
+            cmap = font.getBestCmap()
+            for char, px, mode, low, high in intervals:
+                variants = (char, char + ".tf") if char == "—.case" else (char,)
+                for key in variants:
+                    gid = font.getGlyphID(cmap[ord(key[0])] + key[1:])
+                    for tick in range(16 * low, 16 * high + 1):
+                        samples[tick].add((key, gid, px, mode))
+
+        font = hb.Font(hb.Face(path.read_bytes()))
+        for text, px, mode, low, high in windows["lines"][slope]:
+            for tick in range(16 * low, 16 * high + 1):
+                samples[tick].add((text, None, px, mode))
+
+        prev = {}
+        count, peak, motion = 0, 0, 0
+        for tick, cases in sorted(samples.items()):
+            face = instance(dw, path, tick / 16)
+            try:
+                for char, gid, px, mode in sorted(cases):
+                    if gid is None:
+                        font.set_variations({"wght": tick / 16})
+                        line = reading_run(face, font, char, px)
+                    for phase in range(3):
+                        if gid is None:
+                            _, top, width, data = run_mask(dw, line, mode, phase)
+                        else:
+                            _, top, width, data = mask(dw, face, gid, px, mode, phase)
+                        key = char, px, mode, phase
+                        ink = sum(data)
+                        if not width or not ink:
+                            failures.append(f"{slope} {key} blank at {tick/16}")
+                            continue
+                        channels = 3 if mode == "rgb" else 1
+                        stride = width * channels
+                        moment = sum(y * sum(data[i:i + stride])
+                                     for y, i in enumerate(range(0, len(data), stride)))
+                        center = top + moment / ink
+                        if char.startswith("—"):
+                            # Measure the interior independently of the two fitted ends.
+                            columns = [sum(sum(data[j::stride]) for j in range(x, x + channels))
+                                       for x in range(3 * channels, stride - 3 * channels, channels)]
+                            if not columns or max(columns) - min(columns) > .30 * 255 * channels:
+                                failures.append(f"{slope} {key} uneven bar at {tick/16}")
+                        for step in (1, 4, 16):
+                            if tick % step:
+                                continue
+                            last, old, y = prev.get((key, step), (None, None, None))
+                            if last == tick - step:
+                                count += 1
+                                delta = abs(ink - old)
+                                shift = abs(center - y)
+                                peak = max(peak, delta / old)
+                                motion = max(motion, shift)
+                                if 20 * delta > old or shift > .15:
+                                    failures.append(f"{slope} {key} {last/16} to {tick/16}: "
+                                                    f"ink {old} to {ink}, vertical shift {shift:.3f}px")
+                            prev[key, step] = tick, ink, center
+            finally:
+                release(face)
+        print(f"{slope}: {count:,} reading comparisons, peak {peak:.3%}, "
+              f"vertical shift {motion:.3f}px", flush=True)
+
+
 def check_detail_steps(dw, folder, failures):
     """Keep the regression windows independent of the current hint profiles."""
     recovered = json.loads((ROOT / "tests/recovered-details.json").read_text("utf8"))
@@ -242,6 +338,7 @@ def main():
         check_neighbors(dw, args.fonts, failed)
         check_fitted_ranges(dw, args.fonts, failed)
         check_fractional_text(dw, args.fonts, failed)
+        check_reading_steps(dw, args.fonts, failed)
         check_detail_steps(dw, args.fonts, failed)
     finally:
         release(dw)

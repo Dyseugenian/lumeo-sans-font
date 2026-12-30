@@ -162,6 +162,7 @@ def finish(base, static, variable):
         if weight is None:
             fit_fractional_steps(font, base == "Italic")
             fit_transitions(font, base == "Italic", final=True)
+            fit_fractional_steps(font, base == "Italic", reading=True)
         space_letters(font)
         font.save(path)
         font.flavor = 'woff2'

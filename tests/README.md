@@ -67,6 +67,18 @@ move no more than 0.15 px per step. Inspect words such as *Illinois*,
 *linux-like*, *ЦИФРА* and *БИЛЕТ* and the time *14:44* at native size.
 A whole-weight comparison can miss a dip and recovery between its endpoints.
 
+The [reading windows](reading-weights.json) cover both forms of 4, upright f
+and the prose, numeric and tabular em dashes. The test also follows each
+[reading fit](../sources/hinting/reading-steps.json) from the preceding
+weight through the first weight after it ends. At all three horizontal
+origins in the specified rendering mode, compare whole, quarter and
+sixteenth steps. Reject blank masks, coverage changes above 5% and vertical
+movement of the ink center above 0.15 px. For the dash, exclude three
+pixels at either end and limit the difference in ink between the thickest
+and thinnest interior columns to 0.30 solid pixels. The same coverage and
+position checks run on shaped strings, including *14:44*, *office*, *0—6*
+and *Да — нет*. Review them at native size as well.
+
 The figure sweep checks proportional and tabular 4 at 16–32 px from weight
 350, both forms of 9 at 24–32 px from weight 200, and ₽ at 18–32 px from
 weight 600. Both slopes use three origins in grayscale and RGB. Each

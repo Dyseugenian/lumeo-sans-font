@@ -431,6 +431,11 @@ The following hint profiles use distances in 1/64 pixel units.
   The proportional and tabular 4 have different grid coordinates.
   Review these fits after changes to the outlines, axis mapping or earlier
   hint programs. Keep the named weights and monochrome masks unchanged.
+- [Reading steps](../sources/hinting/reading-steps.json) use the same ramp
+  format and interpreter gate after the relative text moves. These absolute
+  positions control the final grid for both forms of 4, upright f and the
+  em dash. The centered numeric and tabular dashes share a vertical fit.
+  Keep their X coordinates independent so the tabular end insets survive.
 
 - [details.json](../sources/hinting/details.json) separates small openings,
   paired strokes and quotation marks at selected sizes from 9 to 18 ppem.
