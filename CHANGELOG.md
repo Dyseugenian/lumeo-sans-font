@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Smoothed changes in the stem and foot of proportional and tabular 1
+  at intermediate weights in DirectWrite. Added fractional-weight checks
+  for repeated digits in clocks and prices.
+
 - Stabilized the stems of upright i and l and the thickness and position
   of en dashes in text and numeric ranges at intermediate weights in
   DirectWrite. Added fractional-weight checks for the dot gap, sideways

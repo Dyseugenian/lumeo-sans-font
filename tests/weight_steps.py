@@ -192,6 +192,17 @@ def reading_run(face, font, text, px, tabular):
     return Run(face, px, n, ids, C.cast(advances, PTR), C.cast(offsets, PTR))
 
 
+def check_one(rows, label, failures):
+    """The angled top and foot must both project beyond a continuous stem."""
+    stem = max(rows[len(rows) // 2:2 * len(rows) // 3], default=0)
+    if not stem or not all(rows):
+        failures.append(f"{label} broken stem")
+    elif max(rows[:max(2, len(rows) // 3)]) <= stem:
+        failures.append(f"{label} lost the top of 1")
+    elif max(rows[-2:]) <= stem:
+        failures.append(f"{label} lost the foot of 1")
+
+
 def check_reading_steps(dw, folder, failures):
     """Check coverage and position at all three resolutions in a single pass."""
     windows = json.loads((ROOT / "tests/reading-weights.json").read_text("utf8"))
@@ -216,6 +227,10 @@ def check_reading_steps(dw, folder, failures):
                     gid = font.getGlyphID(cmap[ord(key[0])] + key[1:])
                     for tick in range(16 * low, 16 * high + 1):
                         samples[tick].add((key, gid, px, mode, False))
+                        if key in ("1", "1.tf"):
+                            # Repeated stems can change in sync with the separators.
+                            for text in ("11:11", "1 111,11"):
+                                samples[tick].add((text, None, px, mode, key == "1.tf"))
 
         font = hb.Font(hb.Face(path.read_bytes()))
         for text, px, mode, low, high in windows["lines"][slope]:
@@ -245,18 +260,22 @@ def check_reading_steps(dw, folder, failures):
                             continue
                         channels = 3 if mode == "rgb" else 1
                         stride = width * channels
-                        if char in ("i", "l"):
+                        one = char in ("1", "1.tf")
+                        center = ()
+                        if char in ("i", "l") or one:
                             # A thin stem can shift sideways without changing total ink.
                             moment = sum(x * sum(data[x::stride]) for x in range(stride))
-                            center = left + moment / (channels * ink)
+                            center = (left + moment / (channels * ink),)
                             if char == "i" and all(
                                 any(data[i:i + stride]) for i in range(stride, len(data) // 2, stride)
                             ):
                                 failures.append(f"{slope} {key} lost dot gap at {tick/16}")
-                        else:
-                            moment = sum(y * sum(data[i:i + stride])
-                                         for y, i in enumerate(range(0, len(data), stride)))
-                            center = top + moment / ink
+                        if char not in ("i", "l"):
+                            rows = [sum(data[i:i + stride]) for i in range(0, len(data), stride)]
+                            vertical = top + sum(y * value for y, value in enumerate(rows)) / ink
+                            center += (vertical,)
+                            if one:
+                                check_one(rows, f"{slope} {key} at {tick/16}", failures)
                         if char.startswith(("–", "—")):
                             # Measure the interior independently of the two fitted ends.
                             inset = (2 if char.startswith("–") else 3) * channels
@@ -271,7 +290,7 @@ def check_reading_steps(dw, folder, failures):
                             if last == tick - step:
                                 count += 1
                                 delta = abs(ink - old)
-                                shift = abs(center - position)
+                                shift = max(abs(x - y) for x, y in zip(center, position, strict=True))
                                 peak = max(peak, delta / old)
                                 motion = max(motion, shift)
                                 if 20 * delta > old or shift > .15:
