@@ -32,7 +32,10 @@ def kerning(font):
         if pair not in ("кт", "кл"):
             assert first[2] == 0, pair
         assert second[1] == font.get_glyph_h_advance(second[0]), pair
-        values[pair] = first[1] - font.get_glyph_h_advance(first[0])
+        # Compare the original pair adjustments independently of the
+        # family-wide 0.005 em tracking between letters (10 at 2048 UPM).
+        tracking = 10 if pair.isalpha() else 0
+        values[pair] = first[1] - font.get_glyph_h_advance(first[0]) - tracking
     return values
 
 

@@ -22,6 +22,8 @@
   for (const article of articles) {
     const style = getComputedStyle(article.querySelector('p'))
     check(style.fontWeight === '437' && style.fontStyle === 'italic', 'Reading style')
+    check(Math.abs(parseFloat(style.lineHeight) / parseFloat(style.fontSize) - 1.45) < .001,
+          'Reading line height')
   }
   for (const width of [1200, 350]) {
     el('reading').style.width = width+'px'

@@ -138,9 +138,11 @@ def apply_cap(font, weight, rows):
 
 def finish(base, static, variable):
     from optical_size import add_axis
+    from letter_widths import apply_widths, from_text_master, space_letters
 
     source = variable / f'LumeoSansVariable-{base}.ttf'
     rows, face = targets(source)
+    widths = from_text_master(source)
     suffix = 'Italic' if base == 'Italic' else ''
     for path, weight in ((source, None), (static / f'LumeoSans-ExtraBold{suffix}.ttf', 800),
                          (static / f'LumeoSans-Black{suffix}.ttf', 900)):
@@ -154,6 +156,8 @@ def finish(base, static, variable):
         if weight is None:
             add_axis(font)
             share_pushes(font)
+        apply_widths(font, *widths)
+        space_letters(font)
         font.save(path)
         font.flavor = 'woff2'
         font.save(path.with_suffix('.woff2'))

@@ -68,7 +68,7 @@ def italic_four(weight):
     """)
 
 
-def upright_clearance(font, weight):
+def heavy_clearance(font, weight, italic):
     """Inset facing edges of heavy tabular figures without moving their cells."""
     from consistency import AA, shift_points, weight_ramp
 
@@ -87,6 +87,8 @@ def upright_clearance(font, weight):
         ("endash.case.tf", [3], 19, "",
          f"DUP[] PUSH[] 32 MUL[] {shift_points(2, 3)} SUB[] NEG[] {shift_points(0, 1)}"),
     ):
+        if italic and name == "four.tf":
+            continue  # The slanted 4 has its own corner fit.
         append(font, name, ends, assemble(f"""
             MPPEM[] PUSH[] {first} GTEQ[] MPPEM[] PUSH[] 64 LT[] AND[]
             PUSH[] {AA} GETINFO[] AND[] {heavy} IF[]
@@ -105,10 +107,10 @@ def fit_tabular(font, weight):
     if weight is not None and weight <= 600:
         return
     if weight is None or weight > 700:
-        if font["OS/2"].fsSelection & 1:
+        italic = bool(font["OS/2"].fsSelection & 1)
+        if italic:
             append(font, "four.tf", [9, 15], italic_four(weight))
-        else:
-            upright_clearance(font, weight)
+        heavy_clearance(font, weight, italic)
     data = clearance()
     lo, hi = data["ppem"]
     gate = f"MPPEM[] PUSH[] {lo} GTEQ[] MPPEM[] PUSH[] {hi} LTEQ[] AND[] PUSH[] {AA} GETINFO[] AND[]"

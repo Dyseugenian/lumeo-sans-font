@@ -256,6 +256,26 @@ In [clearances.json](../sources/hinting/clearances.json), `1` addresses the prop
 
 ## Compact spacing
 
+[Letter proportions](../sources/letter-proportions.json) set the target
+outline reductions at 2.25% for lowercase and 3.75% for capitals. The
+[width pass](../tools/letter_widths.py) uses the Regular drawing of each
+slope from the same build. It compensates horizontal contraction using
+the vertical stem widths of n and H, preserves point order and vertical
+positions, and leaves accent contours in place. Applying the same point
+offsets at every weight keeps the variation deltas intact.
+
+The two slope profiles adjust the scale and horizontal position of
+individual drawings. The grid lists move a single edge in steps of 32
+design units. For letters in the small-size fit, a TrueType prefix
+restores the wider fit through 18 ppem before the original hints run.
+Keep the existing fitted counters of в and the narrow stems of i and l.
+
+A GPOS class pair under `kern` adds 10 units between Latin and Cyrillic
+letters, the nearest integer to 0.005 em. It ignores intervening marks
+and leaves spaces, numbers and punctuation outside the class. The
+specimen uses a 1.45 line height for paragraphs and samples. This is a
+layout setting independent of the hhea and OS/2 metrics.
+
 [compact.py](../tools/compact.py) adjusts horizontal advances before variable interpolation. Four spacing groups cover the English and Russian alphabets, with smaller reductions at heavier weights. Shared forms in both scripts take the wider of their two advances. Ordinary and nonbreaking spaces retain the previous weight-specific ratio of 512/567.
 
 Full-size proportional digits and common signs use the same spacing groups. Round figures follow O, the footed 1 and the 7 follow A, and the colon and middle dot follow H. Apply the same reduction to the corresponding case and stylistic forms. Keep tabular figures and separators, fractions, superscripts, subscripts and enclosed forms at their original widths.

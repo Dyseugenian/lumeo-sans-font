@@ -136,11 +136,12 @@ def check_fractional_joins(dw, face, font, label, counts):
     weight = label[1]
 
     def check(text, target, *sizes):
-        check_line(dw, face, font, text, target == "6–", label, counts, sizes, target)
+        check_line(dw, face, font, text, target in ("6–", "0–"), label, counts, sizes, target)
 
     if italic and weight in (450, 500, 550):
         check("staff@office.io", "@o", 17.5)
     if italic and weight == 900:
+        check("range (0–9)", "0–", 25.5)
         check("Вклад №44 • 18,5% годовых", "кл", 18.5)
         check("выключить 01:45", "кл", 18.5)
         check("объект 66–б", "кт", 18.5)

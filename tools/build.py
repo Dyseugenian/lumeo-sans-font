@@ -7,7 +7,8 @@ from time import monotonic
 
 from fontTools.ttLib import TTFont
 from jobs import workers
-from masters import STYLES, load_master
+from masters import STYLES, load_master, slope
+from letter_widths import apply_widths, from_text_master, space_letters
 from symbols import build_symbols
 from variable import build_variable
 from weight_cap import finish as cap_weights
@@ -174,8 +175,11 @@ def face_rule(family, italic, weight, name):
 """
 
 
-def save(font, stage, name, *, defer_web=False):
+def save(font, stage, name, *, defer_web=False, widths=None):
     prune(font)
+    if widths is not None:
+        apply_widths(font, *widths)
+        space_letters(font)
     font.save(stage / f"{name}.ttf")
     font.close()
     if defer_web:
@@ -259,7 +263,9 @@ def finish_static(style, static, variable, weight_hints):
         finish_details(font, style.endswith("Italic"), STYLES[style])
         fit_tabular(font, STYLES[style])
     static_pairs(font, recipe(), STYLES[style])
-    save(font, static, name, defer_web=STYLES[style] > 700)
+    deferred = STYLES[style] > 700
+    widths = None if deferred else from_text_master(variable / f"LumeoSansVariable-{slope(style)}.ttf")
+    save(font, static, name, defer_web=deferred, widths=widths)
 
 
 def export_fixed(style, static, static_opsz):

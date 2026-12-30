@@ -5,11 +5,14 @@ import re
 import sys
 
 from fontTools.ttLib import TTFont
+from fontTools.pens.ttGlyphPen import TTGlyphPointPen
+from fontTools.ufoLib import UFOReader
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from build import STYLES, VARIABLE, VERSION, hint_m
-from masters import WEIGHTS
+from masters import SOURCES, WEIGHTS
+from letter_widths import mono_fit, screen_fit
 from mono_hints import alphabet, program
 from consistency import height_program
 from detail_fit import program as detail_program
@@ -25,6 +28,35 @@ assert {p.stem for p in web.glob("*.woff2")} == expected
 assert set(re.findall(r"url\('./(.*?)\.woff2'\)", css)) == expected
 required = set(range(32, 127)) | set(range(0x410, 0x450)) | set(map(ord, "Ёё₽№‰±≡∼≪≫∝⊕⊖⊗⊘"))
 details = json.loads((ROOT / "sources/hinting/details.json").read_text("utf8"))
+
+
+def check_letter_widths(font, style):
+    """Compare text outlines and vertical stems with the editable master."""
+    source = style.replace("Thin", "ExtraLight")
+    shifts = {}
+    with UFOReader(SOURCES / "masters" / (source + ".ufo")) as reader:
+        glyphs = reader.getGlyphSet()
+        cmap = font.getBestCmap()
+        for char in "HnOoиilMМм":
+            name = cmap[ord(char)]
+            pen = TTGlyphPointPen(glyphs)
+            glyphs.readGlyph(name, None, pen)
+            original = pen.glyph()
+            current = font["glyf"][name]
+            assert original.endPtsOfContours == current.endPtsOfContours, (style, char)
+            before, after = original.coordinates, current.coordinates
+            assert [y for _, y in before] == [y for _, y in after], (style, char)
+            shifts[char] = [b[0] - a[0] for a, b in zip(before, after, strict=True)]
+            if char in "il":
+                assert not any(shifts[char]), (style, char)
+            else:
+                xs = [x for x, _ in before]
+                assert current.xMax - current.xMin < max(xs) - min(xs), (style, char)
+            if char in "Hn":
+                assert shifts[char][1] == shifts[char][2], (style, char, "stem")
+    return shifts
+
+
 for style, weight in STYLES.items():
     name = "LumeoSans-" + style
     ttf = TTFont(desktop / (name + ".ttf"))
@@ -68,6 +100,7 @@ for style, weight in STYLES.items():
             with TTFont(folder / (name.replace("Thin", "ExtraLight") + "." + ext)) as extra:
                 for tag in ("glyf", "hmtx", "cvt ", "prep", "fpgm", "GPOS", "GSUB", "GDEF"):
                     assert thin.getTableData(tag) == extra.getTableData(tag), (name, ext, tag)
+    shifts = check_letter_widths(ttf, style)
     hint_m(ttf)
     # Reconstruct the full hint sequence for the three M forms.
     profile = alphabet(ttf) if style == "Regular" else {}
@@ -93,6 +126,11 @@ for style, weight in STYLES.items():
             open_details(ttf, slope, {slope: {char: clearances()[slope][char]}}, weight)
             expected_code = ttf["glyf"][glyph].program.getBytecode()
         actual = woff["glyf"][glyph].program.getBytecode()
+        prefix = screen_fit(shifts[char], 18)
+        if style == "Regular":
+            prefix = mono_fit(shifts[char], ttf["glyf"][glyph].coordinates, False, prefix)
+        assert actual.startswith(prefix), (name, glyph)
+        actual = actual[len(prefix):]
         if weight > 700:
             assert actual.endswith(expected_code), (name, glyph)
         else:

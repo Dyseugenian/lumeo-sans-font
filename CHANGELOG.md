@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Narrowed Latin and Cyrillic letterforms while preserving their heights.
+  With kerning enabled, consecutive letters gain 10 units of space
+  (about 0.005 em). Word spaces and tabular digit widths stay fixed.
+- Set the specimen's reading and sample line height to 1.45. The font's
+  built-in line metrics stay unchanged.
+- Kept the italic tabular en dash clear of 0 in heavy text at fractional
+  pixel positions without changing the column widths.
 - Improved separation in кт near Black and in italic кл and @o without
   changing word widths. Added room on both sides of the text dash after
   tabular 6 in strings such as №6–б. Numeric ranges keep their fixed columns.

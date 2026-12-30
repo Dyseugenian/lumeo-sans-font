@@ -230,12 +230,14 @@ def audit(folder, baseline):
         with TTFont(path) as font:
             os2 = font["OS/2"]
             if slope(style) == "Regular":
-                # Upright O and zero share the same round margins at each weight.
+                # The upright masters share their original round margins.
+                # O is now 50 units narrower at its original advance. Zero
+                # retains both margins, including in the heaviest weights.
                 def margins(name):
                     advance, left = font["hmtx"][name]
                     return left, advance - font["glyf"][name].xMax
 
-                if any(abs(a-b) > 1 for a, b in zip(margins("O"), margins("zero"))):
+                if any(a - b != 25 for a, b in zip(margins("O"), margins("zero"))):
                     errors.append(f"{style} inconsistent O and zero spacing")
             totals["base_shapes"] += base_checks(font, style, errors)
             script_checks(font, style, errors)
