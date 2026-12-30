@@ -95,17 +95,22 @@ def fit_thin_italic(font, weight):
             append(font, cmap[ord(char)], None, code)
 
 
-def fit_transitions(font, italic):
-    """Smooth intermediate weights without changing static or named instances."""
-    profiles = json.loads((SOURCES / "hinting/letter-steps.json").read_text("utf8"))
+def fit_transitions(font, italic, *, final=False):
+    """Fit intermediate weights before detail hints or on the final text grid."""
+    source = "text-steps.json" if final else "letter-steps.json"
+    profiles = json.loads((SOURCES / "hinting" / source).read_text("utf8"))
     cmap = font.getBestCmap()
+    guard = assemble(f"PUSH[] {AA} GETINFO[] IF[]")
+    if final:
+        # Restore access to X moves after the small-size cap and optical fits.
+        guard += assemble("PUSH[] 4 3 INSTCTRL[] PUSH[] 1 SZPS[]")
     for char, profile in profiles["Italic" if italic else "Regular"].items():
         if not set(profile) <= set(map(str, range(9, 33))):
             raise ValueError(f"Invalid transition size for {char}")
         name = cmap[ord(char)]
         glyph = font["glyf"][name]
         code = point_transitions(len(glyph.coordinates), profile)
-        guarded = assemble(f"PUSH[] {AA} GETINFO[] IF[]") + code + assemble("EIF[]")
+        guarded = guard + code + assemble("EIF[]")
         # Keep tabular digits and their proportional counterparts together.
         for suffix in ("", ".tf") if char.isdigit() else ("",):
             append(font, name + suffix, list(glyph.endPtsOfContours), guarded)

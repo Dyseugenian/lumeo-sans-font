@@ -176,9 +176,13 @@ def space_letters(font):
     for code, name in font.getBestCmap().items():
         char = chr(code)
         if char.isalpha() and unicodedata.name(char, "").startswith(("LATIN ", "CYRILLIC ")):
-            names.add(name)
-            if name + ".ss07" in gids:
-                names.add(name + ".ss07")
+            # Include ordinary stylistic alternates, including accented
+            # and combined forms. Enclosed and raised forms have their own fit.
+            for form in ("", ".1", ".ss02"):
+                for mark in ("", ".ss03", ".ss07"):
+                    alternate = name + form + mark
+                    if alternate in gids:
+                        names.add(alternate)
     group = tuple(sorted(names))
     amount = otRound(settings()["trackingEm"] * font["head"].unitsPerEm)
     table = buildPairPosClassesSubtable({(group, group): (buildValue({"XAdvance": amount}), None)}, gids)

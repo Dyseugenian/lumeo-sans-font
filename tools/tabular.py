@@ -74,26 +74,33 @@ def heavy_clearance(font, weight, italic):
 
     # Shorten both ends of the crossbar equally. Limit the ramp at 11
     # and 12 ppem to 1/3 and 2/3 (the 800 and 850 weight ceilings).
-    # Numeric en dashes already have a separate fit through 18 ppem.
-    # Fade both insets from 32 to 64 ppem as the natural gaps grow.
-    heavy = f"PUSH[] {WEIGHT} RS[] PUSH[] {normalized(750)} GT[] AND[]" if weight is None else ""
-    # Split a one-pixel inset between the dash ends. At an odd 1/64
+    # Numeric dashes already have a separate fit through 18 ppem.
+    # Fade the insets from 32 to 64 ppem as the natural gaps grow.
+    # Split each inset between the dash ends. At an odd 1/64
     # step the leading edge takes the remainder. This prevents the two
     # edges crossing a grayscale threshold on the same weight step.
-    for name, ends, first, distance, move in (
-        ("four.tf", [9, 15], 11,
-         "MPPEM[] PUSH[] 10 SUB[] PUSH[] 3 DIV[] MIN[] PUSH[] 24 MUL[]",
+    dash = f"DUP[] PUSH[] 32 MUL[] {shift_points(2, 3)} SUB[] NEG[] {shift_points(0, 1)}"
+    ramp = weight_ramp(weight, 750, 900)
+    # The em dash is already tight at Bold. Extend its small-size
+    # curve at 1.5 times the inset per end, up to 3/4 px at Black.
+    em = distance([3 * v for v in clearance()["dash"]], weight)
+    for name, ends, first, start, amount, move in (
+        ("four.tf", [9, 15], 11, 750,
+         assemble(f"{ramp} MPPEM[] PUSH[] 10 SUB[] PUSH[] 3 DIV[] MIN[] PUSH[] 24 MUL[]"),
          f"{shift_points(0, 1)} NEG[] {shift_points(8, 9)}"),
-        ("endash.case.tf", [3], 19, "",
-         f"DUP[] PUSH[] 32 MUL[] {shift_points(2, 3)} SUB[] NEG[] {shift_points(0, 1)}"),
+        ("endash.case.tf", [3], 19, 750, assemble(ramp), dash),
+        ("emdash.case.tf", [3], 19, 600, em, dash),
     ):
+        if weight is not None and weight <= start:
+            continue
         if italic and name == "four.tf":
             continue  # The slanted 4 has its own corner fit.
+        heavy = f"PUSH[] {WEIGHT} RS[] PUSH[] {normalized(start)} GT[] AND[]" if weight is None else ""
         append(font, name, ends, assemble(f"""
             MPPEM[] PUSH[] {first} GTEQ[] MPPEM[] PUSH[] 64 LT[] AND[]
             PUSH[] {AA} GETINFO[] AND[] {heavy} IF[]
                 PUSH[] 4 3 INSTCTRL[] PUSH[] 1 SZPS[] SVTCA[1]
-                {weight_ramp(weight, 750, 900)} {distance}
+        """) + amount + assemble(f"""
                 PUSH[] 64 MPPEM[] SUB[] PUSH[] 128 MUL[] PUSH[] 64 MIN[] MUL[]
                 {move} POP[]
             EIF[]
@@ -106,11 +113,10 @@ def fit_tabular(font, weight):
 
     if weight is not None and weight <= 600:
         return
-    if weight is None or weight > 700:
-        italic = bool(font["OS/2"].fsSelection & 1)
-        if italic:
-            append(font, "four.tf", [9, 15], italic_four(weight))
-        heavy_clearance(font, weight, italic)
+    italic = bool(font["OS/2"].fsSelection & 1)
+    if italic and (weight is None or weight > 700):
+        append(font, "four.tf", [9, 15], italic_four(weight))
+    heavy_clearance(font, weight, italic)
     data = clearance()
     lo, hi = data["ppem"]
     gate = f"MPPEM[] PUSH[] {lo} GTEQ[] MPPEM[] PUSH[] {hi} LTEQ[] AND[] PUSH[] {AA} GETINFO[] AND[]"

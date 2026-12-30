@@ -138,6 +138,8 @@ def apply_cap(font, weight, rows):
 
 def finish(base, static, variable):
     from optical_size import add_axis
+    from tiny_hints import fit_transitions
+    from fractional_steps import fit_fractional_steps
     from letter_widths import apply_widths, from_text_master, space_letters
 
     source = variable / f'LumeoSansVariable-{base}.ttf'
@@ -157,6 +159,9 @@ def finish(base, static, variable):
             add_axis(font)
             share_pushes(font)
         apply_widths(font, *widths)
+        if weight is None:
+            fit_fractional_steps(font, base == "Italic")
+            fit_transitions(font, base == "Italic", final=True)
         space_letters(font)
         font.save(path)
         font.flavor = 'woff2'

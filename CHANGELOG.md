@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Separated accents, crossbars and descenders in heavy text, including
+  Nîmes, Îi place, БАРҒАН, ҚОҒАМ and одједном.
+- Gave the tabular em dash more clearance between digits in heavy
+  antialiased text while keeping columns aligned.
+- Smoothed intermediate weights in i, l, Б, И, Й, Ц and both forms of 4
+  at small sizes. Added fractional-weight checks for sudden changes in
+  stroke darkness and horizontal position.
+- Applied the same extra letter spacing to stylistic alternates and
+  their accented forms.
+
 - Narrowed Latin and Cyrillic letterforms while preserving their heights.
   With kerning enabled, consecutive letters gain 10 units of space
   (about 0.005 em). Word spaces and tabular digit widths stay fixed.

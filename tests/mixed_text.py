@@ -138,6 +138,12 @@ def check_fractional_joins(dw, face, font, label, counts):
     def check(text, target, *sizes):
         check_line(dw, face, font, text, target in ("6–", "0–"), label, counts, sizes, target)
 
+    if weight >= 700:
+        # Check both ends of the fixed-width em dash just beyond the
+        # small-size fit and at the fractional Black collision.
+        for pair in ("0—", "—6"):
+            check_line(dw, face, font, "0—6", True, label, counts, (18.5, 19.5, 25.5), pair)
+
     if italic and weight in (450, 500, 550):
         check("staff@office.io", "@o", 17.5)
     if italic and weight == 900:

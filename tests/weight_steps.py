@@ -42,7 +42,7 @@ def measure(dw, path, steps, pairs):
             yield weight, char, size, 100 * (b - a) / a
 
 
-def check_steps(dw, folder, slope, samples, step, failures):
+def check_steps(dw, folder, slope, samples, step, failures, *, stems=False):
     """Check consecutive samples of each glyph, at all six rendering positions."""
     path = folder / f"LumeoSansVariable-{slope}.ttf"
     with TTFont(path) as font:
@@ -51,6 +51,7 @@ def check_steps(dw, folder, slope, samples, step, failures):
         for digit in "0123456789":
             ids[digit + ".tf"] = font.getGlyphID(cmap[ord(digit)] + ".tf")
     previous = {}
+    centers = {}
     count, peak = 0, 0
     for weight, cases in sorted(samples.items()):
         face = instance(dw, path, weight)
@@ -59,7 +60,18 @@ def check_steps(dw, folder, slope, samples, step, failures):
                 for mode in ("gray", "rgb"):
                     for phase in range(3):
                         key = char, px, mode, phase
-                        ink = sum(mask(dw, face, ids[char], px, mode, phase)[3])
+                        left, _, width, data = mask(dw, face, ids[char], px, mode, phase)
+                        ink = sum(data)
+                        if stems and char in "ilЦ" and ink:
+                            # Equal coverage can still hide a sideways jump.
+                            stride = width * (3 if mode == "rgb" else 1)
+                            moment = sum(x * sum(data[x::stride]) for x in range(stride))
+                            center = left + moment * width / (stride * ink)
+                            w0, x0 = centers.get(key, (None, None))
+                            if w0 == weight - step and abs(center - x0) > .15:
+                                failures.append(f"{slope} {key} {w0} to {weight}: "
+                                                f"horizontal shift {center - x0:+.3f}px")
+                            centers[key] = weight, center
                         old_weight, old = previous.get(key, (None, None))
                         if old_weight == weight - step:
                             count += 1
@@ -122,6 +134,46 @@ def check_neighbors(dw, folder, failures):
         count += check_steps(dw, folder, slope, by_weight, 1, failures)[0]
         count += check_steps(dw, folder, slope, quarters, .25, failures)[0]
     print(f"{count} local grayscale and RGB step comparisons", flush=True)
+
+
+def check_fractional_text(dw, folder, failures):
+    """Test between whole-weight keys, even after a profile is removed or shortened."""
+    windows = json.loads((ROOT / "tests/fractional-weights.json").read_text("utf8"))
+    hints = ROOT / "sources/hinting"
+    relative = json.loads((hints / "text-steps.json").read_text("utf8"))
+    fits = json.loads((hints / "fractional-steps.json").read_text("utf8"))
+    for slope, ranges in windows.items():
+        intervals = set()
+        for char, sizes in ranges.items():
+            for px, spans in sizes.items():
+                for low, high in spans:
+                    intervals.add((char, int(px), low, high))
+        for char, sizes in relative[slope].items():
+            for px, rows in sizes.items():
+                for (start, *moves), (end, *_) in zip(rows, rows[1:]):
+                    if moves:
+                        intervals.add((char, int(px), start - 1, end))
+        for char, profile in fits[slope].items():
+            for px, modes in profile.get("ramps", {}).items():
+                for rows in modes.values():
+                    for start, _, _, values in rows:
+                        intervals.add((char, int(px), start - 1, start + len(values)))
+            for px, modes in profile.get("switches", {}).items():
+                for rows in modes.values():
+                    for weight, *_ in rows:
+                        intervals.add((char, int(px), weight - 1, weight))
+
+        for denominator in (1, 4, 16):
+            samples = defaultdict(set)
+            for char, px, low, high in intervals:
+                for tick in range(low * denominator, high * denominator + 1):
+                    cases = samples[tick / denominator]
+                    cases.add((char, px))
+                    if char.isdigit():
+                        cases.add((char + ".tf", px))
+            step = 1 / denominator
+            count, peak = check_steps(dw, folder, slope, samples, step, failures, stems=True)
+            print(f"{slope}: {count:,} text comparisons at step {step}, peak {peak:.3%}", flush=True)
 
 
 def check_detail_steps(dw, folder, failures):
@@ -189,6 +241,7 @@ def main():
                     print(dict(sorted(jumps.items())), flush=True)
         check_neighbors(dw, args.fonts, failed)
         check_fitted_ranges(dw, args.fonts, failed)
+        check_fractional_text(dw, args.fonts, failed)
         check_detail_steps(dw, args.fonts, failed)
     finally:
         release(dw)

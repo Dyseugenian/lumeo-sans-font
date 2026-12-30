@@ -30,6 +30,27 @@ required = set(range(32, 127)) | set(range(0x410, 0x450)) | set(map(ord, "Ёё�
 details = json.loads((ROOT / "sources/hinting/details.json").read_text("utf8"))
 
 
+def check_tracking(font):
+    """The final kern lookup adds ten units on either side of alternate letters."""
+    table = font["GPOS"].table
+    indices = {r.Feature.LookupListIndex[-1] for r in table.FeatureList.FeatureRecord
+               if r.FeatureTag == "kern"}
+    assert len(indices) == 1
+    lookup = table.LookupList.Lookup[indices.pop()]
+    sub, = lookup.SubTable
+    if lookup.LookupType == 9:
+        sub = sub.ExtSubTable
+    assert sub.Format == 2 and lookup.LookupFlag == 8
+    letters = set(sub.Coverage.glyphs)
+    assert {"l.ss02", "I.1", "G.1", "u.1", "t.1", "f.1", "i.ss07",
+            "uni021B.1.ss03"} <= letters
+    if not font["post"].italicAngle:
+        assert {"a.1", "aacute.1"} <= letters
+    assert not letters.intersection({"space", "zero", "zero.tf", "A.squared", "a.sups", "four.tf"})
+    assert letters == {n for n, c in sub.ClassDef2.classDefs.items() if c == 1}
+    assert sub.Class1Record[0].Class2Record[1].Value1.XAdvance == 10
+
+
 def check_letter_widths(font, style):
     """Compare text outlines and vertical stems with the editable master."""
     source = style.replace("Thin", "ExtraLight")
@@ -61,6 +82,7 @@ for style, weight in STYLES.items():
     name = "LumeoSans-" + style
     ttf = TTFont(desktop / (name + ".ttf"))
     woff = TTFont(web / (name + ".woff2"))
+    check_tracking(ttf)
     for font in (ttf, woff):
         names = font["name"]
         assert names.getDebugName(16) == "Lumeo Sans", name
@@ -158,6 +180,7 @@ for base, coverage in zip(VARIABLE, ranges, strict=True):
     woff = TTFont(web / (name + ".woff2"))
     static = TTFont(ROOT / f"fonts/static/LumeoSans-{base}.ttf")
     assert ttf.reader.keys() == woff.reader.keys(), name
+    check_tracking(ttf)
     for font in (ttf, woff):
         names = font["name"]
         assert names.getDebugName(16) == "Lumeo Sans Variable", name

@@ -16,6 +16,11 @@ from optical_size import static_size
 LINES = ("Daylight in the studio", "Свет в мастерской", "заняться", "0123456789", "01:23:45", "+3.25%")
 FIGURES = ("four", "six", "nine", "four.tf", "six.tf", "nine.tf", "uni20BD")
 ACCENTS = "ЇЇ Wï Yï Ýï Уї Tî fî ît îl lî îb îh îk dî Fî".split()
+EXTENDED = {
+    "Nî": "Nîmes", "Mî": "Mîrza", "Îi": "Îi place", "дј": "одједном",
+    "РҒ": "БАРҒАН", "ОҒ": "ҚОҒАМ", "ЫҒ": "СЫҒЫМ", "ЮҒ": "ҚОЮҒА",
+    "ИҒ": "ЖИҒАН", "ЙҒ": "АЙҒА",
+}
 DISPLAY_PAIRS = "kw yw wy кл кт кя Кл Уё ff tf Гл Гд Тл Ул Уд LY LW".split()
 CONTROLS = "AV VA To Та Тё Уе нн ии nn oo її ет rn rt ЩЕ ЩИ".split()
 FACING = "tt ft ЩА ЩД".split()
@@ -26,7 +31,7 @@ NUMERIC = ("0– 9– 5– 6– –0 –6 –9 0— 9— 5— 6— —0 —6 —
 
 def kerning(font):
     values = {}
-    for pair in ACCENTS + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC + FACING:
+    for pair in ACCENTS + list(EXTENDED) + DISPLAY_PAIRS + TEXT_PAIRS + CONTROLS + NUMERIC + FACING:
         first, second = run(font, pair)
         assert second[2:] == (0, 0) and first[3] == 0, pair
         if pair not in ("кт", "кл"):
@@ -99,6 +104,30 @@ def check_pairs(variable, path, display, weight, italic):
     small = {600: 12, 700: 30, 800: 52, 900: 76}.get(weight, 0)
     check_numeric(text_font, small, 0)
     check_numeric(fixed, 0, shift)
+    # Check the accent, descender and crossbar fits inside words. Each
+    # adjustment belongs to the first letter and leaves its neighbors alone.
+    for font in (text_font, fixed):
+        for pair, word in EXTENDED.items():
+            line = run(font, word)
+            i = word.index(pair)
+            assert line[i] == run(font, pair)[0], (path, word)
+            assert line[i + 1:] == run(font, word[i + 1:]), (path, word)
+    if weight <= 200:
+        assert all(text[p] == full[p] == 0 for p in EXTENDED), path
+    if weight == 900:
+        black = ([144, 150, 162, 88, 96, 80, 56, 80, 74, 74] if italic else
+                 [126, 140, 150, 88, 108, 80, 78, 80, 56, 56])
+        large = ([130, 136, 138, 64, 82, 68, 46, 68, 64, 64] if italic else
+                 [112, 126, 126, 64, 94, 68, 68, 68, 48, 48])
+        assert [text[p] for p in EXTENDED] == black, path
+        assert [full[p] for p in EXTENDED] == large, path
+        for size, end in ((16, text), (48, full)):
+            variable.set_variations({"wght": 800, "opsz": size})
+            start = kerning(variable)
+            variable.set_variations({"wght": 850, "opsz": size})
+            middle = kerning(variable)
+            for p in EXTENDED:
+                assert abs(2 * middle[p] - start[p] - end[p]) <= 2, (path, p, size)
     if weight in (200, 400, 900):
         expected = {200: [174, 132, 72, 60, 66, 32, 24],
                     400: [124, 124, 72, 60, 64, 42, 48],

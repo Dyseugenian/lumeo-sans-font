@@ -271,7 +271,9 @@ restores the wider fit through 18 ppem before the original hints run.
 Keep the existing fitted counters of в and the narrow stems of i and l.
 
 A GPOS class pair under `kern` adds 10 units between Latin and Cyrillic
-letters, the nearest integer to 0.005 em. It ignores intervening marks
+letters, the nearest integer to 0.005 em. Ordinary alternates with
+`.1` and `.ss02` suffixes take the same spacing as the base letter,
+including `.ss03` and `.ss07` mark variants. It ignores intervening marks
 and leaves spaces, numbers and punctuation outside the class. The
 specimen uses a 1.45 line height for paragraphs and samples. This is a
 layout setting independent of the hhea and OS/2 metrics.
@@ -299,7 +301,7 @@ The `kerning` groups in the same file list signed adjustments to existing pair v
 
 Pairs containing a digit use the full-size proportional forms, including the numeric colon and dash variants. Tabular digit advances remain fixed. The `tabularBraces` group uses X placement on the numeric `.case.tf` braces. A positive magnitude moves the closing brace left and the opening brace right. The dash has no placement record, so both pairs in `{4}–{6}` can apply.
 
-The [tabular clearance data](../sources/hinting/tabular-clearance.json) lists the neighboring digits that allow each brace to move at text sizes. Two contextual GPOS rules position the braces independently. Their text placement fades out as display placement fades in. The `tnum` feature selects dedicated copies of the numeric en and em dashes. The [screen fitter](../tools/tabular.py) runs after weight capping, insetting the brace tips and dash ends only for antialiased rendering at 12–18 ppem. The tip, control and dash arrays are in 1/64 pixel steps for weights 600, 700, 800 and 900, with interpolation between them. The original dash glyphs remain available to proportional text.
+The [tabular clearance data](../sources/hinting/tabular-clearance.json) lists the neighboring digits that allow each brace to move at text sizes. Two contextual GPOS rules position the braces independently. Their text placement fades out as display placement fades in. The `tnum` feature selects dedicated copies of the numeric en and em dashes. The [screen fitter](../tools/tabular.py) runs after weight capping, insetting brace tips and dash ends for antialiased rendering at 12–18 ppem. From 19 through 32 ppem the em dash continues the same weight ramp above 600. The en dash uses its own ramp above 750. Both fade out by 64 ppem without changing the advance. The tip, control and dash arrays are in 1/64 pixel steps for weights 600, 700, 800 and 900, with interpolation between them. The original dash glyphs remain available to proportional text.
 
 The [kerning compiler](../tools/kerning.py) appends a GPOS pair lookup to the existing kern features after weight interpolation. Variable fonts reuse the GDEF weight regions for the text correction and combine those regions with optical size for the difference between display and text. Fixed display exports add only that difference to the static text setting. Keep the letter advances and class pairs independent of these adjustments.
 
@@ -412,6 +414,23 @@ The following hint profiles use distances in 1/64 pixel units.
   (0 for vertical, 1 for horizontal), distance, then point indices.
   A row containing only a weight ends the adjustment. Named instances
   are protected. Review point order after any change in topology.
+- [Text steps](../sources/hinting/text-steps.json) apply the same relative
+  moves after the weight cap and optical fits. Each move is bounded to
+  8 units of 1/64 px.
+- [Fractional steps](../sources/hinting/fractional-steps.json) run immediately
+  before the text steps on the antialiased grid reporting interpreter version
+  42. This is the DirectWrite configuration used for calibration. The patched
+  FreeType interpreter reports 40 and keeps its native stem fit. Each glyph
+  records contour ends and separate grayscale and RGB settings by ppem.
+  A ramp lists the first affected weight, X point indices, Y point indices
+  and one list of absolute positions per weight in 1/64 px, X first. The
+  opposite side of each i or l stem remains fixed during an edge transition.
+  A switch ending at weight W reconciles a native rounding change during
+  W−1 to W. Each entry gives the axis, two adjacent grid coordinates and
+  point indices. Move a point only if it rounded to the other endpoint.
+  The proportional and tabular 4 have different grid coordinates.
+  Review these fits after changes to the outlines, axis mapping or earlier
+  hint programs. Keep the named weights and monochrome masks unchanged.
 
 - [details.json](../sources/hinting/details.json) separates small openings,
   paired strokes and quotation marks at selected sizes from 9 to 18 ppem.
