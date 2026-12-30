@@ -16,7 +16,12 @@ def edge_ramp(rows, count):
             raise ValueError("Empty or overlapping edge ramp")
         if any(i < 0 or i >= count for i in xs + ys):
             raise ValueError("Check edge ramp topology")
+        previous = None
         for weight, values in enumerate(samples, start):
+            hold = None
+            if isinstance(values, dict):
+                hold = values["hold_at"]
+                values = values["values"]
             if not 200 < weight < 900 or weight in WEIGHTS or len(values) != len(xs + ys):
                 raise ValueError(f"Invalid edge ramp at weight {weight}")
             code = ""
@@ -25,7 +30,18 @@ def edge_ramp(rows, count):
                     code += f"SVTCA[{axis}] "
                     for i, offset in zip(points, offsets, strict=True):
                         code += f"PUSH[] {i} {offset} SCFS[] "
-            choices[weight - .5] = assemble(code)
+            current = assemble(code)
+            move = current
+            if hold is not None:
+                # Keep the previous fit until the native edge rounds. Read the
+                # unmodified coordinate before either branch sets any points.
+                axis, point, coordinate = hold
+                if previous is None or axis not in (0, 1) or point not in (xs if axis else ys):
+                    raise ValueError(f"Invalid edge hold at weight {weight}")
+                test = assemble(f"SVTCA[{axis}] PUSH[] {point} GC[0] PUSH[] {coordinate} EQ[] IF[]")
+                move = test + previous + assemble("ELSE[]") + move + assemble("EIF[]")
+            choices[weight - .5] = move
+            previous = current
         choices[start + len(samples) - .5] = b""
     return select(sorted(choices.items()))
 

@@ -444,6 +444,13 @@ The following hint profiles use distances in 1/64 pixel units.
   prose fit would disturb a stable numeric bar, the numeric profile holds
   its previous height. The numeric and tabular forms share a vertical fit.
   Keep their X coordinates independent so the tabular end insets survive.
+  The upright 10 ppem dollar fit adjusts the right edge of the stem in
+  grayscale. The 21 ppem numeric en dash has separate grayscale and RGB
+  ramps. A sample can specify `values` and `hold_at` instead of a bare
+  coordinate list. The latter gives the axis (0 for Y, 1 for X), point
+  index and fitted coordinate in 1/64 px. While the point still has that
+  coordinate, reuse the preceding sample. This keeps the grayscale dash
+  transition near weight 293 in step with native rounding in 11–14.
 
 - [details.json](../sources/hinting/details.json) separates small openings,
   paired strokes and quotation marks at selected sizes from 9 to 18 ppem.

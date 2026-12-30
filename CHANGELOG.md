@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Smoothed changes in the dollar stem at 10 px and the numeric en dash
+  at 21 px as font weight changes in DirectWrite. Added fractional-weight
+  checks for prices and ranges in both figure styles.
+
 - Smoothed changes in the stem and foot of proportional and tabular 1
   at intermediate weights in DirectWrite. Added fractional-weight checks
   for repeated digits in clocks and prices.

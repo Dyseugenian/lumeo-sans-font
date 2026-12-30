@@ -67,14 +67,15 @@ move no more than 0.15 px per step. Inspect words such as *Illinois*,
 *linux-like*, *ЦИФРА* and *БИЛЕТ* and the time *14:44* at native size.
 A whole-weight comparison can miss a dip and recovery between its endpoints.
 
-The [reading windows](reading-weights.json) cover both forms of 1 and 4, upright
+The [reading windows](reading-weights.json) cover the dollar sign, both forms of 1 and 4, upright
 f, i and l, and the prose, numeric and tabular en and em dashes. The test follows
 each [reading fit](../sources/hinting/reading-steps.json) from the preceding
 weight through the first weight after it ends. At all three horizontal
 origins in the specified rendering mode, compare whole, quarter and
 sixteenth steps. Reject blank masks, coverage changes above 5% and movement
 of the ink center above 0.15 px. Measure horizontal movement for i and l,
-both axes for each form of 1 and vertical movement elsewhere. Require a
+both axes for each form of 1 and the dollar sign, and vertical movement
+elsewhere. Require a
 clear row under the dot of i. For 1, check that ink runs continuously
 through the stem and that the top and foot extend beyond the middle
 stroke. Each interval for 1 also checks *11:11* and *1 111,11* with the
@@ -83,8 +84,11 @@ Exclude two pixels at either end of an en dash and three for an em dash.
 Limit the difference in ink between the thickest and thinnest interior
 columns to 0.30 solid pixels. The same coverage and
 position checks run on shaped strings, including *14:44*, *office*, *file*,
-*Illinois*, *4–9*, *0—6* and *Да — нет*. Check numeric en dash ranges with
-proportional and tabular figures. Review the strings at native size as well.
+*Illinois*, *4–9*, *0—6* and *Да — нет*. Check dollar prices and numeric en dash
+ranges with proportional and tabular figures. At 10 px in grayscale,
+require a continuous dollar stem extending above and below the curves.
+The 21 px checks include *11–14* and the neighboring transition in *44–49*.
+Review the strings at native size as well.
 
 The figure sweep checks proportional and tabular 4 at 16–32 px from weight
 350, both forms of 9 at 24–32 px from weight 200, and ₽ at 18–32 px from

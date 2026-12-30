@@ -236,7 +236,7 @@ def check_reading_steps(dw, folder, failures):
         for text, px, mode, low, high in windows["lines"][slope]:
             for tick in range(16 * low, 16 * high + 1):
                 samples[tick].add((text, None, px, mode, False))
-                if "–" in text and any(c.isdigit() for c in text):
+                if ("–" in text or "$" in text) and any(c.isdigit() for c in text):
                     samples[tick].add((text, None, px, mode, True))
 
         prev = {}
@@ -262,7 +262,7 @@ def check_reading_steps(dw, folder, failures):
                         stride = width * channels
                         one = char in ("1", "1.tf")
                         center = ()
-                        if char in ("i", "l") or one:
+                        if char in ("i", "l", "$") or one:
                             # A thin stem can shift sideways without changing total ink.
                             moment = sum(x * sum(data[x::stride]) for x in range(stride))
                             center = (left + moment / (channels * ink),)
@@ -276,6 +276,12 @@ def check_reading_steps(dw, folder, failures):
                             center += (vertical,)
                             if one:
                                 check_one(rows, f"{slope} {key} at {tick/16}", failures)
+                            if char == "$" and px == 10 and mode == "gray":
+                                # The dollar stem extends above and below the S.
+                                # A smooth coverage trace alone can hide a broken stem.
+                                stem = max(min(data[x::stride]) for x in range(stride))
+                                if top != -9 or len(rows) != 10 or stem < 64:
+                                    failures.append(f"{slope} {key} weak dollar stem at {tick/16}")
                         if char.startswith(("–", "—")):
                             # Measure the interior independently of the two fitted ends.
                             inset = (2 if char.startswith("–") else 3) * channels
