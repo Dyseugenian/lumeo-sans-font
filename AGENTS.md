@@ -9,7 +9,7 @@
 - Edit the masters and OpenType data in `sources/`. Preserve quadratic point order and review instructions whenever topology changes. Keep generated binaries out of the input path.
 - Run `python tools/build.py`, `python tests/audit.py` and `python tests/check.py` before committing font changes. Update the example, README and changelog when coverage changes.
 - Run the Windows DirectWrite suite before committing font changes. Inspect any differences in build/grid-report.txt. Never automatically refresh tests/grid.txt to make a failing test pass.
-- Record releases with local Git tags such as `v1.014`. Never move an existing tag or keep versioned package directories.
+- Follow the [release checklist](#release-checklist) for every release. Never move an existing tag or keep versioned package directories.
 - Commit related changes together. Push to a remote only when explicitly requested.
 
 ## Font quality priorities
@@ -42,16 +42,27 @@ For file-size optimizations, preserve the small-size weight cap and require pixe
 - Use the project virtual environment and patched FreeType as described in docs/build.md. Run `python tools/dev.py` from the root. On this workstation, `./tools/dev.ps1` is the equivalent launcher when present. Prefer one long wait for a running command. Do not poll temporary folders.
 - For shape triage use `./tools/dev.ps1 analyze` and start with **Inspect first** in `build/shape-analysis.md`. Read individual JSON cases only when needed. This local analysis uses no AI service. Standard `check` and `verify` already run it.
 - For diagnosis, try `probe "01:23:45" --px 22 --weight 400 --base HEAD` on built files. Omit `--base` for current metrics. Use the existing focused tests for stroke shape.
-- For font changes run `verify` once after edits. It builds, then runs audit, check (including DirectWrite), weight steps, both browsers and the specimen. Use `check` only when the current fonts are already built. For specimen-only edits use `ui`. Append `--package` to refresh README images and local archives. Run `artwork` alone to regenerate the three README images from built fonts using `tools/artwork.json`. Review the output and commit any changes with the release.
+- For font changes run `verify` once after edits. It builds, then runs audit, check (including DirectWrite), weight steps, both browsers and the specimen. Use `check` only when the current fonts are already built. For specimen-only edits use `ui`. Append `--package` for release checks, artwork and archives. Run `artwork` alone to regenerate the README images and social card from built fonts using `tools/artwork.json`.
 - Read the short result first. Inspect only failed stage logs in `build/dev/` and relevant reports. Do not rerun nested tests after a pass. Keep CI and release checks intact.
 
 ## Type specimen
 
 - Keep one reusable specimen in `examples/index.html` with an English interface. Give Latin and Cyrillic the same space, styling and controls. Load the current static and variable files via their relative stylesheets. Reuse this page after a build instead of generating new HTML or screenshots unless the user asks for them.
 
+## Release checklist
+
+1. **Prepare the version.** Check local and remote tags and the latest GitHub release. Choose an unused `vX.XXX`. Set `VERSION` in `tools/build.py` without the `v` and turn the unreleased changes into a matching `CHANGELOG.md` section. Mention any reflow or compatibility changes.
+2. **Update the presentation.** Review `README.md`, `examples/index.html`, web CSS, download links and artwork copy in `tools/artwork.json`. Update outdated examples, features and image alt text. Keep the font overview general and put release-specific details in the changelog.
+3. **Build and test.** Run `./tools/dev.ps1 verify --package` once on Windows. This checks dependencies, rebuilds the family, runs the parallel tests above including fractional weights, then generates artwork and archives. Inspect `build/grid-report.txt` and review small text as described above. Resolve failures and regressions before tagging.
+4. **Inspect the outputs.** Review `docs/cover.svg`, `docs/usage.svg` and `docs/density.png` at native size and README width. Check the 1280 × 640 `docs/social-preview.png` separately. Verify the [required release contents](#required-release-contents), ZIP checksums and generated `notes.md` in `build/release/`.
+5. **Commit and publish.** Run `git diff --check`. Commit the release files, rebuilt fonts and refreshed images together on `main`. Create a new annotated tag at that commit. Push only the explicitly authorized branch and tag. The tag triggers GitHub publication after the reproducible build, DirectWrite, all-glyph, CoreText and FontBakery checks pass. Monitor the workflow through publication.
+6. **Update GitHub separately.** Refresh the repository **About** description, topics and website link as needed. Under **Settings → General → Social preview**, upload the new `docs/social-preview.png`. Pushing the image file alone leaves the live sharing card unchanged. If settings access is unavailable, report the pending update and link the prepared image.
+7. **Verify the live release.** Confirm the latest release points to the intended commit. Check the live README images, About text and link preview. Download Desktop, Web, Complete and `SHA256SUMS.txt`. Verify the hashes and compare the contents with the tested files. Report the release URL, test results and any outstanding steps.
+
 ## Required release contents
 
 - Every release must include 18 static faces. Ship upright and italic styles for Thin (100), ExtraLight (200), Light (300), Regular (400), Medium (500), SemiBold (600), Bold (700), ExtraBold (800) and Black (900).
-- Ship two variable fonts, Variable Regular (upright) and Variable Italic. Both must cover the full continuous `wght` range from 100 to 900.
+- Ship two variable fonts, Variable Regular (upright) and Variable Italic. Both must cover `wght` 100–900 (default 400) and `opsz` 16–48 (default 16).
 - Build every face from the same revision in both TTF and WOFF2 with the same release version. Include all 20 TTF files in Desktop, all 20 WOFF2 files in Web and all 40 font files in Complete.
+- Include `OFL.txt` in every ZIP, both stylesheets in Web and Complete, and the offline specimen in Complete.
 - Before tagging or publishing, verify the archive contents, styles, versions and axis ranges. Compare each static face with its matching variable instance in DirectWrite at 9–32 px. Review differences in alignment, stroke weight, counters and antialiasing. Block release if the set is incomplete or a rendering regression remains unresolved.
