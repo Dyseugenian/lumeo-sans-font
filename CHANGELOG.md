@@ -10,7 +10,7 @@
   now line up within each pair. The dots stay clear of the stems in small
   upright and italic text.
 - Lowercase Cyrillic в has more balanced openings, and the upper curve of б
-  is stronger at small sizes. Pairs such as ят, кт, кл and italic @o have
+  is stronger at small sizes. Pairs such as ят, кт, кл and italic `@o` have
   more room where strokes crowded together. Accents and descenders are
   clearer in heavy text, including Nîmes, ҚОҒАМ and одједном.
 - In heavy tabular text, adjacent 4s and dashes have more clearance while

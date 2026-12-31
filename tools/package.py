@@ -15,6 +15,20 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/release"
 
 
+def check_mentions(markdown):
+    """Keep glyph samples out of GitHub's release contributor list."""
+    for number, line in enumerate(markdown.splitlines(), 1):
+        # Release notes use single-line code spans. Leave email addresses
+        # and a standalone at sign alone.
+        prose = re.sub(r"(?<![\\`])`[^`]+`(?!`)", " ", line)
+        mention = re.search(r"(?<![a-zA-Z0-9_])@[a-zA-Z0-9][a-zA-Z0-9-]*", prose)
+        if mention:
+            raise ValueError(
+                f"Possible GitHub mention {mention[0]} on line {number}. "
+                "Wrap the glyph sample in backticks to avoid crediting an account."
+            )
+
+
 def collect(version):
     """Return the desktop and web files after checking that the family is complete."""
     names = {"static": [f"LumeoSans-{style}" for style in STYLES],
@@ -83,6 +97,7 @@ For desktop use, install the TTF files in `fonts/static` and select **Lumeo Sans
 
 Each archive includes the SIL Open Font License. Verify downloads with `SHA256SUMS.txt`.
 """
+    check_mentions(notes)
     sums = []
     for kind, paths in {
         "Desktop": desktop,
