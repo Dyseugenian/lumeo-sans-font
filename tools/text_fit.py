@@ -1,11 +1,14 @@
 """Final small-text fitting common to desktop and web, after the weight cap."""
+import json
+
 from consistency import AA, shift_points, weight_ramp
 from diacritics import fit_marks
+from masters import SOURCES
 from small_details import details
-from small_sizes import append
+from small_sizes import CAPS, append
 from symbol_fit import positions
 from variable import bytecode, set_bytecode
-from weight_hints import WEIGHT, assemble, normalized, select
+from weight_hints import WEIGHT, WEIGHTS, assemble, normalized, select
 
 
 def same_drawings(font, italic):
@@ -121,20 +124,49 @@ def fit_shafts(font):
             append(font, font.getBestCmap()[ord(c)], ends, code)
 
 
-def fit_i_dot(font, weight):
-    """Lower the round dot toward the fitted ascender line in li."""
-    # Thin and ExtraLight already align. From Regular, drop up to one
-    # pixel, reserving one full pixel between the fitted stem and dot.
-    if weight is not None and weight <= 200:
-        return
-    append(font, "i", [3, 15], assemble(f"""
-        {gate(16, 18)} IF[]
-            PUSH[] 1 SZPS[] SVTCA[0]
-            PUSH[] 4 GC[0] PUSH[] 1 GC[0] SUB[] PUSH[] 64 SUB[] PUSH[] 0 MAX[]
-            {weight_ramp(weight, 200, 400)} MIN[] NEG[]
-            {shift_points(*range(4, 16))} POP[]
-        EIF[]
-    """))
+def dot_height(px, values, weight):
+    """Push the common bottom of the dot in 26.6 pixels above the baseline."""
+    if len(values) != len(WEIGHTS):
+        raise ValueError(f"Expected one dot height per master at {px} ppem")
+    if weight is not None:
+        return assemble(f"PUSH[] {values[WEIGHTS.index(max(200, weight))]}")
+
+    # The final interval can end halfway between masters at the weight cap.
+    # Above the cap the static rows repeat its height.
+    cap = dict(CAPS).get(1 if px == 9 else px, 900)
+    choices = []
+    for start, y, z in zip(WEIGHTS, values, values[1:]):
+        if y == z:
+            code = assemble(f"PUSH[] {y}")
+        else:
+            if start >= cap:
+                raise ValueError(f"Dot moves above the weight cap at {px} ppem")
+            fraction = weight_ramp(None, start, min(start + 100, cap))
+            code = assemble(f"PUSH[] {y} {z-y} {fraction} MUL[] ADD[]")
+        if not choices or choices[-1][1] != code:
+            choices.append((start, code))
+    return select(choices)
+
+
+def fit_dots(font, weight, italic):
+    """Align each pair without changing the dot diameter or either stem."""
+    heights = json.loads((SOURCES / "hinting/dot-heights.json").read_text("utf8"))
+    if italic:
+        heights["i"].update(heights["i.italic"])
+    for pair in (("i", "j"), ("uni0456", "uni0458"), ("i.ss07", "j.ss07")):
+        rows = heights[pair[0]]
+        sizes = [(px, dot_height(px, rows[str(px)], weight)) for px in range(9, 33)]
+        for name, first in zip(pair, (4, 13)):
+            # Each second contour starts at its lower edge. At display sizes
+            # use the shared design height before independent grid rounding.
+            last = first + (3 if name.endswith(".ss07") else 11)
+            display = assemble(f"PUSH[] {first} GC[1]")
+            code = assemble(f"MPPEM[] PUSH[] 9 GTEQ[] PUSH[] {AA} GETINFO[] AND[] "
+                            "IF[] PUSH[] 1 SZPS[] SVTCA[0]")
+            code += select([*sizes, (33, display)], size=True)
+            code += assemble(f"PUSH[] {first} GC[0] SUB[] "
+                             f"{shift_points(*range(first, last + 1))} POP[] EIF[]")
+            append(font, name, [first - 1, last], code)
 
 
 def text_bars(font, weight):
@@ -284,6 +316,6 @@ def fit_text(font, weight, italic):
     text_bars(font, weight)
     hryvnia(font, weight, italic)
     details(font, weight, italic)
+    fit_dots(font, weight, italic)
     same_drawings(font, italic)
     fit_bowl_details(font, weight, italic)
-    fit_i_dot(font, weight)

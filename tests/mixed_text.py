@@ -17,6 +17,7 @@ from monochrome import run_mask
 # collision that only occurs after the fractional advances of leading glyphs.
 LI_TEXT = "linux-like v1.021"
 LINES = (
+    "hijk", "ij ji bij mij", "іј јі літо језик",
     LI_TEXT, "Inline list [1/4]", "Light • 14:41", "file://linux/01",
     "billing@li.io", "Limit $1.10 (+1%)", "Flight №148 → 06:45", "link?id=19&v=4",
     "Объём 9,6 ГБ", "Выбор №14", "Суббота, 06:45", "Войти в 11:11",
@@ -56,8 +57,8 @@ def shared_ink(a, b, channels):
     return bool(coverage(a) & coverage(b))
 
 
-def check_li(font, line, layers, scale, phase, channels, tag):
-    """At 17 px Regular the two dots should meet the ascender line of l."""
+def check_dot_rows(font, line, layers, scale, phase, channels, tag):
+    """At 17 px Regular the dots should meet the adjacent ascenders."""
     def rows(j):
         left, top, width, data = layers[j % 2]
         gid, _, _, dx, _ = line[j]
@@ -69,9 +70,10 @@ def check_li(font, line, layers, scale, phase, channels, tag):
         return [top + i // stride for i in range(0, len(data), stride)
                 if max(data[i + start:i + stop]) >= 32]
 
-    for index in (0, 6):
-        ascender = rows(index)[0]
-        dotted = rows(index + 1)
+    pairs = ((0, 1), (6, 7)) if tag[1] == LI_TEXT else ((0, 1), (3, 2))
+    for neighbor, index in pairs:
+        ascender = rows(neighbor)[0]
+        dotted = rows(index)
         # Two rows of dot, one clear row, then the original stem.
         assert dotted[:3] == [ascender, ascender + 1, ascender + 3], (tag, index, ascender, dotted)
 
@@ -126,9 +128,9 @@ def check_line(dw, face, font, text, tabular, label, counts, sizes=SIZES, target
                     if pair == "6–":
                         check_join(dw, joined, line, "–б", scale, tag)
                         counts["join samples"] += 1
-                if text == LI_TEXT and label[1] == 400 and px == 17:
-                    check_li(font, line, (a, b), scale, phase, channels, tag)
-                    counts["li pairs"] += 2
+                if text in (LI_TEXT, "hijk") and label[1] == 400 and px == 17:
+                    check_dot_rows(font, line, (a, b), scale, phase, channels, tag)
+                    counts["ascender and dot pairs"] += 2
 
 
 def check_fractional_joins(dw, face, font, label, counts):

@@ -64,10 +64,23 @@ def scan(path, weight, label, failures, counts):
             bowl = ys[crown] - ys[crown + 16]
             check("б flag weight", flag >= bowl - 6, px, flag, bowl)
 
+    # The bottom of each dot must match exactly before rasterization.
+    for px in (*range(9, 34), 40):
+        for pair in (("i", "j"), ("uni0456", "uni0458"), ("i.ss07", "j.ss07")):
+            bottoms = []
+            for name, first in zip(pair, (4, 13)):
+                points = figure(name, px)
+                bottom = min(points[first:])
+                bottoms.append(bottom)
+                gap = bottom - max(points[:first])
+                # At 9 px the heavy round dot needs a fraction of the gap
+                # to keep its top on the existing Bold grid.
+                check("dot clearance", gap >= (59 if px == 9 else 64), name, px, gap)
+            check("paired dots", bottoms[0] == bottoms[1], pair, px, bottoms)
+
     for px in (16, 17, 18):
         ys = position(face, "i", px)
         gap = min(ys[4:]) - max(ys[:4])
-        check("i dot clearance", gap >= 64, px, gap)
         if style_weight == 400:
             check("li alignment", gap == 64 and abs(max(ys) - max(position(face, "l", px))) <= 12,
                   px, gap, max(ys))

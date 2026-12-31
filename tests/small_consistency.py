@@ -4,7 +4,7 @@ from itertools import groupby
 import freetype as ft
 from fontTools.ttLib import TTFont
 
-from grid import ROOT, STYLES, release
+from grid import ROOT, STYLES, face_for, release
 from instances import factory, instance
 from legibility import rgb_average, shape, TARGETS
 from monochrome import mask
@@ -20,10 +20,39 @@ def rows(bitmap, mode):
     return [raw[k:k + width] for k in range(0, len(raw), width)]
 
 
+def dot_center(bitmap, mode, label):
+    """Measure vertical ink center relative to the baseline, above the gap."""
+    ink = rows(bitmap, mode)
+    peaks = list(map(max, ink))
+    first = next((i for i, v in enumerate(peaks) if v >= 32), None)
+    assert first is not None, (label, peaks)
+    gap = next((i for i in range(first + 1, len(peaks)) if peaks[i] < 32), None)
+    assert gap is not None and any(v >= 32 for v in peaks[gap+1:]), (label, peaks)
+    mass = list(map(sum, ink[:gap]))
+    return bitmap[1] + sum(i * v for i, v in enumerate(mass)) / sum(mass)
+
+
+def check_dots(dw, face, gid, label):
+    for pair in (("i", "j"), ("і", "ј"), ("i.ss07", "j.ss07")):
+        ids = [gid(ch) for ch in pair]
+        for px in (*range(9, 34), 17.5, 21.25, 25.5, 40):
+            for mode, phase in PHASES:
+                if mode == "mono":
+                    continue
+                tag = label, pair, px, mode, phase
+                a, b = [dot_center(mask(dw, face, g, px, mode, phase), mode, tag) for g in ids]
+                # The same fitted Y can distribute ink slightly differently
+                # across RGB samples when the horizontal positions differ.
+                assert abs(a - b) <= .2, (tag, a, b)
+
+
 def check_details(dw, path, gid):
-    for weight in range(100, 901, 50):
+    for weight in (*range(100, 901, 50), 214.5, 320.25, 320.5, 399.5, 400.5, 699.5, 750.25, 849.5, 899.5):
         face = instance(dw, path, weight)
         try:
+            check_dots(dw, face, gid, (path.stem, weight))
+            if weight % 1:
+                continue
             for mode, phase in PHASES:
                 label = path.stem, weight, mode, phase
 
@@ -155,13 +184,21 @@ def main():
                 def gid(name):
                     return font.getGlyphID(cmap[ord(name)] if len(name) == 1 else name)
 
+                for style in STYLES:
+                    if style.endswith("Italic") != (slope == "Italic"):
+                        continue
+                    face = face_for(dw, ROOT / f"fonts/static/LumeoSans-{style}.ttf")
+                    try:
+                        check_dots(dw, face, gid, style)
+                    finally:
+                        release(face)
                 check_details(dw, path, gid)
                 check_openings(dw, path, gid, slope == "Italic")
                 check_steps(dw, path, gid, slope == "Italic")
                 check_references(path, gid, slope == "Italic")
     finally:
         release(dw)
-    print("Small accents, shared forms, stroke balance, separators and composite references OK")
+    print("Paired dots, small accents, shared forms, stroke balance, separators and composite references OK")
 
 
 if __name__ == "__main__":

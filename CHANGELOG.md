@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Aligned the dots of Latin i and j, their square-dot alternates and
+  Cyrillic і and ј in upright and italic text. Preserved the gap above
+  each stem at small sizes.
+
 - Smoothed changes in the dollar stem at 10 px and the numeric en dash
   at 21 px as font weight changes in DirectWrite. Added fractional-weight
   checks for prices and ranges in both figure styles.

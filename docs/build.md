@@ -452,6 +452,19 @@ The following hint profiles use distances in 1/64 pixel units.
   coordinate, reuse the preceding sample. This keeps the grayscale dash
   transition near weight 293 in step with native rounding in 11–14.
 
+- [Dot heights](../sources/hinting/dot-heights.json) give the bottom of
+  the dot above the baseline in 1/64 px for each size from 9 to 32 ppem.
+  Columns follow weights 200 through 900 in steps of 100. Thin shares the
+  ExtraLight fit. The heavy columns repeat the small-size cap where it
+  applies. Each pair uses its own fitted i as a reference, with extra
+  clearance where the dot approached the stem. The italic override keeps
+  the 9 ppem Regular top on its existing grid. Above 32 ppem the original
+  scaled bottom is shared within each pair. Move the whole dot vertically
+  after the stem fit. Keep the square dots and Cyrillic forms independent
+  of the round Latin pair. Check the exact fitted heights in FreeType and
+  the visible gap and ink centers in DirectWrite, including fractional
+  weights. At 17 px Regular also compare both dots with h and k in hijk.
+
 - [details.json](../sources/hinting/details.json) separates small openings,
   paired strokes and quotation marks at selected sizes from 9 to 18 ppem.
   Each character records the expected contour endpoints and point groups.

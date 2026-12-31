@@ -208,6 +208,10 @@ def verify(samples):
                 bounds = expected[key].copy()
                 bounds[start:start+3] = expected[master + suffix, ch][start:start+3]
                 expected[key] = bounds
+    # Both dots follow the reviewed i top. Retain the recorded j descender.
+    for style in samples:
+        expected[style, "j"] = [(top, depth) for (top, _), (_, depth) in
+                                zip(expected[style, "i"], expected[style, "j"], strict=True)]
     errors = []
     for style, letters in samples.items():
         for ch, values in letters.items():
