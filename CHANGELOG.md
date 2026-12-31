@@ -1,59 +1,26 @@
 # Changelog
 
-## Unreleased
+## 1.022
 
-- Aligned the dots of Latin i and j, their square-dot alternates and
-  Cyrillic і and ј in upright and italic text. Preserved the gap above
-  each stem at small sizes.
-
-- Smoothed changes in the dollar stem at 10 px and the numeric en dash
-  at 21 px as font weight changes in DirectWrite. Added fractional-weight
-  checks for prices and ranges in both figure styles.
-
-- Smoothed changes in the stem and foot of proportional and tabular 1
-  at intermediate weights in DirectWrite. Added fractional-weight checks
-  for repeated digits in clocks and prices.
-
-- Stabilized the stems of upright i and l and the thickness and position
-  of en dashes in text and numeric ranges at intermediate weights in
-  DirectWrite. Added fractional-weight checks for the dot gap, sideways
-  movement and both proportional and tabular ranges.
-- Smoothed the crossbar of 4, the stem of upright f and the thickness
-  and position of em dashes as weight changes in small DirectWrite text.
-  Added fractional-weight checks for prose, numeric and tabular dashes.
-- Separated accents, crossbars and descenders in heavy text, including
-  Nîmes, Îi place, БАРҒАН, ҚОҒАМ and одједном.
-- Gave the tabular em dash more clearance between digits in heavy
-  antialiased text while keeping columns aligned.
-- Smoothed intermediate weights in i, l, Б, И, Й, Ц and both forms of 4
-  at small sizes. Added fractional-weight checks for sudden changes in
-  stroke darkness and horizontal position.
-- Applied the same extra letter spacing to stylistic alternates and
-  their accented forms.
-
-- Narrowed Latin and Cyrillic letterforms while preserving their heights.
-  With kerning enabled, consecutive letters gain 10 units of space
-  (about 0.005 em). Word spaces and tabular digit widths stay fixed.
-- Set the specimen's reading and sample line height to 1.45. The font's
-  built-in line metrics stay unchanged.
-- Kept the italic tabular en dash clear of 0 in heavy text at fractional
-  pixel positions without changing the column widths.
-- Improved separation in кт near Black and in italic кл and @o without
-  changing word widths. Added room on both sides of the text dash after
-  tabular 6 in strings such as №6–б. Numeric ranges keep their fixed columns.
-- Separated adjacent tabular 4s and numeric en dashes in heavy upright
-  text without changing digit widths. Added room in кл and before the
-  ordinary dash in mixed strings like 66–б near Black.
-- Lowered the round dot of i by up to one pixel in antialiased text at
-  16–18 px so it sits closer to the top of l in words like linux-like.
-  Thin and ExtraLight keep their original dot position.
-- Strengthened the upper curve of б at 14–21 px where it looked lighter
-  than the bowl. The tip and the opening below the curve stay in place.
-- Gave ят more room in words such as заняться and занятия. The extra
-  spacing tapers off as the variable fonts approach display size.
-- Balanced the two openings of lowercase Cyrillic в in upright and italic
-  screen text from 16 px. At larger optical sizes the middle stroke gains
-  weight and the notch between the curves becomes shallower.
+- Latin and Cyrillic letters are narrower at the same height. With kerning
+  enabled, adjacent letters gain about 0.005 em of space, including accented
+  forms and stylistic alternates. **Existing text may wrap differently.**
+  Word spaces and tabular digit widths are unchanged.
+- The dots of Latin i and j, their square-dot alternates and Cyrillic і and ј
+  now line up within each pair. The dots stay clear of the stems in small
+  upright and italic text.
+- Lowercase Cyrillic в has more balanced openings, and the upper curve of б
+  is stronger at small sizes. Pairs such as ят, кт, кл and italic @o have
+  more room where strokes crowded together. Accents and descenders are
+  clearer in heavy text, including Nîmes, ҚОҒАМ and одједном.
+- In heavy tabular text, adjacent 4s and dashes have more clearance while
+  keeping columns aligned. This also improves mixed strings such as №6–б.
+- In DirectWrite, changes in stroke weight and position are smoother as
+  you adjust the variable fonts. This covers i, l, f, Б, И, Й, Ц, both
+  forms of 1 and 4, the dollar sign and en and em dashes. New regression
+  checks cover fractional weights in words, prices and numeric ranges.
+- The offline specimen uses a line height of 1.45 for reading samples.
+  The fonts retain their existing line metrics.
 
 ## 1.021
 
